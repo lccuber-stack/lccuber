@@ -160,7 +160,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.3.21 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.21</span>
+                    <span id="appVersionBadge" title="Current Version (v1.3.28 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.28</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -229,7 +229,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.21</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.28</span>
             </button>
         </div>
     </header>
@@ -849,10 +849,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.3.21), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.3.28), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.3.21';
+        const APP_VERSION = 'v1.3.28';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -1444,7 +1444,7 @@
 
         /**
          * ============================================================================
-         * 3. 3BLD MEMO SOLVER, CYCLE-BREAK & AUTO-FLOWING LETTERING SCHEME
+         * 3. 3BLD MEMO SOLVER & CYCLE-BREAK VERIFICATION ENGINE
          * ============================================================================
          */
         function shiftAlphabetLetter(baseChar, offset) {
@@ -1595,6 +1595,7 @@
 
             const targetByStickerKey = {};
             const stickerToPieceId = {};
+            const pieceById = {};
             const letterToKeys = {};
 
             for (const [k, ltr] of Object.entries(stickerLetterMap)) {
@@ -1604,10 +1605,11 @@
 
             for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
                 const p = piecesDef[pIdx];
+                pieceById[p.id] = p;
                 const curColors = p.stickers.map(([f, r, c]) => faceMats[f][r][c]);
+                const sortedCur = [...curColors].sort().join('');
 
                 let homePiece = null;
-                const sortedCur = [...curColors].sort().join('');
                 for (const cand of piecesDef) {
                     const candColors = cand.stickers.map(([f]) => faceCenterColors[f]);
                     if ([...candColors].sort().join('') === sortedCur) {
@@ -1634,9 +1636,6 @@
                 }
             }
 
-            const startBufSticker = bufferPiece.stickers[bufferOrientIdx];
-            const startBufKey = `${startBufSticker[0]}:${startBufSticker[1]},${startBufSticker[2]}`;
-
             const solvedPieceIds = new Set();
             for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
                 if (pIdx === bufferPieceIdx) continue;
@@ -1647,295 +1646,399 @@
                 }
             }
 
-            const totalTargetPieces = piecesDef.length - 1;
+            const startBufSticker = bufferPiece.stickers[bufferOrientIdx];
+            const startBufKey = `${startBufSticker[0]}:${startBufSticker[1]},${startBufSticker[2]}`;
 
-            function getNextCycleBreakCandidate(visitedSet) {
+            return {
+                piecesDef,
+                bufferPiece,
+                startBufKey,
+                targetByStickerKey,
+                stickerToPieceId,
+                pieceById,
+                letterToKeys,
+                solvedPieceIds,
+                totalTargetPieces: piecesDef.length - 1
+            };
+        }
+
+        // M2 helper: on odd 0-based target indices (2nd letter of a pair), M-slice is inverted (UF <-> DB)
+        function mapM2EvenTargetLetterIfNeeded(isEdgeMode, targetIndexZeroBased, stickerKey, stickerLetterMap) {
+            if (!isEdgeMode || (targetIndexZeroBased % 2 === 0)) {
+                return stickerLetterMap[stickerKey];
+            }
+            const m2SwapMap = {
+                'U:2,1': 'D:2,1',
+                'D:2,1': 'U:2,1',
+                'F:0,1': 'B:2,1',
+                'B:2,1': 'F:0,1'
+            };
+            const mappedKey = m2SwapMap[stickerKey] || stickerKey;
+            return stickerLetterMap[mappedKey];
+        }
+
+        function continueFromState(model, visitedSet, curKey, inSubCycle, subHomeId, subStartKey, startTargetIdx = 0, isEdgeMode = false) {
+            const {
+                piecesDef,
+                bufferPiece,
+                startBufKey,
+                targetByStickerKey,
+                totalTargetPieces,
+                stickerLetterMap
+            } = model;
+
+            const vSet = new Set(visitedSet);
+            let activeKey = curKey;
+            let activeInSub = inSubCycle;
+            let activeSubHome = subHomeId;
+            let activeSubStartKey = subStartKey;
+            const out = [];
+            let guard = 0;
+
+            function emitTargetKey(sKey) {
+                const idx = startTargetIdx + out.length;
+                const ltr = mapM2EvenTargetLetterIfNeeded(isEdgeMode, idx, sKey, stickerLetterMap);
+                if (ltr) out.push(ltr);
+            }
+
+            function pickNextCycleBreak(currentVisited) {
+                // 1. Prefer any unsolved piece that is permuted out of its home slot
                 for (const p of piecesDef) {
-                    if (p.id === bufferPiece.id || visitedSet.has(p.id)) continue;
-                    for (let o = 0; o < p.stickers.length; o++) {
-                        const [sf, sr, sc] = p.stickers[o];
+                    if (p.id === bufferPiece.id || currentVisited.has(p.id)) continue;
+                    for (const [sf, sr, sc] of p.stickers) {
                         const sKey = `${sf}:${sr},${sc}`;
                         const target = targetByStickerKey[sKey];
                         if (target && target.pieceId !== p.id) {
                             return { piece: p, sKey, target };
                         }
                     }
-                    const [sf, sr, sc] = p.stickers[0];
-                    const sKey = `${sf}:${sr},${sc}`;
-                    return { piece: p, sKey, target: targetByStickerKey[sKey] };
+                }
+                // 2. Otherwise pick any remaining twisted/flipped-in-place piece using an unsolved sticker
+                for (const p of piecesDef) {
+                    if (p.id === bufferPiece.id || currentVisited.has(p.id)) continue;
+                    for (const [sf, sr, sc] of p.stickers) {
+                        const sKey = `${sf}:${sr},${sc}`;
+                        const target = targetByStickerKey[sKey];
+                        if (target && target.pieceId === p.id && target.stickerKey !== sKey) {
+                            return { piece: p, sKey, target };
+                        }
+                    }
                 }
                 return null;
             }
 
-            function encodeState(visitedSet, curKey, inSubCycle, subHomeId, subStartKey) {
-                const vArr = Array.from(visitedSet).sort().join(',');
-                return `${vArr}|${curKey}|${inSubCycle ? 1 : 0}|${subHomeId || ''}|${subStartKey || ''}`;
-            }
+            while (vSet.size < totalTargetPieces && guard < 80) {
+                guard++;
+                const step = targetByStickerKey[activeKey];
+                if (!step) break;
 
-            function continueFromState(visitedSet, curKey, inSubCycle, subHomeId, subStartKey) {
-                const vSet = new Set(visitedSet);
-                let activeKey = curKey;
-                let activeInSub = inSubCycle;
-                let activeSubHome = subHomeId;
-                let activeSubStartKey = subStartKey;
-                const out = [];
-                let guard = 0;
+                if (activeInSub) {
+                    if (step.pieceId === activeSubHome) {
+                        if (activeKey !== activeSubStartKey) {
+                            emitTargetKey(step.stickerKey);
+                        }
+                        vSet.add(activeSubHome);
+                        activeKey = startBufKey;
+                        activeInSub = false;
+                        activeSubHome = null;
+                        activeSubStartKey = null;
+                    } else if (vSet.has(step.pieceId) || step.pieceId === bufferPiece.id) {
+                        break;
+                    } else {
+                        emitTargetKey(step.stickerKey);
+                        vSet.add(step.pieceId);
+                        activeKey = step.stickerKey;
+                    }
+                } else {
+                    if (step.pieceId === bufferPiece.id) {
+                        const brk = pickNextCycleBreak(vSet);
+                        if (!brk) break;
+                        emitTargetKey(brk.sKey);
 
-                while (vSet.size < totalTargetPieces && guard < 60) {
-                    guard++;
-                    const step = targetByStickerKey[activeKey];
-                    if (!step) break;
-
-                    if (activeInSub) {
-                        if (step.pieceId === activeSubHome) {
-                            if (activeKey !== activeSubStartKey) {
-                                out.push(step.letter);
+                        if (brk.target && brk.target.pieceId === brk.piece.id) {
+                            if (brk.target.stickerKey !== brk.sKey) {
+                                emitTargetKey(brk.target.stickerKey);
                             }
-                            vSet.add(activeSubHome);
+                            vSet.add(brk.piece.id);
                             activeKey = startBufKey;
                             activeInSub = false;
                             activeSubHome = null;
                             activeSubStartKey = null;
-                        } else {
-                            if (vSet.has(step.pieceId)) break;
-                            out.push(step.letter);
-                            vSet.add(step.pieceId);
-                            activeKey = step.stickerKey;
-                        }
-                        continue;
-                    }
-
-                    if (step.pieceId === bufferPiece.id) {
-                        if (vSet.size >= totalTargetPieces) break;
-                        const brk = getNextCycleBreakCandidate(vSet);
-                        if (!brk) break;
-                        out.push(stickerLetterMap[brk.sKey]);
-                        if (brk.target && brk.target.pieceId === brk.piece.id) {
-                            vSet.add(brk.piece.id);
-                            activeKey = startBufKey;
-                        } else {
-                            activeKey = brk.target ? brk.target.stickerKey : brk.sKey;
+                        } else if (brk.target && !vSet.has(brk.target.pieceId) && brk.target.pieceId !== bufferPiece.id) {
+                            emitTargetKey(brk.target.stickerKey);
+                            vSet.add(brk.target.pieceId);
+                            activeKey = brk.target.stickerKey;
                             activeInSub = true;
                             activeSubHome = brk.piece.id;
                             activeSubStartKey = brk.sKey;
+                        } else {
+                            break;
                         }
+                    } else if (vSet.has(step.pieceId)) {
+                        break;
                     } else {
-                        if (vSet.has(step.pieceId)) break;
-                        out.push(step.letter);
+                        emitTargetKey(step.stickerKey);
                         vSet.add(step.pieceId);
                         activeKey = step.stickerKey;
                     }
                 }
-
-                return out.join('');
             }
 
-            function evaluateUserMemo(userInput) {
-                const cleanUser = (userInput || '').toUpperCase().replace(/[^A-Z]/g, '');
-                let frontier = [{
-                    idx: 0,
-                    visitedSet: new Set(solvedPieceIds),
-                    curKey: startBufKey,
-                    inSubCycle: false,
-                    subCycleHomePieceId: null,
-                    subCycleStartKey: null
-                }];
+            return out.join('');
+        }
 
-                let bestState = {
-                    matchedCount: 0,
-                    visitedSet: new Set(solvedPieceIds),
-                    curKey: startBufKey,
-                    inSubCycle: false,
-                    subCycleHomePieceId: null,
-                    subCycleStartKey: null,
-                    completedAll: false
+        function evaluateUserMemoForPieces(piecesDef, bufferCoord, stickerLetterMap, faceMats, faceCenterColors, userMemoRaw, isEdgeMode = false) {
+            const cleanUser = (userMemoRaw || '').toUpperCase().replace(/[^A-Z]/g, '');
+            const model = buildPieceCycleModel(piecesDef, bufferCoord, stickerLetterMap, faceMats, faceCenterColors);
+            model.stickerLetterMap = stickerLetterMap;
+
+            const {
+                bufferPiece,
+                startBufKey,
+                targetByStickerKey,
+                stickerToPieceId,
+                letterToKeys,
+                solvedPieceIds,
+                totalTargetPieces
+            } = model;
+
+            const canonical = continueFromState(model, solvedPieceIds, startBufKey, false, null, null, 0, isEdgeMode);
+
+            if (totalTargetPieces === solvedPieceIds.size) {
+                return {
+                    isValid: cleanUser.length === 0,
+                    canonical: '',
+                    validPrefix: '',
+                    continuationFromValidPrefix: ''
                 };
+            }
 
-                function considerStateCandidate(st) {
-                    const isComplete = st.visitedSet.size >= totalTargetPieces && !st.inSubCycle;
-                    if (
-                        st.idx > bestState.matchedCount ||
-                        (st.idx === bestState.matchedCount && isComplete && !bestState.completedAll)
-                    ) {
-                        bestState = {
-                            matchedCount: st.idx,
-                            visitedSet: st.visitedSet,
-                            curKey: st.curKey,
-                            inSubCycle: st.inSubCycle,
-                            subCycleHomePieceId: st.subCycleHomePieceId,
-                            subCycleStartKey: st.subCycleStartKey,
-                            completedAll: isComplete
-                        };
-                    }
+            if (cleanUser.length === 0) {
+                return {
+                    isValid: false,
+                    canonical,
+                    validPrefix: '',
+                    continuationFromValidPrefix: canonical
+                };
+            }
+
+            function getAcceptableLettersForKey(sKey, idxZeroBased) {
+                const baseLetter = stickerLetterMap[sKey];
+                const m2Letter = mapM2EvenTargetLetterIfNeeded(isEdgeMode, idxZeroBased, sKey, stickerLetterMap);
+                const set = new Set();
+                if (baseLetter) set.add(baseLetter);
+                if (m2Letter) set.add(m2Letter);
+                return set;
+            }
+
+            function getCandidateKeysForLetter(ch, idxZeroBased) {
+                const directKeys = letterToKeys[ch] || [];
+                if (!isEdgeMode || (idxZeroBased % 2 === 0)) return directKeys;
+                const m2ReverseSwap = {
+                    'U:2,1': 'D:2,1',
+                    'D:2,1': 'U:2,1',
+                    'F:0,1': 'B:2,1',
+                    'B:2,1': 'F:0,1'
+                };
+                const allKeys = new Set(directKeys);
+                for (const k of directKeys) {
+                    if (m2ReverseSwap[k]) allKeys.add(m2ReverseSwap[k]);
                 }
+                return Array.from(allKeys);
+            }
 
-                for (let i = 0; i < cleanUser.length; i++) {
-                    const ch = cleanUser[i];
-                    const candidateKeys = letterToKeys[ch] || [];
-                    const nextFrontierMap = new Map();
-                    let anyMatchedAtStep = false;
+            function encodeState(vSet, curKey, inSub, subHomeId, subStartKey) {
+                const vArr = Array.from(vSet).sort().join(',');
+                return `${vArr}|${curKey}|${inSub ? 1 : 0}|${subHomeId || ''}|${subStartKey || ''}`;
+            }
 
-                    for (const st of frontier) {
-                        const stepFromCur = targetByStickerKey[st.curKey];
+            let frontier = [{
+                idx: 0,
+                visitedSet: new Set(solvedPieceIds),
+                curKey: startBufKey,
+                inSubCycle: false,
+                subHomeId: null,
+                subStartKey: null
+            }];
 
-                        if (st.inSubCycle) {
-                            if (stepFromCur && stepFromCur.pieceId === st.subCycleHomePieceId && stepFromCur.letter === ch) {
-                                anyMatchedAtStep = true;
+            let bestState = {
+                matchedCount: 0,
+                visitedSet: new Set(solvedPieceIds),
+                curKey: startBufKey,
+                inSubCycle: false,
+                subHomeId: null,
+                subStartKey: null,
+                completedAll: false
+            };
+
+            function considerCandidate(st) {
+                const isComplete = (st.visitedSet.size >= totalTargetPieces && !st.inSubCycle);
+                if (
+                    st.idx > bestState.matchedCount ||
+                    (st.idx === bestState.matchedCount && isComplete && !bestState.completedAll)
+                ) {
+                    bestState = {
+                        matchedCount: st.idx,
+                        visitedSet: st.visitedSet,
+                        curKey: st.curKey,
+                        inSubCycle: st.inSubCycle,
+                        subHomeId: st.subHomeId,
+                        subStartKey: st.subStartKey,
+                        completedAll: isComplete
+                    };
+                }
+            }
+
+            for (let i = 0; i < cleanUser.length; i++) {
+                const ch = cleanUser[i];
+                const candidateKeys = getCandidateKeysForLetter(ch, i);
+                const nextFrontierMap = new Map();
+
+                for (const st of frontier) {
+                    if (st.visitedSet.size >= totalTargetPieces && !st.inSubCycle) {
+                        continue;
+                    }
+
+                    const stepFromCur = targetByStickerKey[st.curKey];
+                    if (!stepFromCur) continue;
+
+                    if (st.inSubCycle) {
+                        if (stepFromCur.pieceId === st.subHomeId) {
+                            if (st.curKey === st.subStartKey) {
+                                // Zero-length return, no letter emitted
+                            } else if (getAcceptableLettersForKey(stepFromCur.stickerKey, i).has(ch)) {
                                 const nextVisited = new Set(st.visitedSet);
-                                nextVisited.add(st.subCycleHomePieceId);
-                                const nextState = {
+                                nextVisited.add(st.subHomeId);
+                                const nextSt = {
                                     idx: i + 1,
                                     visitedSet: nextVisited,
                                     curKey: startBufKey,
                                     inSubCycle: false,
-                                    subCycleHomePieceId: null,
-                                    subCycleStartKey: null
+                                    subHomeId: null,
+                                    subStartKey: null
                                 };
                                 nextFrontierMap.set(
-                                    encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                    nextState
+                                    encodeState(nextSt.visitedSet, nextSt.curKey, nextSt.inSubCycle, nextSt.subHomeId, nextSt.subStartKey),
+                                    nextSt
                                 );
                             }
-
-                            for (const cKey of candidateKeys) {
-                                if (stickerToPieceId[cKey] === st.subCycleHomePieceId && cKey !== st.subCycleStartKey) {
-                                    anyMatchedAtStep = true;
-                                    const nextVisited = new Set(st.visitedSet);
-                                    nextVisited.add(st.subCycleHomePieceId);
-                                    const nextState = {
-                                        idx: i + 1,
-                                        visitedSet: nextVisited,
-                                        curKey: startBufKey,
-                                        inSubCycle: false,
-                                        subCycleHomePieceId: null,
-                                        subCycleStartKey: null
-                                    };
-                                    nextFrontierMap.set(
-                                        encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                        nextState
-                                    );
-                                }
-                            }
-
-                            if (stepFromCur && stepFromCur.pieceId !== st.subCycleHomePieceId && stepFromCur.letter === ch && !st.visitedSet.has(stepFromCur.pieceId)) {
-                                anyMatchedAtStep = true;
-                                const nextVisited = new Set(st.visitedSet);
-                                nextVisited.add(stepFromCur.pieceId);
-                                const nextState = {
-                                    idx: i + 1,
-                                    visitedSet: nextVisited,
-                                    curKey: stepFromCur.stickerKey,
-                                    inSubCycle: true,
-                                    subCycleHomePieceId: st.subCycleHomePieceId,
-                                    subCycleStartKey: st.subCycleStartKey
-                                };
-                                nextFrontierMap.set(
-                                    encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                    nextState
-                                );
-                            }
-                            continue;
-                        }
-
-                        if (stepFromCur && stepFromCur.pieceId !== bufferPiece.id && stepFromCur.letter === ch && !st.visitedSet.has(stepFromCur.pieceId)) {
-                            anyMatchedAtStep = true;
+                        } else if (
+                            stepFromCur.pieceId !== bufferPiece.id &&
+                            !st.visitedSet.has(stepFromCur.pieceId) &&
+                            getAcceptableLettersForKey(stepFromCur.stickerKey, i).has(ch)
+                        ) {
                             const nextVisited = new Set(st.visitedSet);
                             nextVisited.add(stepFromCur.pieceId);
-                            const nextState = {
+                            const nextSt = {
+                                idx: i + 1,
+                                visitedSet: nextVisited,
+                                curKey: stepFromCur.stickerKey,
+                                inSubCycle: true,
+                                subHomeId: st.subHomeId,
+                                subStartKey: st.subStartKey
+                            };
+                            nextFrontierMap.set(
+                                encodeState(nextSt.visitedSet, nextSt.curKey, nextSt.inSubCycle, nextSt.subHomeId, nextSt.subStartKey),
+                                nextSt
+                            );
+                        }
+                    } else {
+                        if (stepFromCur.pieceId === bufferPiece.id) {
+                            // 1. Standard Old Pochmann / M2 behavior: buffer reached -> break into any unsolved/twisted/flipped piece
+                            for (const cKey of candidateKeys) {
+                                const breakPieceId = stickerToPieceId[cKey];
+                                if (!breakPieceId || breakPieceId === bufferPiece.id || st.visitedSet.has(breakPieceId)) {
+                                    continue;
+                                }
+                                const breakTarget = targetByStickerKey[cKey];
+                                if (!breakTarget) continue;
+
+                                if (breakTarget.pieceId === breakPieceId && breakTarget.stickerKey === cKey) {
+                                    continue;
+                                }
+
+                                const nextSt = {
+                                    idx: i + 1,
+                                    visitedSet: new Set(st.visitedSet),
+                                    curKey: cKey,
+                                    inSubCycle: true,
+                                    subHomeId: breakPieceId,
+                                    subStartKey: cKey
+                                };
+                                nextFrontierMap.set(
+                                    encodeState(nextSt.visitedSet, nextSt.curKey, nextSt.inSubCycle, nextSt.subHomeId, nextSt.subStartKey),
+                                    nextSt
+                                );
+                            }
+
+                            // 2. Also allow explicit buffer target letter before breaking
+                            if (getAcceptableLettersForKey(stepFromCur.stickerKey, i).has(ch)) {
+                                const nextStBuf = {
+                                    idx: i + 1,
+                                    visitedSet: new Set(st.visitedSet),
+                                    curKey: startBufKey,
+                                    inSubCycle: false,
+                                    subHomeId: null,
+                                    subStartKey: null
+                                };
+                                nextFrontierMap.set(
+                                    encodeState(nextStBuf.visitedSet, nextStBuf.curKey, nextStBuf.inSubCycle, nextStBuf.subHomeId, nextStBuf.subStartKey),
+                                    nextStBuf
+                                );
+                            }
+                        } else if (!st.visitedSet.has(stepFromCur.pieceId) && getAcceptableLettersForKey(stepFromCur.stickerKey, i).has(ch)) {
+                            const nextVisited = new Set(st.visitedSet);
+                            nextVisited.add(stepFromCur.pieceId);
+                            const nextSt = {
                                 idx: i + 1,
                                 visitedSet: nextVisited,
                                 curKey: stepFromCur.stickerKey,
                                 inSubCycle: false,
-                                subCycleHomePieceId: null,
-                                subCycleStartKey: null
+                                subHomeId: null,
+                                subStartKey: null
                             };
                             nextFrontierMap.set(
-                                encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                nextState
+                                encodeState(nextSt.visitedSet, nextSt.curKey, nextSt.inSubCycle, nextSt.subHomeId, nextSt.subStartKey),
+                                nextSt
                             );
                         }
-
-                        const canCycleBreak = !stepFromCur || stepFromCur.pieceId === bufferPiece.id || st.visitedSet.has(stepFromCur.pieceId);
-                        if (canCycleBreak) {
-                            for (const cKey of candidateKeys) {
-                                const breakPieceId = stickerToPieceId[cKey];
-                                if (breakPieceId && breakPieceId !== bufferPiece.id && !st.visitedSet.has(breakPieceId)) {
-                                    anyMatchedAtStep = true;
-                                    const breakStep = targetByStickerKey[cKey];
-                                    if (breakStep && breakStep.pieceId === breakPieceId) {
-                                        const nextVisited = new Set(st.visitedSet);
-                                        nextVisited.add(breakPieceId);
-                                        const nextState = {
-                                            idx: i + 1,
-                                            visitedSet: nextVisited,
-                                            curKey: startBufKey,
-                                            inSubCycle: false,
-                                            subCycleHomePieceId: null,
-                                            subCycleStartKey: null
-                                        };
-                                        nextFrontierMap.set(
-                                            encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                            nextState
-                                        );
-                                    } else {
-                                        const nextKey = breakStep ? breakStep.stickerKey : cKey;
-                                        const nextState = {
-                                            idx: i + 1,
-                                            visitedSet: new Set(st.visitedSet),
-                                            curKey: nextKey,
-                                            inSubCycle: true,
-                                            subCycleHomePieceId: breakPieceId,
-                                            subCycleStartKey: cKey
-                                        };
-                                        nextFrontierMap.set(
-                                            encodeState(nextState.visitedSet, nextState.curKey, nextState.inSubCycle, nextState.subCycleHomePieceId, nextState.subCycleStartKey),
-                                            nextState
-                                        );
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!anyMatchedAtStep || nextFrontierMap.size === 0) {
-                        for (const st of frontier) {
-                            considerStateCandidate(st);
-                        }
-                        break;
-                    }
-
-                    frontier = Array.from(nextFrontierMap.values());
-                    for (const st of frontier) {
-                        considerStateCandidate(st);
                     }
                 }
 
-                const remaining = continueFromState(
+                if (nextFrontierMap.size === 0) {
+                    break;
+                }
+
+                frontier = Array.from(nextFrontierMap.values());
+                for (const st of frontier) {
+                    considerCandidate(st);
+                }
+            }
+
+            const validPrefix = cleanUser.slice(0, bestState.matchedCount);
+            const isFullValid = (bestState.matchedCount === cleanUser.length && bestState.completedAll);
+            const continuation = isFullValid
+                ? ''
+                : continueFromState(
+                    model,
                     bestState.visitedSet,
                     bestState.curKey,
                     bestState.inSubCycle,
-                    bestState.subCycleHomePieceId,
-                    bestState.subCycleStartKey
+                    bestState.subHomeId,
+                    bestState.subStartKey,
+                    bestState.matchedCount,
+                    isEdgeMode
                 );
-                const canonicalFull = continueFromState(new Set(solvedPieceIds), startBufKey, false, null, null);
-                const validPrefix = cleanUser.slice(0, bestState.matchedCount);
-                const completedAllPieces = bestState.visitedSet.size >= totalTargetPieces && !bestState.inSubCycle && remaining.length === 0;
-
-                return {
-                    expectedCanonical: canonicalFull,
-                    isValid: completedAllPieces && cleanUser.length === bestState.matchedCount,
-                    validPrefix,
-                    continuationFromValidPrefix: remaining
-                };
-            }
 
             return {
-                canonical: continueFromState(new Set(solvedPieceIds), startBufKey, false, null, null),
-                evaluateUserMemo
+                isValid: isFullValid,
+                canonical,
+                validPrefix,
+                continuationFromValidPrefix: continuation
             };
         }
 
-        function computeExpected3BldMemo() {
+        function evaluateUser3BldMemo(userCornersRaw, userEdgesRaw) {
             const faces = ['U', 'L', 'F', 'R', 'B', 'D'];
             const faceMats = {};
             const faceCenterColors = {};
@@ -1943,17 +2046,35 @@
                 faceMats[f] = getFaceStickerMatrix(f);
                 faceCenterColors[f] = faceMats[f][1][1];
             }
-
             const { cornerMap, edgeMap } = getOrientationLetterMap();
-            const cornerModel = buildPieceCycleModel(CORNER_PIECES_DEF, savedSettings.bldCornerBuffer, cornerMap, faceMats, faceCenterColors);
-            const edgeModel = buildPieceCycleModel(EDGE_PIECES_DEF, savedSettings.bldEdgeBuffer, edgeMap, faceMats, faceCenterColors);
+            const isM2Buffer = (
+                savedSettings.bldEdgeBuffer &&
+                savedSettings.bldEdgeBuffer.face === 'D' &&
+                savedSettings.bldEdgeBuffer.r === 0 &&
+                savedSettings.bldEdgeBuffer.c === 1
+            );
 
-            return {
-                corners: cornerModel.canonical,
-                edges: edgeModel.canonical,
-                cornerModel,
-                edgeModel
-            };
+            const cornerEval = evaluateUserMemoForPieces(
+                CORNER_PIECES_DEF,
+                savedSettings.bldCornerBuffer,
+                cornerMap,
+                faceMats,
+                faceCenterColors,
+                userCornersRaw,
+                false
+            );
+
+            const edgeEval = evaluateUserMemoForPieces(
+                EDGE_PIECES_DEF,
+                savedSettings.bldEdgeBuffer,
+                edgeMap,
+                faceMats,
+                faceCenterColors,
+                userEdgesRaw,
+                isM2Buffer
+            );
+
+            return { cornerEval, edgeEval };
         }
 
         function formatLetterPairs(str) {
@@ -2022,7 +2143,7 @@
 
         /**
          * ============================================================================
-         * 5. MOUSE & TOUCH INTERACTION (3BLD Touch 1-Finger Rotate, Desktop Left+Right Rotate)
+         * 5. MOUSE & TOUCH INTERACTION (3BLD 1-Finger Rotate + Left/Right Click Rotate)
          * ============================================================================
          */
         let dragState = null;
@@ -2065,28 +2186,6 @@
             const mx = e.clientX - rect.left;
             const my = e.clientY - rect.top;
 
-            if (appMode === '3bld') {
-                if (bldBufferPickMode && e.button === 0) {
-                    const hit = pickSticker(mx, my);
-                    if (hit) {
-                        handleBldBufferStickerPick(hit);
-                    } else {
-                        showToast('Tap directly on a sticker on the cube!');
-                    }
-                    dragState = null;
-                    return;
-                }
-                if (e.button === 0 || e.button === 1 || e.button === 2) {
-                    e.preventDefault();
-                    dragState = {
-                        type: 'orbit',
-                        lastX: e.clientX,
-                        lastY: e.clientY
-                    };
-                }
-                return;
-            }
-
             if (e.button === 1 || e.button === 2) {
                 e.preventDefault();
                 dragState = {
@@ -2098,6 +2197,25 @@
             }
 
             if (e.button === 0) {
+                if (appMode === '3bld') {
+                    e.preventDefault();
+                    if (bldBufferPickMode) {
+                        const hit = pickSticker(mx, my);
+                        if (hit) {
+                            handleBldBufferStickerPick(hit);
+                        } else {
+                            showToast('Tap directly on a corner or edge sticker on the cube!');
+                        }
+                        dragState = null;
+                        return;
+                    }
+                    dragState = {
+                        type: 'orbit',
+                        lastX: e.clientX,
+                        lastY: e.clientY
+                    };
+                    return;
+                }
                 const hit = pickSticker(mx, my);
                 if (hit) {
                     dragState = {
@@ -2149,36 +2267,6 @@
             e.preventDefault();
             const rect = canvas.getBoundingClientRect();
 
-            if (appMode === '3bld') {
-                if (bldBufferPickMode) {
-                    const t = e.touches[0];
-                    const hit = pickSticker(t.clientX - rect.left, t.clientY - rect.top);
-                    if (hit) {
-                        handleBldBufferStickerPick(hit);
-                    } else {
-                        showToast('Tap directly on a sticker on the cube!');
-                    }
-                    dragState = null;
-                    return;
-                }
-                if (e.touches.length >= 2) {
-                    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-                    dragState = {
-                        type: 'bld_orbit',
-                        lastX: mid.x,
-                        lastY: mid.y
-                    };
-                } else if (e.touches.length === 1) {
-                    const t = e.touches[0];
-                    dragState = {
-                        type: 'bld_orbit',
-                        lastX: t.clientX,
-                        lastY: t.clientY
-                    };
-                }
-                return;
-            }
-
             if (e.touches.length >= 2) {
                 const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
                 dragState = {
@@ -2193,8 +2281,27 @@
                 const t = e.touches[0];
                 const mx = t.clientX - rect.left;
                 const my = t.clientY - rect.top;
-                const hit = pickSticker(mx, my);
 
+                if (appMode === '3bld') {
+                    if (bldBufferPickMode) {
+                        const hit = pickSticker(mx, my);
+                        if (hit) {
+                            handleBldBufferStickerPick(hit);
+                        } else {
+                            showToast('Tap directly on a sticker on the cube!');
+                        }
+                        dragState = null;
+                        return;
+                    }
+                    dragState = {
+                        type: 'single_finger_orbit',
+                        lastX: t.clientX,
+                        lastY: t.clientY
+                    };
+                    return;
+                }
+
+                const hit = pickSticker(mx, my);
                 if (hit) {
                     dragState = {
                         type: 'twist',
@@ -2212,33 +2319,6 @@
         canvas.addEventListener('touchmove', (e) => {
             if (appMode !== '3d' && appMode !== '3bld') return;
             e.preventDefault();
-
-            if (appMode === '3bld') {
-                if (e.touches.length >= 2) {
-                    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
-                    if (!dragState || dragState.type !== 'bld_orbit') {
-                        dragState = { type: 'bld_orbit', lastX: mid.x, lastY: mid.y };
-                        return;
-                    }
-                    const dx = mid.x - dragState.lastX;
-                    const dy = mid.y - dragState.lastY;
-                    dragState.lastX = mid.x;
-                    dragState.lastY = mid.y;
-                    applyScreenOrbitDelta(dx, dy, 0.009);
-                } else if (e.touches.length === 1) {
-                    const t = e.touches[0];
-                    if (!dragState || dragState.type !== 'bld_orbit') {
-                        dragState = { type: 'bld_orbit', lastX: t.clientX, lastY: t.clientY };
-                        return;
-                    }
-                    const dx = t.clientX - dragState.lastX;
-                    const dy = t.clientY - dragState.lastY;
-                    dragState.lastX = t.clientX;
-                    dragState.lastY = t.clientY;
-                    applyScreenOrbitDelta(dx, dy, 0.009);
-                }
-                return;
-            }
 
             if (e.touches.length >= 2) {
                 const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
@@ -2258,14 +2338,25 @@
                 return;
             }
 
-            if (e.touches.length === 1 && dragState && dragState.type === 'twist' && !dragState.triggered) {
+            if (e.touches.length === 1 && dragState) {
                 const t = e.touches[0];
-                const dx = t.clientX - dragState.startX;
-                const dy = t.clientY - dragState.startY;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 11) {
-                    dragState.triggered = true;
-                    triggerDragSliceTurn(dragState.hit, dx, dy);
+                if (dragState.type === 'single_finger_orbit') {
+                    const dx = t.clientX - dragState.lastX;
+                    const dy = t.clientY - dragState.lastY;
+                    dragState.lastX = t.clientX;
+                    dragState.lastY = t.clientY;
+                    applyScreenOrbitDelta(dx, dy, 0.009);
+                    return;
+                }
+
+                if (dragState.type === 'twist' && !dragState.triggered) {
+                    const dx = t.clientX - dragState.startX;
+                    const dy = t.clientY - dragState.startY;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 11) {
+                        dragState.triggered = true;
+                        triggerDragSliceTurn(dragState.hit, dx, dy);
+                    }
                 }
             }
         }, { passive: false });
@@ -2273,10 +2364,17 @@
         canvas.addEventListener('touchend', (e) => {
             if (e.touches.length === 0) {
                 dragState = null;
-            } else if (appMode === '3bld' && e.touches.length === 1) {
-                dragState = { type: 'bld_orbit', lastX: e.touches[0].clientX, lastY: e.touches[0].clientY };
             } else if (e.touches.length === 1 && dragState && dragState.type === 'two_finger_orbit') {
-                dragState = null;
+                if (appMode === '3bld') {
+                    const t = e.touches[0];
+                    dragState = {
+                        type: 'single_finger_orbit',
+                        lastX: t.clientX,
+                        lastY: t.clientY
+                    };
+                } else {
+                    dragState = null;
+                }
             }
         });
 
@@ -2430,23 +2528,6 @@
         let audioCtx = null;
         let toastTimeout = null;
 
-        function updateScrambleStartButtonUI() {
-            const btn = document.getElementById('btnScrambleStart');
-            const label = document.getElementById('btnScrambleStartLabel');
-            if (!btn || !label) return;
-
-            if (appMode === '3bld' && timerState === 'solving') {
-                label.textContent = 'Stop Memo';
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/25 transition cursor-pointer';
-            } else if (appMode === '3bld') {
-                label.textContent = 'Scramble & Memo';
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
-            } else {
-                label.textContent = 'Scramble & Start';
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
-            }
-        }
-
         function showToast(msg, durationMs = 2800) {
             const toast = document.getElementById('toastBanner');
             if (!toast) return;
@@ -2544,6 +2625,25 @@
             return isTouchDevice()
                 ? '1 FINGER: TWIST LAYER • 2 FINGERS: ROTATE CUBE'
                 : 'LEFT CLICK: TWIST LAYER • RIGHT CLICK: ROTATE CUBE';
+        }
+
+        function updateScrambleStartButtonUI() {
+            const btn = document.getElementById('btnScrambleStart');
+            const label = document.getElementById('btnScrambleStartLabel');
+            if (!btn || !label) return;
+
+            if (appMode === '3bld') {
+                if (timerState === 'solving') {
+                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
+                    label.textContent = 'Stop Memo';
+                } else {
+                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                    label.textContent = 'Scramble & Memo';
+                }
+            } else {
+                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                label.textContent = 'Scramble & Start';
+            }
         }
 
         function setStatusPill(text, variant = 'neutral') {
@@ -2681,7 +2781,7 @@
                 setStatusPill(
                     isTouchDevice()
                         ? 'MEMORIZING — DRAG CUBE TO ROTATE • TAP STOP MEMO WHEN DONE'
-                        : 'MEMORIZING — DRAG OR X/Y/Z TO ROTATE • SPACE OR STOP MEMO WHEN DONE',
+                        : 'MEMORIZING — DRAG CUBE OR X/Y/Z TO ROTATE • PRESS STOP MEMO OR SPACE',
                     'blue'
                 );
             } else {
@@ -2763,7 +2863,7 @@
 
             const timerEl = document.getElementById('timerDisplay');
             timerEl.textContent = formatTimeMs(rawMs);
-            setTimerDisplayColor('text-blue-300');
+            setTimerDisplayColor('text-sky-300');
             setStatusPill('3BLD VERIFICATION — TYPE YOUR MEMO AND CLICK OK', 'blue');
 
             document.getElementById('bldModalTimeBadge').textContent = `${formatTimeMs(rawMs)}s`;
@@ -2818,14 +2918,11 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
 
-            const modelBundle = computeExpected3BldMemo();
             const scope = savedSettings.bldScope;
-
             const enteredCorners = document.getElementById('bldCornerMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
             const enteredEdges = document.getElementById('bldEdgeMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
 
-            const cornerEval = modelBundle.cornerModel.evaluateUserMemo(enteredCorners);
-            const edgeEval = modelBundle.edgeModel.evaluateUserMemo(enteredEdges);
+            const { cornerEval, edgeEval } = evaluateUser3BldMemo(enteredCorners, enteredEdges);
 
             let isCorrect = false;
             let enteredSummary = '';
@@ -2838,7 +2935,9 @@
                     expectedSummary = `Memo OK: ${formatLetterPairs(enteredCorners)}`;
                 } else {
                     const prefixPart = cornerEval.validPrefix ? formatLetterPairs(cornerEval.validPrefix) : '(none)';
-                    const nextPart = cornerEval.continuationFromValidPrefix ? formatLetterPairs(cornerEval.continuationFromValidPrefix) : 'Done';
+                    const nextPart = cornerEval.continuationFromValidPrefix
+                        ? formatLetterPairs(cornerEval.continuationFromValidPrefix)
+                        : (cornerEval.validPrefix.length < enteredCorners.length ? '(Already solved — extra letters entered)' : '(Incomplete)');
                     expectedSummary = `Valid start: ${prefixPart} &rarr; Next: ${nextPart}`;
                 }
             } else if (scope === 'edges') {
@@ -2848,17 +2947,20 @@
                     expectedSummary = `Memo OK: ${formatLetterPairs(enteredEdges)}`;
                 } else {
                     const prefixPart = edgeEval.validPrefix ? formatLetterPairs(edgeEval.validPrefix) : '(none)';
-                    const nextPart = edgeEval.continuationFromValidPrefix ? formatLetterPairs(edgeEval.continuationFromValidPrefix) : 'Done';
+                    const nextPart = edgeEval.continuationFromValidPrefix
+                        ? formatLetterPairs(edgeEval.continuationFromValidPrefix)
+                        : (edgeEval.validPrefix.length < enteredEdges.length ? '(Already solved — extra letters entered)' : '(Incomplete)');
                     expectedSummary = `Valid start: ${prefixPart} &rarr; Next: ${nextPart}`;
                 }
             } else {
                 isCorrect = !isCancelledDnf && cornerEval.isValid && edgeEval.isValid;
-                enteredSummary = `C: ${formatLetterPairs(enteredCorners)} | E: ${formatLetterPairs(enteredEdges)}`;
+                const hasParity = (enteredCorners.length % 2 === 1) && (enteredEdges.length % 2 === 1);
+                enteredSummary = `C: ${formatLetterPairs(enteredCorners)} | E: ${formatLetterPairs(enteredEdges)}${hasParity ? ' (Parity)' : ''}`;
                 if (isCorrect) {
                     expectedSummary = `Memo OK: ${enteredSummary}`;
                 } else {
-                    const cNext = cornerEval.isValid ? 'OK' : `${cornerEval.validPrefix ? formatLetterPairs(cornerEval.validPrefix) : '(none)'} &rarr; ${formatLetterPairs(cornerEval.continuationFromValidPrefix)}`;
-                    const eNext = edgeEval.isValid ? 'OK' : `${edgeEval.validPrefix ? formatLetterPairs(edgeEval.validPrefix) : '(none)'} &rarr; ${formatLetterPairs(edgeEval.continuationFromValidPrefix)}`;
+                    const cNext = cornerEval.isValid ? 'OK' : `${cornerEval.validPrefix ? formatLetterPairs(cornerEval.validPrefix) : '(none)'} &rarr; ${cornerEval.continuationFromValidPrefix ? formatLetterPairs(cornerEval.continuationFromValidPrefix) : '(Extra letters)'}`;
+                    const eNext = edgeEval.isValid ? 'OK' : `${edgeEval.validPrefix ? formatLetterPairs(edgeEval.validPrefix) : '(none)'} &rarr; ${edgeEval.continuationFromValidPrefix ? formatLetterPairs(edgeEval.continuationFromValidPrefix) : '(Extra letters)'}`;
                     expectedSummary = `C: ${cNext} | E: ${eNext}`;
                 }
             }
@@ -3029,9 +3131,9 @@
                 }
                 unlockAudioAndSpeech();
                 stopAllTimers();
-                resetCameraViewSilent();
                 cubeBlackout = false;
                 hidePostSolveBanners();
+                resetCameraViewSilent();
                 loadNewScramble(true);
                 beginSolving();
                 return;
@@ -3098,7 +3200,7 @@
         };
 
         function handleStackmatPressDown() {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
             if (timerState === 'bld_verifying' || bldBufferPickMode) return;
             if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) return;
             unlockAudioAndSpeech();
@@ -3109,7 +3211,7 @@
                 return;
             }
 
-            if (timerState === 'idle' && inspectionEnabled) {
+            if (appMode === 'timer' && timerState === 'idle' && inspectionEnabled) {
                 spaceTriggeredInspection = true;
                 startInspectionPhase();
                 return;
@@ -3124,13 +3226,16 @@
                 spaceHoldTimer = setTimeout(() => {
                     spaceReadyToStart = true;
                     setTimerDisplayColor('text-emerald-400');
-                    setStatusPill('READY — RELEASE TO START TIMER!', 'green');
+                    setStatusPill(
+                        appMode === '3bld' ? 'READY — RELEASE TO SCRAMBLE & START MEMO!' : 'READY — RELEASE TO START TIMER!',
+                        'green'
+                    );
                 }, 280);
             }
         }
 
         function handleStackmatPressRelease() {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
 
             if (justStoppedSolve) {
                 justStoppedSolve = false;
@@ -3149,6 +3254,11 @@
 
             if (spaceReadyToStart) {
                 spaceReadyToStart = false;
+                if (appMode === '3bld') {
+                    hidePostSolveBanners();
+                    resetCameraViewSilent();
+                    loadNewScramble(true);
+                }
                 beginSolving();
             } else {
                 if (timerState === 'inspecting') {
@@ -3156,7 +3266,12 @@
                     setStatusPill('INSPECTION — HOLD UNTIL GREEN TO START', 'amber');
                 } else {
                     setTimerDisplayColor('text-white');
-                    setStatusPill('HOLD UNTIL GREEN TO START', 'neutral');
+                    setStatusPill(
+                        appMode === '3bld'
+                            ? '3BLD READY — PRESS SCRAMBLE & MEMO TO START'
+                            : 'HOLD UNTIL GREEN TO START',
+                        'neutral'
+                    );
                 }
             }
         }
@@ -3207,7 +3322,7 @@
         });
 
         window.addEventListener('mouseup', () => {
-            if (appMode === 'timer' && (spaceHoldTimer || spaceReadyToStart || spaceTriggeredInspection || justStoppedSolve)) {
+            if ((appMode === 'timer' || appMode === '3bld') && (spaceHoldTimer || spaceReadyToStart || spaceTriggeredInspection || justStoppedSolve)) {
                 handleStackmatPressRelease();
             }
         });
@@ -3230,29 +3345,37 @@
                 return;
             }
 
-            if (appMode === 'timer') {
+            if (appMode === 'timer' || appMode === '3bld') {
                 if (timerState === 'solving') {
-                    e.preventDefault();
-                    handleStackmatPressDown();
+                    if (appMode === 'timer' || e.code === 'Space') {
+                        e.preventDefault();
+                        handleStackmatPressDown();
+                        return;
+                    }
+                    if (appMode === '3bld' && !cubeBlackout) {
+                        let move = CSTIMER_KEYMAP_BY_CODE[e.code];
+                        if (!move && (e.key === 'ö' || e.key === 'Ö' || e.key === ';')) {
+                            move = 'y';
+                        }
+                        if (move) {
+                            const spec = getMoveSpec(move);
+                            if (spec && spec.isRotation) {
+                                e.preventDefault();
+                                enqueueUserMove(move);
+                            }
+                        }
+                    }
                     return;
                 }
+
                 if (e.code === 'Space') {
                     e.preventDefault();
                     if (e.repeat) return;
                     handleStackmatPressDown();
-                }
-                return;
-            }
-
-            if (appMode === '3bld') {
-                if (e.code === 'Space') {
-                    e.preventDefault();
-                    if (e.repeat) return;
-                    triggerScrambleAndStart();
                     return;
                 }
 
-                if (!cubeBlackout) {
+                if (appMode === '3bld' && !cubeBlackout) {
                     let move = CSTIMER_KEYMAP_BY_CODE[e.code];
                     if (!move && (e.key === 'ö' || e.key === 'Ö' || e.key === ';')) {
                         move = 'y';
@@ -3288,7 +3411,7 @@
         });
 
         window.addEventListener('keyup', (e) => {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
             if (e.code !== 'Space') return;
             handleStackmatPressRelease();
         });
@@ -3557,7 +3680,7 @@
             const btnCorners = document.getElementById('bldScopeCornersBtn');
             const btnEdges = document.getElementById('bldScopeEdgesBtn');
 
-            const activeCls = 'px-2.5 py-1 rounded-lg bg-blue-600 text-white transition';
+            const activeCls = 'px-2.5 py-1 rounded-lg bg-blue-600 text-white transition shadow';
             const inactiveCls = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
             btnBoth.className = scope === 'both' ? activeCls : inactiveCls;
             btnCorners.className = scope === 'corners' ? activeCls : inactiveCls;
@@ -3576,7 +3699,7 @@
             if (derivedEl) {
                 derivedEl.innerHTML =
                     `<div><span class="text-slate-400">U (${topName}):</span> <strong class="text-white">${derived.U}</strong> &bull; <span class="text-slate-400">F (${frontName}):</span> <strong class="text-white">${derived.F}</strong></div>` +
-                    `<div><span class="text-slate-400">R:</span> <strong class="text-blue-300">${derived.R}</strong> &bull; <span class="text-slate-400">B:</span> <strong class="text-blue-300">${derived.B}</strong> &bull; <span class="text-slate-400">L:</span> <strong class="text-blue-300">${derived.L}</strong> &bull; <span class="text-slate-400">D:</span> <strong class="text-blue-300">${derived.D}</strong></div>`;
+                    `<div><span class="text-slate-400">R:</span> <strong class="text-sky-300">${derived.R}</strong> &bull; <span class="text-slate-400">B:</span> <strong class="text-sky-300">${derived.B}</strong> &bull; <span class="text-slate-400">L:</span> <strong class="text-sky-300">${derived.L}</strong> &bull; <span class="text-slate-400">D:</span> <strong class="text-sky-300">${derived.D}</strong></div>`;
             }
 
             const cBufName = getStickerNotationName(
@@ -3606,6 +3729,14 @@
         }
 
         function openBldSettingsModal() {
+            if (timerState === 'solving') {
+                stopAllTimers();
+                timerState = 'idle';
+                updateScrambleStartButtonUI();
+                document.getElementById('timerDisplay').textContent = '0.00';
+                setTimerDisplayColor('text-white');
+                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+            }
             bldBufferPickMode = null;
             updateBldControlsUI();
             const m = document.getElementById('bldSettingsModal');
@@ -3627,7 +3758,7 @@
             }
             const label = type === 'corner' ? 'CORNER BUFFER' : 'EDGE BUFFER';
             setStatusPill(`TAP A ${label} STICKER DIRECTLY ON THE CUBE`, 'amber');
-            showToast(`Tap the ${type} sticker you want to use as your buffer (drag to rotate).`, 4000);
+            showToast(`Tap the ${type} sticker you want to use as your buffer (drag to rotate cube).`, 4000);
         }
 
         function handleBldBufferStickerPick(hit) {
@@ -3749,9 +3880,14 @@
         document.getElementById('closeBldModalBtn').addEventListener('click', () => closeBldMemoModalAndRecord(true));
 
         document.getElementById('bldCornerMemoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeBldMemoModalAndRecord(true);
+                return;
+            }
             if (e.key === 'Enter') {
                 e.preventDefault();
-                if (savedSettings.bldScope === 'both') {
+                if (savedSettings.bldScope === 'both' && !document.getElementById('bldEdgeMemoInput').value.trim()) {
                     document.getElementById('bldEdgeMemoInput').focus();
                 } else {
                     closeBldMemoModalAndRecord(false);
@@ -3760,6 +3896,11 @@
         });
 
         document.getElementById('bldEdgeMemoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeBldMemoModalAndRecord(true);
+                return;
+            }
             if (e.key === 'Enter') {
                 e.preventDefault();
                 closeBldMemoModalAndRecord(false);
@@ -4054,8 +4195,8 @@
                 controlsHint.classList.remove('invisible');
                 if (bottomHintEl) {
                     bottomHintEl.innerHTML = isTouchDevice()
-                        ? 'Drag Cube: Rotate &bull; Tap Stop Memo When Done'
-                        : 'Left/Right Drag or Keys (x/y/z): Rotate Cube &bull; Space or Stop Memo When Done';
+                        ? '1 or 2 Fingers: Rotate Cube &bull; Layer Twists Locked'
+                        : 'Left/Right Click or Keys (x/y/z): Rotate Cube &bull; Scroll: Zoom &bull; Turns Locked';
                 }
                 standardFloatingCards.classList.remove('lg:flex');
                 standardFloatingCards.classList.add('hidden');
@@ -4065,13 +4206,13 @@
                 const instEl = document.getElementById('bldStartInstructionText');
                 if (instEl) {
                     instEl.innerHTML = isTouchDevice()
-                        ? 'Press <strong>Scramble &amp; Memo</strong> to scramble &amp; start. Drag cube to rotate; tap <strong>Stop Memo</strong> when done.'
-                        : 'Press <strong>Scramble &amp; Memo</strong> (or <kbd>SPACE</kbd>) to scramble &amp; start. Drag or press <kbd>x</kbd>/<kbd>y</kbd>/<kbd>z</kbd> to rotate; tap <strong>Stop Memo</strong> or <kbd>SPACE</kbd> when done.';
+                        ? 'Press <strong>Scramble &amp; Memo</strong> to start. Press <strong>Stop Memo</strong> when done.'
+                        : 'Press <strong>Scramble &amp; Memo</strong> (or hold <kbd>SPACE</kbd>) to start. Press <strong>Stop Memo</strong> when done.';
                 }
                 setStatusPill(
                     isTouchDevice()
-                        ? 'DRAG CUBE TO ROTATE (TURNS LOCKED)'
-                        : 'DRAG OR KEYS (X/Y/Z) TO ROTATE CUBE (TURNS LOCKED)',
+                        ? '1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)'
+                        : 'LEFT/RIGHT CLICK OR KEYS (X/Y/Z): ROTATE CUBE (TURNS LOCKED)',
                     'neutral'
                 );
             }
@@ -4110,6 +4251,7 @@
             timerState = 'idle';
             updateScrambleStartButtonUI();
             cubeBlackout = false;
+            bldBufferPickMode = null;
             moveCount = 0;
             updateLiveMetricsUI(0);
             hidePostSolveBanners();
