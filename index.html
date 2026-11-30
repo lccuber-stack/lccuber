@@ -160,7 +160,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.4.0</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.4.1</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -229,7 +229,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.4.0</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.4.1</span>
             </button>
         </div>
     </header>
@@ -488,7 +488,7 @@
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
-                        <span class="hidden xs:inline sm:inline">Reset</span>
+                        <span class="hidden sm:inline">Reset</span>
                     </button>
                     <button id="btnMarkDnf" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/80 active:scale-95 border border-rose-700/60 text-rose-300 font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
@@ -859,10 +859,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.1), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.0';
+        const APP_VERSION = 'v1.4.1';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -1052,8 +1052,7 @@
          * ============================================================================
          * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & DUAL-STYLE VIRTUAL CUBE ENGINE
          *    - Classic Wireframe (Default)
-         *    - Speedcube (GAN Style: Solid Beveled Black Plastic Bodies, Gloss Shading
-         *      & Corner/Edge Magnet Capsules)
+         *    - Speedcube (GAN Style: Solid Beveled Black Plastic Bodies & Gloss Tiles)
          * ============================================================================
          */
         const canvas = document.getElementById('cubeCanvas');
@@ -1107,6 +1106,17 @@
                 r0[0]*r1[1] - r0[1]*r1[0]
             ];
             return [r0, r1, r2];
+        }
+
+        function isValidCamMatrix(M) {
+            if (!Array.isArray(M) || M.length !== 3) return false;
+            for (let r = 0; r < 3; r++) {
+                if (!Array.isArray(M[r]) || M[r].length !== 3) return false;
+                for (let c = 0; c < 3; c++) {
+                    if (typeof M[r][c] !== 'number' || !Number.isFinite(M[r][c])) return false;
+                }
+            }
+            return true;
         }
 
         let camMatrix = createDefaultCamMatrix();
@@ -1385,7 +1395,6 @@
             const polys = [];
             const solidRenderables = [];
 
-            // Key light direction in camera space (top-front-left studio highlight)
             const lightDir = [-0.36, 0.62, 0.70];
             const lightLen = Math.hypot(lightDir[0], lightDir[1], lightDir[2]) || 1;
             const lNorm = lightDir.map(v => v / lightLen);
@@ -1405,7 +1414,6 @@
                     }
                 }
 
-                // In GAN Solid Speedcube mode, render solid black internal cubie faces (prevents seeing through gaps)
                 if (isGanStyle && !(c.pos[0] === 0 && c.pos[1] === 0 && c.pos[2] === 0)) {
                     for (const bf of CUBIE_ALL_FACES) {
                         let normWorld = bf.n;
@@ -1537,7 +1545,6 @@
             renderedPolygons = polys;
 
             if (isGanStyle) {
-                // Sort all solid plastic cubie faces + front sticker tiles from back to front
                 solidRenderables.sort((a, b) => b.avgDepth - a.avgDepth);
 
                 for (const item of solidRenderables) {
@@ -1572,10 +1579,6 @@
                             const lightBoost = 0.86 + poly.ndotl * 0.22;
                             const shaded = shadeHexColor(baseGanColor, lightBoost);
 
-                            const cx = (poly.screenPts[0][0] + poly.screenPts[1][0] + poly.screenPts[2][0] + poly.screenPts[3][0]) / 4;
-                            const cy = (poly.screenPts[0][1] + poly.screenPts[1][1] + poly.screenPts[2][1] + poly.screenPts[3][1]) / 4;
-                            const diag = Math.hypot(poly.screenPts[2][0] - poly.screenPts[0][0], poly.screenPts[2][1] - poly.screenPts[0][1]) || 24;
-
                             const grad = ctx.createLinearGradient(
                                 poly.screenPts[0][0], poly.screenPts[0][1],
                                 poly.screenPts[2][0], poly.screenPts[2][1]
@@ -1587,21 +1590,10 @@
                             ctx.fillStyle = grad;
                             ctx.fill();
 
-                            // Crisp GAN tile bevel rim
+                            // Smooth GAN tile bevel rim
                             ctx.lineWidth = 1.35;
                             ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
                             ctx.stroke();
-
-                            // Subtle GAN corner/edge magnet capsule indicator inside tile
-                            const nonZeroAxes = Math.abs(poly.cubiePos[0]) + Math.abs(poly.cubiePos[1]) + Math.abs(poly.cubiePos[2]);
-                            if (nonZeroAxes >= 2) {
-                                ctx.beginPath();
-                                ctx.arc(cx, cy, Math.max(1.5, diag * 0.065), 0, Math.PI * 2);
-                                ctx.fillStyle = poly.color === '#ffffff'
-                                    ? 'rgba(148, 163, 184, 0.24)'
-                                    : 'rgba(255, 255, 255, 0.16)';
-                                ctx.fill();
-                            }
                         }
                     }
                 }
@@ -3324,6 +3316,8 @@
         function triggerScrambleAndStart() {
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
+                    // Guard against accidental double-tap within 250ms of starting memo
+                    if (performance.now() - solveStartPerf < 250) return;
                     finishSolve();
                     return;
                 }
@@ -4744,11 +4738,15 @@
             inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
             document.getElementById('inspectionToggle').checked = inspectionEnabled;
 
-            if (Array.isArray(savedSettings.camMatrix) && savedSettings.camMatrix.length === 3) {
-                camMatrix = savedSettings.camMatrix;
+            if (isValidCamMatrix(savedSettings.camMatrix)) {
+                camMatrix = orthonormalizeMat3(savedSettings.camMatrix);
+            } else {
+                camMatrix = createDefaultCamMatrix();
             }
-            if (typeof savedSettings.userZoom === 'number' && savedSettings.userZoom >= 0.45 && savedSettings.userZoom <= 2.2) {
+            if (typeof savedSettings.userZoom === 'number' && Number.isFinite(savedSettings.userZoom) && savedSettings.userZoom >= 0.45 && savedSettings.userZoom <= 2.2) {
                 userZoom = savedSettings.userZoom;
+            } else {
+                userZoom = DEFAULT_ZOOM;
             }
 
             applyStandaloneSafeArea();
