@@ -160,7 +160,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.3.29 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.29</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.4.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -229,7 +229,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.29</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.4.0</span>
             </button>
         </div>
     </header>
@@ -373,7 +373,6 @@
 
                 <!-- 3BLD UNIFIED CONTROL BAR + LIVE STATUS + START INSTRUCTION -->
                 <div id="bldMetricsRow" class="hidden flex-col items-center gap-1.5 mt-1.5 text-center px-2 max-w-2xl">
-                    <!-- Ergonomic Top Control Bar: Scope Switcher + 3BLD Settings -->
                     <div class="flex flex-wrap items-center justify-center gap-1.5 bg-slate-950/90 border border-slate-800/95 rounded-xl p-1 shadow-md">
                         <div class="flex items-center gap-0.5 text-[10px] sm:text-[11px] font-bold">
                             <button id="bldScopeBothBtn" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white transition">All (3BLD)</button>
@@ -453,42 +452,53 @@
             </div>
 
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
-            <div class="w-full flex items-center justify-between gap-1.5 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
-                <div id="cubeControlsHint" class="flex items-center gap-1.5 shrink-0">
-                    <button id="btnResetView" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer pointer-events-auto shadow">
-                        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <div class="w-full flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
+                <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                    <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-2 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer pointer-events-auto shadow">
+                        <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
-                        <span class="hidden sm:inline">Reset View</span>
-                        <span class="sm:hidden">View</span>
+                        <span class="hidden md:inline">Reset View</span>
+                        <span class="md:hidden">View</span>
                     </button>
-                    <span class="hidden xl:inline-block px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-800/80 text-[10px] text-slate-400">
+
+                    <!-- Cube Appearance Switcher: Classic Wireframe (Default) vs Solid Speedcube (GAN Style) -->
+                    <div id="cubeStyleSwitcher" title="Switch Cube Visual Appearance" class="flex items-center bg-slate-900/95 p-0.5 rounded-xl border border-slate-700/80 shadow pointer-events-auto">
+                        <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-blue-600 text-white shadow-xs">
+                            Classic
+                        </button>
+                        <button id="styleGanBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white">
+                            GAN
+                        </button>
+                    </div>
+
+                    <span class="hidden 2xl:inline-block px-2.5 py-1 rounded-lg bg-slate-900/70 border border-slate-800/80 text-[10px] text-slate-400">
                         <span id="bottomControlHintText">Left Click: Twist &bull; Right Click: Rotate Cube &bull; Scroll: Zoom</span>
                     </span>
                 </div>
 
-                <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto sm:mx-auto">
-                    <button id="btnScrambleStart" type="button" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+                <div class="flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto">
+                    <button id="btnScrambleStart" type="button" class="px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
                         <span id="btnScrambleStartLabel">Scramble &amp; Start</span>
                     </button>
-                    <button id="btnResetCube" type="button" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <button id="btnResetCube" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
-                        <span>Reset</span>
+                        <span class="hidden xs:inline sm:inline">Reset</span>
                     </button>
-                    <button id="btnMarkDnf" type="button" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/80 active:scale-95 border border-rose-700/60 text-rose-300 font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <button id="btnMarkDnf" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/80 active:scale-95 border border-rose-700/60 text-rose-300 font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                         <span>DNF</span>
                     </button>
                 </div>
 
-                <div class="hidden xl:block w-48"></div>
+                <div class="hidden xl:block w-36"></div>
             </div>
 
         </section>
@@ -849,16 +859,17 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.3.29), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.3.29';
+        const APP_VERSION = 'v1.4.0';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
         const DEFAULT_USER_SETTINGS = {
             inspectionEnabled: true,
             appMode: '3d',
+            cubeStyle: 'classic', // 'classic' (Default) | 'gan' (Solid Speedcube GAN Style)
             camMatrix: null,
             userZoom: 1.0,
             bldScope: 'both',
@@ -883,6 +894,7 @@
                         savedSettings = {
                             ...DEFAULT_USER_SETTINGS,
                             ...parsed,
+                            cubeStyle: parsed.cubeStyle === 'gan' ? 'gan' : 'classic',
                             bldCornerBuffer: {
                                 ...DEFAULT_USER_SETTINGS.bldCornerBuffer,
                                 ...(parsed.bldCornerBuffer || {})
@@ -947,6 +959,15 @@
             B: '#0051ba',
             L: '#ff5800',
             R: '#c41e3a'
+        };
+
+        const GAN_FACE_COLORS = {
+            '#ffffff': '#f8fafc',
+            '#ffd500': '#ffdd1a',
+            '#009e60': '#00b36b',
+            '#0051ba': '#0b63d6',
+            '#ff5800': '#ff660d',
+            '#c41e3a': '#dc2645'
         };
 
         const HEX_TO_COLOR_CODE = {
@@ -1029,7 +1050,10 @@
 
         /**
          * ============================================================================
-         * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & VIRTUAL CUBE ENGINE
+         * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & DUAL-STYLE VIRTUAL CUBE ENGINE
+         *    - Classic Wireframe (Default)
+         *    - Speedcube (GAN Style: Solid Beveled Black Plastic Bodies, Gloss Shading
+         *      & Corner/Edge Magnet Capsules)
          * ============================================================================
          */
         const canvas = document.getElementById('cubeCanvas');
@@ -1273,6 +1297,43 @@
             ];
         }
 
+        function shadeHexColor(hex, factor) {
+            const clean = hex.replace('#', '');
+            const r = Math.min(255, Math.max(0, Math.round(parseInt(clean.substring(0, 2), 16) * factor)));
+            const g = Math.min(255, Math.max(0, Math.round(parseInt(clean.substring(2, 4), 16) * factor)));
+            const b = Math.min(255, Math.max(0, Math.round(parseInt(clean.substring(4, 6), 16) * factor)));
+            return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function drawRoundedQuad(ctx2d, pts, radiusRatio = 0.16) {
+            const n = pts.length;
+            ctx2d.beginPath();
+            for (let i = 0; i < n; i++) {
+                const prev = pts[(i - 1 + n) % n];
+                const curr = pts[i];
+                const next = pts[(i + 1) % n];
+
+                const p1x = curr[0] + (prev[0] - curr[0]) * radiusRatio;
+                const p1y = curr[1] + (prev[1] - curr[1]) * radiusRatio;
+                const p2x = curr[0] + (next[0] - curr[0]) * radiusRatio;
+                const p2y = curr[1] + (next[1] - curr[1]) * radiusRatio;
+
+                if (i === 0) ctx2d.moveTo(p1x, p1y);
+                else ctx2d.lineTo(p1x, p1y);
+                ctx2d.quadraticCurveTo(curr[0], curr[1], p2x, p2y);
+            }
+            ctx2d.closePath();
+        }
+
+        const CUBIE_ALL_FACES = [
+            { n: [0, 1, 0],  u: [1, 0, 0], v: [0, 0, 1] },
+            { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] },
+            { n: [0, 0, 1],  u: [1, 0, 0], v: [0, 1, 0] },
+            { n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] },
+            { n: [-1, 0, 0], u: [0, 0, 1], v: [0, 1, 0] },
+            { n: [1, 0, 0],  u: [0, 0, 1], v: [0, 1, 0] }
+        ];
+
         function render3DCube(now) {
             if (appMode !== '3d' && appMode !== '3bld') return;
             const wrapper = document.getElementById('stageWrapper');
@@ -1317,9 +1378,17 @@
                 }
             }
 
-            const stickerHalf = 0.455;
-            const faceOffset = 1.52;
+            const isGanStyle = (savedSettings.cubeStyle === 'gan');
+            const stickerHalf = isGanStyle ? 0.425 : 0.455;
+            const faceOffset = isGanStyle ? 1.505 : 1.52;
+            const bodyHalf = 0.492;
             const polys = [];
+            const solidRenderables = [];
+
+            // Key light direction in camera space (top-front-left studio highlight)
+            const lightDir = [-0.36, 0.62, 0.70];
+            const lightLen = Math.hypot(lightDir[0], lightDir[1], lightDir[2]) || 1;
+            const lNorm = lightDir.map(v => v / lightLen);
 
             for (const c of cubies) {
                 let isAnimating = false;
@@ -1333,6 +1402,47 @@
                         const eased = 1 - Math.pow(1 - animProgress, 3);
                         curAngle = activeAnim.spec.angle * eased;
                         animAxis = activeAnim.spec.axis;
+                    }
+                }
+
+                // In GAN Solid Speedcube mode, render solid black internal cubie faces (prevents seeing through gaps)
+                if (isGanStyle && !(c.pos[0] === 0 && c.pos[1] === 0 && c.pos[2] === 0)) {
+                    for (const bf of CUBIE_ALL_FACES) {
+                        let normWorld = bf.n;
+                        if (isAnimating) normWorld = rotateVec3(normWorld, animAxis, curAngle);
+                        const normCam = worldToCamera(normWorld);
+                        if (normCam[2] <= -0.02) continue;
+
+                        const faceCenter = [
+                            c.pos[0] + bf.n[0] * bodyHalf,
+                            c.pos[1] + bf.n[1] * bodyHalf,
+                            c.pos[2] + bf.n[2] * bodyHalf
+                        ];
+
+                        const bodyScreenPts = [
+                            [-bodyHalf, -bodyHalf],
+                            [ bodyHalf, -bodyHalf],
+                            [ bodyHalf,  bodyHalf],
+                            [-bodyHalf,  bodyHalf]
+                        ].map(([du, dv]) => {
+                            let pt = [
+                                faceCenter[0] + bf.u[0] * du + bf.v[0] * dv,
+                                faceCenter[1] + bf.u[1] * du + bf.v[1] * dv,
+                                faceCenter[2] + bf.u[2] * du + bf.v[2] * dv
+                            ];
+                            if (isAnimating) pt = rotateVec3(pt, animAxis, curAngle);
+                            return projectPoint(worldToCamera(pt), w, h);
+                        });
+
+                        const avgBodyDepth = (bodyScreenPts[0][2] + bodyScreenPts[1][2] + bodyScreenPts[2][2] + bodyScreenPts[3][2]) / 4;
+                        const ndotl = Math.max(0, normCam[0]*lNorm[0] + normCam[1]*lNorm[1] + normCam[2]*lNorm[2]);
+
+                        solidRenderables.push({
+                            kind: 'body',
+                            screenPts: bodyScreenPts,
+                            avgDepth: avgBodyDepth + 0.015,
+                            ndotl
+                        });
                     }
                 }
 
@@ -1390,8 +1500,9 @@
                     const screenPts = corners.map(pt => projectPoint(pt, w, h));
                     const avgDepth = (screenPts[0][2] + screenPts[1][2] + screenPts[2][2] + screenPts[3][2]) / 4;
                     const isFrontFacing = normCam[2] > -0.05;
+                    const ndotl = Math.max(0, normCam[0]*lNorm[0] + normCam[1]*lNorm[1] + normCam[2]*lNorm[2]);
 
-                    polys.push({
+                    const polyObj = {
                         screenPts,
                         hitScreenPts,
                         avgDepth,
@@ -1401,8 +1512,18 @@
                         normalWorld: [...s.n],
                         uWorld: [...s.u],
                         vWorld: [...s.v],
-                        centerCam
-                    });
+                        centerCam,
+                        ndotl
+                    };
+                    polys.push(polyObj);
+
+                    if (isGanStyle && isFrontFacing) {
+                        solidRenderables.push({
+                            kind: 'sticker',
+                            poly: polyObj,
+                            avgDepth
+                        });
+                    }
                 }
             }
 
@@ -1415,27 +1536,99 @@
 
             renderedPolygons = polys;
 
-            ctx.lineJoin = 'round';
-            for (const poly of polys) {
-                ctx.beginPath();
-                ctx.moveTo(poly.screenPts[0][0], poly.screenPts[0][1]);
-                for (let i = 1; i < 4; i++) {
-                    ctx.lineTo(poly.screenPts[i][0], poly.screenPts[i][1]);
-                }
-                ctx.closePath();
+            if (isGanStyle) {
+                // Sort all solid plastic cubie faces + front sticker tiles from back to front
+                solidRenderables.sort((a, b) => b.avgDepth - a.avgDepth);
 
-                if (cubeBlackout) {
-                    ctx.fillStyle = '#090d16';
-                    ctx.fill();
-                    ctx.lineWidth = 1.8;
-                    ctx.strokeStyle = '#1e293b';
-                    ctx.stroke();
-                } else {
-                    ctx.fillStyle = poly.color;
-                    ctx.fill();
-                    ctx.lineWidth = poly.isFrontFacing ? 2.2 : 1.6;
-                    ctx.strokeStyle = '#05070e';
-                    ctx.stroke();
+                for (const item of solidRenderables) {
+                    if (item.kind === 'body') {
+                        drawRoundedQuad(ctx, item.screenPts, 0.14);
+                        if (cubeBlackout) {
+                            ctx.fillStyle = '#070b14';
+                            ctx.fill();
+                            ctx.lineWidth = 1.2;
+                            ctx.strokeStyle = '#141e33';
+                            ctx.stroke();
+                        } else {
+                            const plasticShade = Math.round(14 + item.ndotl * 18);
+                            ctx.fillStyle = `rgb(${plasticShade}, ${plasticShade + 2}, ${plasticShade + 6})`;
+                            ctx.fill();
+                            ctx.lineWidth = 1.1;
+                            ctx.strokeStyle = '#04060b';
+                            ctx.stroke();
+                        }
+                    } else {
+                        const poly = item.poly;
+                        drawRoundedQuad(ctx, poly.screenPts, 0.22);
+
+                        if (cubeBlackout) {
+                            ctx.fillStyle = '#0b101d';
+                            ctx.fill();
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeStyle = '#1e293b';
+                            ctx.stroke();
+                        } else {
+                            const baseGanColor = GAN_FACE_COLORS[poly.color] || poly.color;
+                            const lightBoost = 0.86 + poly.ndotl * 0.22;
+                            const shaded = shadeHexColor(baseGanColor, lightBoost);
+
+                            const cx = (poly.screenPts[0][0] + poly.screenPts[1][0] + poly.screenPts[2][0] + poly.screenPts[3][0]) / 4;
+                            const cy = (poly.screenPts[0][1] + poly.screenPts[1][1] + poly.screenPts[2][1] + poly.screenPts[3][1]) / 4;
+                            const diag = Math.hypot(poly.screenPts[2][0] - poly.screenPts[0][0], poly.screenPts[2][1] - poly.screenPts[0][1]) || 24;
+
+                            const grad = ctx.createLinearGradient(
+                                poly.screenPts[0][0], poly.screenPts[0][1],
+                                poly.screenPts[2][0], poly.screenPts[2][1]
+                            );
+                            grad.addColorStop(0, shadeHexColor(baseGanColor, Math.min(1.16, lightBoost * 1.07)));
+                            grad.addColorStop(0.55, shaded);
+                            grad.addColorStop(1, shadeHexColor(baseGanColor, lightBoost * 0.90));
+
+                            ctx.fillStyle = grad;
+                            ctx.fill();
+
+                            // Crisp GAN tile bevel rim
+                            ctx.lineWidth = 1.35;
+                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+                            ctx.stroke();
+
+                            // Subtle GAN corner/edge magnet capsule indicator inside tile
+                            const nonZeroAxes = Math.abs(poly.cubiePos[0]) + Math.abs(poly.cubiePos[1]) + Math.abs(poly.cubiePos[2]);
+                            if (nonZeroAxes >= 2) {
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, Math.max(1.5, diag * 0.065), 0, Math.PI * 2);
+                                ctx.fillStyle = poly.color === '#ffffff'
+                                    ? 'rgba(148, 163, 184, 0.24)'
+                                    : 'rgba(255, 255, 255, 0.16)';
+                                ctx.fill();
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Classic Wireframe (Default)
+                ctx.lineJoin = 'round';
+                for (const poly of polys) {
+                    ctx.beginPath();
+                    ctx.moveTo(poly.screenPts[0][0], poly.screenPts[0][1]);
+                    for (let i = 1; i < 4; i++) {
+                        ctx.lineTo(poly.screenPts[i][0], poly.screenPts[i][1]);
+                    }
+                    ctx.closePath();
+
+                    if (cubeBlackout) {
+                        ctx.fillStyle = '#090d16';
+                        ctx.fill();
+                        ctx.lineWidth = 1.8;
+                        ctx.strokeStyle = '#1e293b';
+                        ctx.stroke();
+                    } else {
+                        ctx.fillStyle = poly.color;
+                        ctx.fill();
+                        ctx.lineWidth = poly.isFrontFacing ? 2.2 : 1.6;
+                        ctx.strokeStyle = '#05070e';
+                        ctx.stroke();
+                    }
                 }
             }
 
@@ -1662,7 +1855,6 @@
             };
         }
 
-        // M2 helper: on odd 0-based target indices (2nd letter of a pair), M-slice is inverted (UF <-> DB)
         function mapM2EvenTargetLetterIfNeeded(isEdgeMode, targetIndexZeroBased, stickerKey, stickerLetterMap) {
             if (!isEdgeMode || (targetIndexZeroBased % 2 === 0)) {
                 return stickerLetterMap[stickerKey];
@@ -1700,7 +1892,6 @@
             }
 
             function pickNextCycleBreak(currentVisited) {
-                // 1. Prefer any unsolved piece that is permuted out of its home slot
                 for (const p of piecesDef) {
                     if (p.id === bufferPiece.id || currentVisited.has(p.id)) continue;
                     for (const [sf, sr, sc] of p.stickers) {
@@ -1711,7 +1902,6 @@
                         }
                     }
                 }
-                // 2. Otherwise pick any remaining twisted/flipped-in-place piece
                 for (const p of piecesDef) {
                     if (p.id === bufferPiece.id || currentVisited.has(p.id)) continue;
                     for (const [sf, sr, sc] of p.stickers) {
@@ -2059,9 +2249,42 @@
 
         /**
          * ============================================================================
-         * 4. 2D SCRAMBLE NET RENDERING
+         * 4. 2D SCRAMBLE NET RENDERING & CUBE STYLE SWITCHER
          * ============================================================================
          */
+        function updateCubeStyleButtonsUI() {
+            const classicBtn = document.getElementById('styleClassicBtn');
+            const ganBtn = document.getElementById('styleGanBtn');
+            if (!classicBtn || !ganBtn) return;
+
+            const isGan = savedSettings.cubeStyle === 'gan';
+            classicBtn.className = !isGan
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-blue-600 text-white shadow-xs'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
+            ganBtn.className = isGan
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-sky-500 text-slate-950 shadow-xs'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
+        }
+
+        function setCubeVisualStyle(style) {
+            savedSettings.cubeStyle = style === 'gan' ? 'gan' : 'classic';
+            saveUserSettings();
+            updateCubeStyleButtonsUI();
+            showToast(savedSettings.cubeStyle === 'gan' ? 'Cube Style: Speedcube (GAN Solid)' : 'Cube Style: Classic Wireframe');
+        }
+
+        document.getElementById('styleClassicBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCubeVisualStyle('classic');
+            e.currentTarget.blur();
+        });
+
+        document.getElementById('styleGanBtn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCubeVisualStyle('gan');
+            e.currentTarget.blur();
+        });
+
         function getStickerColorAt(pos, normal) {
             for (const c of cubies) {
                 if (c.pos[0] === pos[0] && c.pos[1] === pos[1] && c.pos[2] === pos[2]) {
@@ -2609,14 +2832,14 @@
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
-                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
                     label.textContent = 'Stop Memo';
                 } else {
-                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
                     label.textContent = 'Scramble & Memo';
                 }
             } else {
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
                 label.textContent = 'Scramble & Start';
             }
         }
@@ -3255,7 +3478,7 @@
         let activeTimerTouchId = null;
 
         function isInteractiveControl(target) {
-            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow'));
+            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow, #cubeStyleSwitcher'));
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
@@ -4516,6 +4739,7 @@
             loadAllSessions();
             loadUserSettings();
             setupDynamicPwaSupport();
+            updateCubeStyleButtonsUI();
 
             inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
             document.getElementById('inspectionToggle').checked = inspectionEnabled;
