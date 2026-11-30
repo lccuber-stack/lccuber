@@ -168,6 +168,7 @@
                 <div class="flex items-center gap-2">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
+                    <span id="appVersionBadge" title="Current Version (v1.0.0 • Bugfixes: v1.0.1 • New Features: v1.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.0.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube &amp; WCA Timer</p>
             </div>
@@ -226,6 +227,14 @@
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
                 </svg>
                 Keymap
+            </button>
+
+            <button id="checkUpdateBtn" type="button" title="Fetch latest update from GitHub (preserves all solves & settings)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-800 hover:border-blue-500/40 text-[11px] sm:text-xs font-semibold text-slate-200 transition cursor-pointer">
+                <svg id="checkUpdateIcon" class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span class="hidden md:inline">Update</span>
+                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.0.0</span>
             </button>
         </div>
     </header>
@@ -730,13 +739,25 @@
         </div>
     </div>
 
+    <!-- APP UPDATE TOAST / NOTIFICATION BANNER -->
+    <div id="updateToast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 shadow-2xl text-xs font-semibold text-white backdrop-blur-md max-w-[92vw]">
+        <span id="updateToastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="updateToastText">Checking GitHub for updates...</span>
+    </div>
+
     <script>
         /**
          * ============================================================================
-         * 0. PERSISTENT USER SETTINGS, WEB APP MANIFEST & FIRST-VISIT INSTALL BUTTON
+         * 0. VERSIONING (v1.0.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         *    - Semantic Versioning Policy:
+         *      * Initial release: v1.0.0
+         *      * Bug fixes:       v1.0.1, v1.0.2, ...
+         *      * New features:    v1.1.0, v1.2.0, ...
          * ============================================================================
          */
+        const APP_VERSION = 'v1.0.0';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
+        const LEGACY_SETTINGS_KEY = 'lc_cuber_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
         let deferredInstallPrompt = null;
@@ -747,7 +768,7 @@
 
         function loadUserSettings() {
             try {
-                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
                 if (!raw) return null;
                 const parsed = JSON.parse(raw);
                 return parsed && typeof parsed === 'object' ? parsed : null;
@@ -759,6 +780,7 @@
         function saveUserSettings() {
             try {
                 const payload = {
+                    version: APP_VERSION,
                     inspectionEnabled: Boolean(inspectionEnabled),
                     appMode: appMode === 'timer' ? 'timer' : '3d',
                     activeSessionId: sessionsData.activeSessionId,
@@ -768,6 +790,7 @@
                     }
                 };
                 localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(LEGACY_SETTINGS_KEY, JSON.stringify(payload));
             } catch (e) {}
         }
 
@@ -2621,13 +2644,10 @@
         const mode3dBtn = document.getElementById('mode3dBtn');
         const modeTimerBtn = document.getElementById('modeTimerBtn');
 
-        function setAppMode(mode, persist = true) {
+        function setAppMode(mode, shouldSave = true) {
             stopAllTimers();
             timerState = 'idle';
             appMode = mode;
-            if (persist) {
-                saveUserSettings();
-            }
 
             const timerBlock = document.getElementById('timerBlock');
             const stageWrapper = document.getElementById('stageWrapper');
@@ -2663,6 +2683,7 @@
             }
             document.getElementById('timerDisplay').textContent = '0.00';
             setTimerDisplayColor('text-white');
+            if (shouldSave) saveUserSettings();
         }
 
         mode3dBtn.addEventListener('click', () => setAppMode('3d', true));
@@ -2716,7 +2737,7 @@
 
         // Ensure standalone iOS/iPadOS web apps always clear the top status bar / Dynamic Island
         function applyStandaloneSafeArea() {
-            const isStandalone = isAppRunningStandalone();
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
             const header = document.getElementById('appHeader');
             if (isStandalone && header) {
                 if (window.innerWidth < 768) {
@@ -2725,7 +2746,6 @@
                     header.style.paddingTop = 'calc(env(safe-area-inset-top, 20px) + 22px)';
                 }
             }
-            updateInstallButtonVisibility();
         }
 
         function updateStageDimensions() {}
@@ -2739,9 +2759,35 @@
             requestAnimationFrame(animateLoop);
         }
 
-        // Automatic update check on launch & app resume (preserves all localStorage solves, settings & PBs)
+        // Automatic & manual update check from GitHub (preserves all localStorage solves, settings & PBs)
         let initialPageSignature = null;
         let isCheckingUpdate = false;
+        let updateToastTimer = null;
+
+        function showUpdateToast(message, tone = 'info', autoHideMs = 3200) {
+            const toast = document.getElementById('updateToast');
+            const textEl = document.getElementById('updateToastText');
+            const dotEl = document.getElementById('updateToastIcon');
+            if (!toast || !textEl || !dotEl) return;
+
+            textEl.textContent = message;
+            dotEl.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+                tone === 'success' ? 'bg-emerald-400' :
+                tone === 'warn' ? 'bg-amber-400' :
+                tone === 'error' ? 'bg-rose-400' : 'bg-blue-400 animate-pulse'
+            );
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            if (updateToastTimer) clearTimeout(updateToastTimer);
+            if (autoHideMs > 0) {
+                updateToastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('flex');
+                }, autoHideMs);
+            }
+        }
 
         function computeQuickHash(str) {
             let h = 2166136261;
@@ -2752,23 +2798,64 @@
             return (h >>> 0).toString(16);
         }
 
-        async function checkForAppUpdate(isInitial = false) {
+        async function checkForAppUpdate(isInitial = false, isManual = false) {
             if (isCheckingUpdate) return;
-            if (window.location.protocol === 'file:') return;
-            if (timerState === 'solving' || timerState === 'inspecting') return;
+            if (timerState === 'solving' || timerState === 'inspecting') {
+                if (isManual) {
+                    showUpdateToast('Finish or reset current solve before updating.', 'warn', 3000);
+                }
+                return;
+            }
+
+            // Persist all sessions & settings prior to any update check
+            saveAllSessions();
+            saveUserSettings();
+
+            const updateIcon = document.getElementById('checkUpdateIcon');
+            if (isManual) {
+                if (updateIcon) updateIcon.classList.add('animate-spin');
+                showUpdateToast('Checking GitHub for latest version...', 'info', 0);
+            }
+
+            if (window.location.protocol === 'file:' || window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
+                if (isManual) {
+                    setTimeout(() => {
+                        if (updateIcon) updateIcon.classList.remove('animate-spin');
+                        showUpdateToast(`Running ${APP_VERSION} (All solves & settings saved locally)`, 'success', 3200);
+                    }, 350);
+                }
+                return;
+            }
 
             isCheckingUpdate = true;
             try {
-                const url = window.location.pathname + '?t=' + Date.now();
+                if (isManual && 'caches' in window) {
+                    try {
+                        const cacheKeys = await caches.keys();
+                        await Promise.all(cacheKeys.map(k => caches.delete(k)));
+                    } catch (e) {}
+                }
+
+                const basePath = window.location.pathname.endsWith('/')
+                    ? window.location.pathname + 'index.html'
+                    : window.location.pathname;
+                const url = basePath + '?t=' + Date.now();
                 const res = await fetch(url, {
                     cache: 'no-store',
-                    headers: { 'Cache-Control': 'no-cache' }
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache'
+                    }
                 });
-                if (!res.ok) return;
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+
                 const latestHtml = await res.text();
                 if (!latestHtml || !latestHtml.includes('LC Cuber')) return;
 
+                const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
+                const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
                 const latestSig = computeQuickHash(latestHtml);
+
                 if (isInitial || !initialPageSignature) {
                     initialPageSignature = latestSig;
                     const storedSig = sessionStorage.getItem('lc_cuber_loaded_sig');
@@ -2778,32 +2865,56 @@
                         return;
                     }
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
+                    if (isManual) {
+                        showUpdateToast(`You are on the latest version (${APP_VERSION}). Data saved!`, 'success', 3200);
+                    }
                 } else if (latestSig !== initialPageSignature) {
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    window.location.reload();
+                    if (isManual) {
+                        showUpdateToast(`Updating to ${remoteVersion}... Keeping all solves & settings.`, 'success', 1500);
+                        setTimeout(() => window.location.reload(), 650);
+                    } else {
+                        window.location.reload();
+                    }
+                } else if (isManual) {
+                    showUpdateToast(`Already up to date (${APP_VERSION}). All solves & settings saved.`, 'success', 3200);
                 }
             } catch (e) {
-                // Offline or network error: continue seamlessly with cached version & localStorage
+                if (isManual) {
+                    showUpdateToast(`Offline or GitHub unreachable (${APP_VERSION}). Local data is safe.`, 'warn', 3500);
+                }
             } finally {
                 isCheckingUpdate = false;
+                if (updateIcon) updateIcon.classList.remove('animate-spin');
             }
         }
 
+        document.getElementById('checkUpdateBtn').addEventListener('click', (e) => {
+            e.currentTarget.blur();
+            checkForAppUpdate(false, true);
+        });
+
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                checkForAppUpdate(false);
+                checkForAppUpdate(false, false);
             }
         });
 
         window.addEventListener('pageshow', (e) => {
             if (e.persisted) {
-                checkForAppUpdate(false);
+                checkForAppUpdate(false, false);
             }
         });
 
         window.onload = function () {
+            const desktopBadge = document.getElementById('appVersionBadge');
+            const mobileBadge = document.getElementById('mobileVersionLabel');
+            if (desktopBadge) desktopBadge.textContent = APP_VERSION;
+            if (mobileBadge) mobileBadge.textContent = APP_VERSION;
+
+            updateInstallButtonVisibility();
             initDynamicPwaManifestAndSw();
-            checkForAppUpdate(true);
+            checkForAppUpdate(true, false);
             applyStandaloneSafeArea();
 
             loadAllSessions();
