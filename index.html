@@ -161,7 +161,7 @@
                 <div class="flex items-center gap-2">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.1.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.1.4</span>
+                    <span id="appVersionBadge" title="Current Version (v1.1.5 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.1.5</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube &amp; WCA Timer</p>
             </div>
@@ -226,7 +226,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.1.4</span>
+                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.1.5</span>
             </button>
         </div>
     </header>
@@ -682,10 +682,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.1.4), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.1.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.1.4';
+        const APP_VERSION = 'v1.1.5';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2141,8 +2141,10 @@
          * ============================================================================
          */
         const STORAGE_KEY = 'lc_cuber_sessions_v2';
+        const BACKUP_STORAGE_KEY = 'lc_cuber_sessions_v2_backup';
         const LEGACY_KEY = 'lc_cuber_solves_v1';
 
+        let sessionsLoadedFromDisk = false;
         let sessionsData = {
             activeSessionId: 'default',
             sessions: [
@@ -2150,30 +2152,71 @@
             ]
         };
 
+        function countTotalSolves(data) {
+            if (!data || !Array.isArray(data.sessions)) return 0;
+            return data.sessions.reduce((acc, s) => acc + (Array.isArray(s.solves) ? s.solves.length : 0), 0);
+        }
+
         function loadAllSessions() {
             try {
+                let primaryData = null;
+                let backupData = null;
+
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
-                        sessionsData = parsed;
-                        return;
+                        primaryData = parsed;
                     }
                 }
+
+                const backupRaw = localStorage.getItem(BACKUP_STORAGE_KEY);
+                if (backupRaw) {
+                    const parsedBackup = JSON.parse(backupRaw);
+                    if (parsedBackup && Array.isArray(parsedBackup.sessions) && parsedBackup.sessions.length > 0) {
+                        backupData = parsedBackup;
+                    }
+                }
+
+                // Recover from backup if primary was accidentally wiped or has fewer solves
+                if (backupData && countTotalSolves(backupData) > countTotalSolves(primaryData)) {
+                    sessionsData = backupData;
+                    sessionsLoadedFromDisk = true;
+                    saveAllSessions();
+                    return;
+                }
+
+                if (primaryData) {
+                    sessionsData = primaryData;
+                    sessionsLoadedFromDisk = true;
+                    if (countTotalSolves(primaryData) > 0) {
+                        localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(primaryData));
+                    }
+                    return;
+                }
+
                 const legacyRaw = localStorage.getItem(LEGACY_KEY);
                 if (legacyRaw) {
                     const legacySolves = JSON.parse(legacyRaw);
                     if (Array.isArray(legacySolves)) {
                         sessionsData.sessions[0].solves = legacySolves;
+                        sessionsLoadedFromDisk = true;
                         saveAllSessions();
+                        return;
                     }
                 }
             } catch (err) {}
+            sessionsLoadedFromDisk = true;
         }
 
         function saveAllSessions() {
+            if (!sessionsLoadedFromDisk) return;
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionsData));
+                const serialized = JSON.stringify(sessionsData);
+                localStorage.setItem(STORAGE_KEY, serialized);
+                if (countTotalSolves(sessionsData) > 0) {
+                    localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
+                }
             } catch (err) {}
         }
 
@@ -2806,8 +2849,10 @@
             if (manualTrigger && updateIcon) updateIcon.classList.add('animate-spin');
 
             try {
-                // Save all sessions & user settings before checking/applying update
-                saveAllSessions();
+                // Only persist sessions if already loaded from storage (never overwrite with initial empty array)
+                if (sessionsLoadedFromDisk) {
+                    saveAllSessions();
+                }
                 saveUserSettings({ inspectionEnabled, appMode, camMatrix, userZoom });
 
                 if (manualTrigger && 'caches' in window) {
@@ -2884,10 +2929,11 @@
         });
 
         window.onload = function () {
+            // CRITICAL: Always load existing sessions from localStorage FIRST before any update check
+            loadAllSessions();
             checkForAppUpdate(true, false);
             applyStandaloneSafeArea();
             initOneTimeInstallButton();
-            loadAllSessions();
             loadNewScramble(false);
             setAppMode(savedSettings.appMode === 'timer' ? 'timer' : '3d', true);
 
