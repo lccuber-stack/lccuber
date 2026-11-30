@@ -160,7 +160,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.3.11 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.11</span>
+                    <span id="appVersionBadge" title="Current Version (v1.3.12 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.12</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -229,7 +229,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.11</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.12</span>
             </button>
         </div>
     </header>
@@ -847,10 +847,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.3.11), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.3.12), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.3.11';
+        const APP_VERSION = 'v1.3.12';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -1601,7 +1601,7 @@
 
             const { cornerMap, edgeMap } = getOrientationLetterMap();
 
-            function solveCycles(piecesDef, bufferCoord, stickerLetterMap) {
+            function buildPieceGraph(piecesDef, bufferCoord, stickerLetterMap) {
                 let bufferPieceIdx = piecesDef.findIndex(p =>
                     p.stickers.some(([sf, sr, sc]) => sf === bufferCoord.face && sr === bufferCoord.r && sc === bufferCoord.c)
                 );
@@ -1613,6 +1613,8 @@
                 if (bufferOrientIdx === -1) bufferOrientIdx = 0;
 
                 const targetByStickerKey = {};
+                const stickerToPieceId = {};
+                const solvedPieceIds = new Set([bufferPiece.id]);
 
                 for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
                     const p = piecesDef[pIdx];
@@ -1628,12 +1630,19 @@
                         }
                     }
 
+                    const isSolvedInPlace = p.stickers.every(([f, r, c]) => faceMats[f][r][c] === faceCenterColors[f]);
+                    if (isSolvedInPlace) {
+                        solvedPieceIds.add(p.id);
+                    }
+
                     for (let o = 0; o < p.stickers.length; o++) {
                         const [f, r, c] = p.stickers[o];
+                        const stickerKey = `${f}:${r},${c}`;
+                        stickerToPieceId[stickerKey] = p.id;
                         const curColor = curColors[o];
                         const homeOrientIdx = homePiece.stickers.findIndex(([hf]) => faceCenterColors[hf] === curColor);
                         const [tf, tr, tc] = homePiece.stickers[homeOrientIdx];
-                        targetByStickerKey[`${f}:${r},${c}`] = {
+                        targetByStickerKey[stickerKey] = {
                             pieceId: homePiece.id,
                             stickerKey: `${tf}:${tr},${tc}`,
                             letter: stickerLetterMap[`${tf}:${tr},${tc}`]
@@ -1641,21 +1650,164 @@
                     }
                 }
 
-                const visitedPieces = new Set();
-                visitedPieces.add(bufferPiece.id);
+                const startBufSticker = bufferPiece.stickers[bufferOrientIdx];
+                const startBufKey = `${startBufSticker[0]}:${startBufSticker[1]},${startBufSticker[2]}`;
 
-                for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
-                    if (pIdx === bufferPieceIdx) continue;
-                    const p = piecesDef[pIdx];
-                    const isSolvedInPlace = p.stickers.every(([f, r, c]) => faceMats[f][r][c] === faceCenterColors[f]);
-                    if (isSolvedInPlace) {
-                        visitedPieces.add(p.id);
-                    }
+                return {
+                    piecesDef,
+                    bufferPiece,
+                    startBufKey,
+                    targetByStickerKey,
+                    stickerToPieceId,
+                    solvedPieceIds,
+                    stickerLetterMap
+                };
+            }
+
+            // Simulates user memo step-by-step, allowing any unvisited piece for cycle breaks
+            // and returning both full match status and smart cycle-break continuation from longest valid prefix
+            function evaluateUserMemoForPieces(piecesDef, bufferCoord, stickerLetterMap, userLetters) {
+                const graph = buildPieceGraph(piecesDef, bufferCoord, stickerLetterMap);
+                const { bufferPiece, startBufKey, targetByStickerKey, stickerToPieceId, solvedPieceIds } = graph;
+
+                const letterToKeys = {};
+                for (const [sKey, letter] of Object.entries(stickerLetterMap)) {
+                    if (!letterToKeys[letter]) letterToKeys[letter] = [];
+                    letterToKeys[letter].push(sKey);
                 }
 
+                const totalTargetPieces = piecesDef.length;
+
+                function continueFromState(visitedSet, curKey, inSubCycle, subCycleHomePieceId) {
+                    const visited = new Set(visitedSet);
+                    const rem = [];
+                    let activeKey = curKey;
+                    let activeInSub = inSubCycle;
+                    let activeSubHome = subCycleHomePieceId;
+                    let guard = 0;
+
+                    while (visited.size < totalTargetPieces && guard < 60) {
+                        guard++;
+                        const step = targetByStickerKey[activeKey];
+                        if (!step) break;
+
+                        if (activeInSub) {
+                            rem.push(step.letter);
+                            visited.add(step.pieceId);
+                            if (step.pieceId === activeSubHome) {
+                                activeInSub = false;
+                                activeSubHome = null;
+                                activeKey = startBufKey;
+                            } else {
+                                activeKey = step.stickerKey;
+                            }
+                        } else if (step.pieceId === bufferPiece.id) {
+                            const nextUnvisited = piecesDef.find(p => !visited.has(p.id));
+                            if (!nextUnvisited) break;
+                            const breakKey = `${nextUnvisited.stickers[0][0]}:${nextUnvisited.stickers[0][1]},${nextUnvisited.stickers[0][2]}`;
+                            rem.push(stickerLetterMap[breakKey]);
+                            activeInSub = true;
+                            activeSubHome = nextUnvisited.id;
+                            activeKey = breakKey;
+                        } else {
+                            rem.push(step.letter);
+                            visited.add(step.pieceId);
+                            activeKey = step.stickerKey;
+                        }
+                    }
+                    return rem.join('');
+                }
+
+                const cleanUser = (userLetters || '').toUpperCase().replace(/[^A-Z]/g, '');
+
+                function stepSearch(idx, visitedSet, curKey, inSubCycle, subCycleHomePieceId) {
+                    if (idx === cleanUser.length) {
+                        const remaining = continueFromState(visitedSet, curKey, inSubCycle, subCycleHomePieceId);
+                        return {
+                            matchedCount: idx,
+                            completedAll: visitedSet.size >= totalTargetPieces && remaining.length === 0,
+                            remainingFromHere: remaining,
+                            visitedSet,
+                            curKey,
+                            inSubCycle,
+                            subCycleHomePieceId
+                        };
+                    }
+
+                    const ch = cleanUser[idx];
+                    const candidateKeys = letterToKeys[ch] || [];
+                    const stepFromCur = targetByStickerKey[curKey];
+
+                    let bestBranch = {
+                        matchedCount: idx,
+                        completedAll: false,
+                        remainingFromHere: continueFromState(visitedSet, curKey, inSubCycle, subCycleHomePieceId),
+                        visitedSet,
+                        curKey,
+                        inSubCycle,
+                        subCycleHomePieceId
+                    };
+
+                    if (inSubCycle) {
+                        if (stepFromCur && stepFromCur.letter === ch) {
+                            const nextVisited = new Set(visitedSet);
+                            nextVisited.add(stepFromCur.pieceId);
+                            const closedCycle = stepFromCur.pieceId === subCycleHomePieceId;
+                            const nextKey = closedCycle ? startBufKey : stepFromCur.stickerKey;
+                            const nextInSub = !closedCycle;
+                            const nextSubHome = closedCycle ? null : subCycleHomePieceId;
+                            const res = stepSearch(idx + 1, nextVisited, nextKey, nextInSub, nextSubHome);
+                            if (res.matchedCount > bestBranch.matchedCount || (res.matchedCount === bestBranch.matchedCount && res.completedAll)) {
+                                bestBranch = res;
+                            }
+                        }
+                        return bestBranch;
+                    }
+
+                    // Normal cycle from buffer: either target is another piece or target hits buffer (allowing cycle break into any unvisited piece)
+                    if (stepFromCur && stepFromCur.pieceId !== bufferPiece.id && stepFromCur.letter === ch) {
+                        const nextVisited = new Set(visitedSet);
+                        nextVisited.add(stepFromCur.pieceId);
+                        const res = stepSearch(idx + 1, nextVisited, stepFromCur.stickerKey, false, null);
+                        if (res.matchedCount > bestBranch.matchedCount || (res.matchedCount === bestBranch.matchedCount && res.completedAll)) {
+                            bestBranch = res;
+                        }
+                    }
+
+                    if (stepFromCur && stepFromCur.pieceId === bufferPiece.id) {
+                        for (const cKey of candidateKeys) {
+                            const breakPieceId = stickerToPieceId[cKey];
+                            if (breakPieceId && !visitedSet.has(breakPieceId)) {
+                                const res = stepSearch(idx + 1, visitedSet, cKey, true, breakPieceId);
+                                if (res.matchedCount > bestBranch.matchedCount || (res.matchedCount === bestBranch.matchedCount && res.completedAll)) {
+                                    bestBranch = res;
+                                }
+                            }
+                        }
+                    }
+
+                    return bestBranch;
+                }
+
+                const searchResult = stepSearch(0, new Set(solvedPieceIds), startBufKey, false, null);
+                const canonicalFull = continueFromState(new Set(solvedPieceIds), startBufKey, false, null);
+                const validPrefix = cleanUser.slice(0, searchResult.matchedCount);
+
+                return {
+                    expectedCanonical: canonicalFull,
+                    isValid: searchResult.completedAll && cleanUser.length === canonicalFull.length,
+                    validPrefix,
+                    continuationFromValidPrefix: searchResult.remainingFromHere
+                };
+            }
+
+            function solveCycles(piecesDef, bufferCoord, stickerLetterMap) {
+                const graph = buildPieceGraph(piecesDef, bufferCoord, stickerLetterMap);
+                const { bufferPiece, startBufKey, targetByStickerKey, solvedPieceIds } = graph;
+                const visitedPieces = new Set(solvedPieceIds);
+
                 const memoLetters = [];
-                const startBufSticker = bufferPiece.stickers[bufferOrientIdx];
-                let curStickerKey = `${startBufSticker[0]}:${startBufSticker[1]},${startBufSticker[2]}`;
+                let curStickerKey = startBufKey;
 
                 while (visitedPieces.size < piecesDef.length) {
                     const nextTarget = targetByStickerKey[curStickerKey];
@@ -1688,7 +1840,12 @@
             const cornersStr = solveCycles(CORNER_PIECES_DEF, savedSettings.bldCornerBuffer, cornerMap);
             const edgesStr = solveCycles(EDGE_PIECES_DEF, savedSettings.bldEdgeBuffer, edgeMap);
 
-            return { corners: cornersStr, edges: edgesStr };
+            return {
+                corners: cornersStr,
+                edges: edgesStr,
+                evaluateCorners: (userStr) => evaluateUserMemoForPieces(CORNER_PIECES_DEF, savedSettings.bldCornerBuffer, cornerMap, userStr),
+                evaluateEdges: (userStr) => evaluateUserMemoForPieces(EDGE_PIECES_DEF, savedSettings.bldEdgeBuffer, edgeMap, userStr)
+            };
         }
 
         function formatLetterPairs(str) {
@@ -2593,22 +2750,31 @@
             const enteredCorners = document.getElementById('bldCornerMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
             const enteredEdges = document.getElementById('bldEdgeMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
 
+            const cEval = expected.evaluateCorners(enteredCorners);
+            const eEval = expected.evaluateEdges(enteredEdges);
+
             let isCorrect = false;
             let enteredSummary = '';
             let expectedSummary = '';
 
             if (scope === 'corners') {
-                isCorrect = !isCancelledDnf && (enteredCorners === expected.corners);
+                isCorrect = !isCancelledDnf && cEval.isValid;
                 enteredSummary = `Corners: ${formatLetterPairs(enteredCorners)}`;
-                expectedSummary = `Expected Corners: ${formatLetterPairs(expected.corners)}`;
+                expectedSummary = cEval.isValid
+                    ? `Valid Corners: ${formatLetterPairs(enteredCorners)}`
+                    : `Valid start: ${formatLetterPairs(cEval.validPrefix || '-')} → Next: ${formatLetterPairs(cEval.continuationFromValidPrefix)}`;
             } else if (scope === 'edges') {
-                isCorrect = !isCancelledDnf && (enteredEdges === expected.edges);
+                isCorrect = !isCancelledDnf && eEval.isValid;
                 enteredSummary = `Edges: ${formatLetterPairs(enteredEdges)}`;
-                expectedSummary = `Expected Edges: ${formatLetterPairs(expected.edges)}`;
+                expectedSummary = eEval.isValid
+                    ? `Valid Edges: ${formatLetterPairs(enteredEdges)}`
+                    : `Valid start: ${formatLetterPairs(eEval.validPrefix || '-')} → Next: ${formatLetterPairs(eEval.continuationFromValidPrefix)}`;
             } else {
-                isCorrect = !isCancelledDnf && (enteredCorners === expected.corners) && (enteredEdges === expected.edges);
+                isCorrect = !isCancelledDnf && cEval.isValid && eEval.isValid;
                 enteredSummary = `C: ${formatLetterPairs(enteredCorners)} | E: ${formatLetterPairs(enteredEdges)}`;
-                expectedSummary = `Expected C: ${formatLetterPairs(expected.corners)} | E: ${formatLetterPairs(expected.edges)}`;
+                const cPart = cEval.isValid ? formatLetterPairs(enteredCorners) : `${formatLetterPairs(cEval.validPrefix || '-')}→${formatLetterPairs(cEval.continuationFromValidPrefix)}`;
+                const ePart = eEval.isValid ? formatLetterPairs(enteredEdges) : `${formatLetterPairs(eEval.validPrefix || '-')}→${formatLetterPairs(eEval.continuationFromValidPrefix)}`;
+                expectedSummary = `Smart Check C: ${cPart} | E: ${ePart}`;
             }
 
             const finalPenalty = isCorrect ? null : 'DNF';
