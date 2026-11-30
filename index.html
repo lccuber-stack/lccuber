@@ -11,11 +11,11 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-    <link rel="apple-touch-icon" sizes="1024x1024" href="apple-touch-icon.png?v=2">
-    <link rel="icon" type="image/png" href="apple-touch-icon.png?v=2">
-    <link id="pwaManifestLink" rel="manifest" href="">
+    <link id="manifestLink" rel="manifest" href="">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+    <link rel="apple-touch-icon" sizes="1024x1024" href="apple-touch-icon.png?v=3">
+    <link rel="icon" type="image/png" href="apple-touch-icon.png?v=3">
     <title>LC Cuber - Virtual Cube & WCA Timer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -46,11 +46,11 @@
         }
         @media all and (display-mode: standalone) {
             .app-header {
-                padding-top: calc(env(safe-area-inset-top, 54px) + 28px);
+                padding-top: calc(env(safe-area-inset-top, 54px) + 34px);
             }
             @media (min-width: 768px) {
                 .app-header {
-                    padding-top: calc(env(safe-area-inset-top, 20px) + 22px);
+                    padding-top: calc(env(safe-area-inset-top, 24px) + 28px);
                 }
             }
         }
@@ -140,60 +140,51 @@
         .timer-digits-stackmat {
             font-size: clamp(4.25rem, 15vw, 11rem);
         }
+        @keyframes pbPopIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            60% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pb-animate {
+            animation: pbPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
     </style>
 </head>
 <body class="flex flex-col h-dvh w-screen overflow-hidden">
 
     <!-- TOP NAVIGATION HEADER -->
     <header id="appHeader" class="app-header shrink-0 px-2.5 sm:px-4 border-b border-slate-800/80 bg-[#080c17] flex items-center justify-between gap-1.5 z-30">
-        <!-- Brand Logo with Inline SVG Fallback -->
+        <!-- Brand Logo & Version Badge -->
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            <img id="brandLogoImg" src="apple-touch-icon.png?v=2" alt="LC Cuber Logo"
-                 onerror="this.classList.add('hidden'); document.getElementById('brandLogoFallback').classList.remove('hidden');"
-                 class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shadow-inner" />
-            <div id="brandLogoFallback" class="hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 bg-slate-900 p-1 shadow-inner flex items-center justify-center">
-                <svg viewBox="0 0 36 36" class="w-full h-full rounded-lg">
-                    <rect x="2" y="2" width="9.5" height="9.5" rx="2" fill="#ffffff"/>
-                    <rect x="13.25" y="2" width="9.5" height="9.5" rx="2" fill="#009e60"/>
-                    <rect x="24.5" y="2" width="9.5" height="9.5" rx="2" fill="#c41e3a"/>
-                    <rect x="2" y="13.25" width="9.5" height="9.5" rx="2" fill="#ff5800"/>
-                    <rect x="13.25" y="13.25" width="9.5" height="9.5" rx="2" fill="#ffd500"/>
-                    <rect x="24.5" y="13.25" width="9.5" height="9.5" rx="2" fill="#0051ba"/>
-                    <rect x="2" y="24.5" width="9.5" height="9.5" rx="2" fill="#0051ba"/>
-                    <rect x="13.25" y="24.5" width="9.5" height="9.5" rx="2" fill="#ffffff"/>
-                    <rect x="24.5" y="24.5" width="9.5" height="9.5" rx="2" fill="#009e60"/>
-                </svg>
-            </div>
+            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/72x72/0f172a/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shadow-inner" />
             <div class="hidden sm:block">
                 <div class="flex items-center gap-2">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.0.0 • Bugfixes: v1.0.1 • New Features: v1.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.0.0</span>
+                    <span id="appVersionBadge" title="Current Version (v1.1.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.1.4</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube &amp; WCA Timer</p>
             </div>
         </div>
 
-        <!-- Center Cluster: First-Time Install App Button (to the left of 3D Cube switch) + Mode Switcher -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Install App Button (Visible ONLY on very first visit and if not in standalone mode) -->
-            <button id="installAppBtn" type="button" title="Install LC Cuber as an App" class="hidden flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-[11px] sm:text-xs font-bold text-emerald-300 transition cursor-pointer shadow-sm">
-                <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        <!-- Center Controls: One-Time Install App Button (Left of 3D Cube Switch) + Mode Switcher -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
                 </svg>
-                <span>Install<span class="hidden sm:inline"> App</span></span>
+                <span>Install App</span>
             </button>
 
-            <!-- Mode Switcher (3D Cube vs Timer Mode) -->
             <div class="flex items-center bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
-                <button id="mode3dBtn" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow">
+                <button id="mode3dBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1.73-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
                     </svg>
                     <span>3D Cube</span>
                 </button>
-                <button id="modeTimerBtn" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="12" cy="13" r="8"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"/>
@@ -203,17 +194,17 @@
             </div>
         </div>
 
-        <!-- Right Controls: Mobile Stats Drawer Toggle, 15s Inspection Toggle & Keymap -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <!-- Mobile Stats & History Drawer Button (Visible only on iPhone / narrow screens < md) -->
-            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-amber-400 transition">
+        <!-- Right Controls: Mobile Stats Drawer, 15s Inspection, Keymap & GitHub Update Button -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Mobile Stats & History Drawer Button -->
+            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-amber-400 transition cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
                 <span id="mobileStatsBtnLabel">Stats</span>
             </button>
 
-            <label class="flex items-center gap-1.5 sm:gap-2.5 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+            <label class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
                 <span class="text-[11px] sm:text-xs font-medium text-slate-300"><span class="hidden sm:inline">15s </span>Insp.</span>
                 <input id="inspectionToggle" type="checkbox" checked class="sr-only">
                 <div class="toggle-track">
@@ -221,7 +212,7 @@
                 </div>
             </label>
 
-            <button id="openKeymapBtn" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition">
+            <button id="openKeymapBtn" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition cursor-pointer">
                 <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
@@ -229,17 +220,18 @@
                 Keymap
             </button>
 
-            <button id="checkUpdateBtn" type="button" title="Fetch latest update from GitHub (preserves all solves & settings)" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-800 hover:border-blue-500/40 text-[11px] sm:text-xs font-semibold text-slate-200 transition cursor-pointer">
-                <svg id="checkUpdateIcon" class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <!-- Fetch Latest GitHub Update Button (Preserves all solves & settings) -->
+            <button id="btnCheckUpdate" type="button" title="Fetch latest update from GitHub without losing solves or settings" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] sm:text-xs font-semibold text-sky-300 transition cursor-pointer">
+                <svg id="updateIcon" class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.0.0</span>
+                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.1.4</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN TWO-COLUMN WORKSPACE (Responsive Drawer on iPhone, Fixed Sidebar on iPad/Desktop) -->
+    <!-- MAIN TWO-COLUMN WORKSPACE -->
     <main class="flex-1 flex gap-3 px-2.5 pt-2 pb-[calc(env(safe-area-inset-bottom,20px)+18px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
@@ -249,7 +241,7 @@
         <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-40 w-80 max-w-[88vw] p-3 bg-[#060913] border-r border-slate-800 transform -translate-x-full transition-transform duration-200 ease-out md:static md:translate-x-0 md:w-72 lg:w-80 md:p-0 md:bg-transparent md:border-0 shrink-0 flex flex-col gap-3 min-h-0">
             
             <!-- Mobile Drawer Close Header -->
-            <div class="flex md:hidden items-center justify-between pb-1" style="padding-top: env(safe-area-inset-top, 12px);">
+            <div id="mobileDrawerHeader" class="flex md:hidden items-center justify-between pb-1" style="padding-top: env(safe-area-inset-top, 12px);">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Sessions &amp; Statistics</span>
                 <button id="closeMobileSidebarBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -265,9 +257,9 @@
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session</span>
                         <div class="flex items-center gap-1">
-                            <button id="btnNewSession" title="Create New Session" class="px-2 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[10px] font-bold transition">+ New</button>
-                            <button id="btnRenameSession" title="Rename Current Session" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-semibold transition">Rename</button>
-                            <button id="btnDeleteSession" title="Delete Current Session" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 text-[10px] font-semibold transition">Delete</button>
+                            <button id="btnNewSession" type="button" title="Create New Session" class="px-2 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[10px] font-bold transition">+ New</button>
+                            <button id="btnRenameSession" type="button" title="Rename Current Session" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-semibold transition">Rename</button>
+                            <button id="btnDeleteSession" type="button" title="Delete Current Session" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 text-[10px] font-semibold transition">Delete</button>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -329,7 +321,7 @@
             <div class="panel-card rounded-2xl p-3.5 flex-1 flex flex-col min-h-0">
                 <div class="flex items-center justify-between mb-1">
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Solve History</span>
-                    <button id="clearHistoryBtn" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear All</button>
+                    <button id="clearHistoryBtn" type="button" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear All</button>
                 </div>
                 <p class="text-[10px] text-slate-500 mb-2.5">Click any solve to inspect scramble, TPS or edit</p>
 
@@ -352,7 +344,7 @@
                         Generating scramble...
                     </div>
                 </div>
-                <button id="newScrambleBtn" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0">
+                <button id="newScrambleBtn" type="button" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
@@ -375,6 +367,10 @@
                     <span>TPS: <strong id="liveTps" class="text-white">0.00</strong></span>
                     <span class="md:hidden">&bull;</span>
                     <span class="md:hidden">Ao5: <strong id="mobileInlineAo5" class="text-blue-400">-</strong></span>
+                </div>
+
+                <!-- Personal Best (PB) Celebration Banner -->
+                <div id="pbBanner" class="hidden mt-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-extrabold tracking-wide text-center shadow-lg shadow-amber-500/15 pb-animate">
                 </div>
 
                 <!-- Post-solve summary banner (shown when a solve finishes) -->
@@ -422,6 +418,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- NON-INTRUSIVE TOAST NOTIFICATION -->
+            <div id="toastBanner" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-xl bg-slate-900/95 border border-sky-500/40 text-xs font-semibold text-sky-200 shadow-xl pointer-events-none whitespace-nowrap">
             </div>
 
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
@@ -477,7 +477,7 @@
                     <h3 class="text-base font-bold text-white">csTimer.net Keyboard Controls</h3>
                     <p class="text-xs text-slate-400">Official csTimer virtual cube key bindings</p>
                 </div>
-                <button id="closeKeymapBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                <button id="closeKeymapBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -517,7 +517,7 @@
             </div>
 
             <div class="flex justify-end">
-                <button id="closeKeymapFooterBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Got it</button>
+                <button id="closeKeymapFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Got it</button>
             </div>
         </div>
     </div>
@@ -530,7 +530,7 @@
                     <h3 id="modalSolveTitle" class="text-base font-bold text-white">Solve #1</h3>
                     <p id="modalSolveDate" class="text-[11px] text-slate-400"></p>
                 </div>
-                <button id="closeSolveModalBtn" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                <button id="closeSolveModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -561,22 +561,22 @@
                 <div class="flex items-center justify-between gap-2 pt-1">
                     <span class="text-xs font-semibold text-slate-300">Penalty:</span>
                     <div class="flex items-center gap-1.5">
-                        <button id="modalPenaltyOk" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-white">OK</button>
-                        <button id="modalPenaltyPlus2" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-amber-400">+2</button>
-                        <button id="modalPenaltyDnf" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-rose-400">DNF</button>
+                        <button id="modalPenaltyOk" type="button" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-white">OK</button>
+                        <button id="modalPenaltyPlus2" type="button" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-amber-400">+2</button>
+                        <button id="modalPenaltyDnf" type="button" class="px-3 py-1 rounded-lg text-xs font-bold border border-slate-700 bg-slate-800 text-rose-400">DNF</button>
                     </div>
                 </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-slate-800">
-                <button id="modalDeleteSolveBtn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-bold">
+                <button id="modalDeleteSolveBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 text-xs font-bold">
                     Delete Solve
                 </button>
                 <div class="flex items-center gap-2">
-                    <button id="modalRetryScrambleBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold">
+                    <button id="modalRetryScrambleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold">
                         Load Scramble
                     </button>
-                    <button id="modalCloseFooterBtn" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
+                    <button id="modalCloseFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold">
                         Done
                     </button>
                 </div>
@@ -593,25 +593,21 @@
             <input id="sessionNameInput" type="text" maxlength="32" placeholder="e.g. 3x3 Main Practice" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500 mb-4" />
 
             <div class="flex justify-end gap-2">
-                <button id="sessionModalCancel" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
-                <button id="sessionModalConfirm" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Save</button>
+                <button id="sessionModalCancel" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+                <button id="sessionModalConfirm" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Save</button>
             </div>
         </div>
     </div>
 
-    <!-- INSTALL APP GUIDE MODAL (iOS, iPadOS & Chrome Desktop) -->
+    <!-- INSTALL APP GUIDE MODAL (Chrome Desktop, iOS & iPadOS) -->
     <div id="installGuideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
-        <div class="panel-card rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl cursor-default">
+        <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                    </div>
+                    <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/0f172a/38bdf8?text=LC'" alt="LC Cuber" class="w-8 h-8 rounded-xl border border-slate-700 object-cover" />
                     <div>
-                        <h3 class="text-base font-bold text-white">Install LC Cuber</h3>
-                        <p class="text-xs text-slate-400">Run fullscreen with offline persistence &amp; auto-updates</p>
+                        <h3 class="text-base font-bold text-white">Install LC Cuber App</h3>
+                        <p class="text-[11px] text-slate-400">Run full-screen with saved solves &amp; offline support</p>
                     </div>
                 </div>
                 <button id="closeInstallModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
@@ -622,368 +618,159 @@
             </div>
 
             <!-- Platform Tabs -->
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-900/95 p-1 rounded-xl border border-slate-800 my-4">
-                <button id="tabInstallIos" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow">
-                    iPhone (iOS)
-                </button>
-                <button id="tabInstallIpad" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
-                    iPad (iPadOS)
-                </button>
-                <button id="tabInstallChrome" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
-                    Chrome Desktop
-                </button>
+            <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 mt-4 mb-3 text-xs font-semibold">
+                <button id="tabIos" type="button" class="flex-1 py-1.5 rounded-lg transition bg-blue-600 text-white">iPhone (iOS)</button>
+                <button id="tabIpad" type="button" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white">iPad</button>
+                <button id="tabChrome" type="button" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white">Chrome Desktop</button>
             </div>
 
-            <!-- iPhone (iOS) Instructions -->
-            <div id="panelInstallIos" class="space-y-3 text-xs text-slate-300">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                        <div>
-                            <p class="font-semibold text-white">Open in Safari</p>
-                            <p class="text-slate-400 mt-0.5">Make sure you are viewing <span class="text-amber-400 font-medium">LC Cuber</span> in Apple Safari on your iPhone.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                        <div>
-                            <p class="font-semibold text-white flex items-center gap-1.5">
-                                Tap the Share button
-                                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-400">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                                    </svg>
-                                </span>
-                            </p>
-                            <p class="text-slate-400 mt-0.5">Located in the bottom toolbar (or top bar depending on your Safari layout).</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                        <div>
-                            <p class="font-semibold text-white">Scroll down &amp; tap "Add to Home Screen"</p>
-                            <p class="text-slate-400 mt-0.5">Confirm the name <strong class="text-white">LC Cuber</strong> and tap <strong class="text-emerald-400">Add</strong> in the top right corner.</p>
-                        </div>
-                    </div>
+            <!-- iOS Guide -->
+            <div id="guideIos" class="space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
+                    <p>Open <strong>LC Cuber</strong> in <strong>Safari</strong> on your iPhone.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
+                    <p>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-300 font-mono text-[11px]">&#x2191;</span> in the bottom toolbar.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">3</span>
+                    <p>Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>"Add"</strong>.</p>
                 </div>
             </div>
 
-            <!-- iPad (iPadOS) Instructions -->
-            <div id="panelInstallIpad" class="hidden space-y-3 text-xs text-slate-300">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                        <div>
-                            <p class="font-semibold text-white">Open in Safari on iPad</p>
-                            <p class="text-slate-400 mt-0.5">Ensure you are visiting the page in Safari on iPadOS.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                        <div>
-                            <p class="font-semibold text-white flex items-center gap-1.5">
-                                Tap the Share icon in the top-right address bar
-                                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-400">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                                    </svg>
-                                </span>
-                            </p>
-                            <p class="text-slate-400 mt-0.5">Found right next to the URL field at the top of your iPad screen.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
-                        <div>
-                            <p class="font-semibold text-white">Select "Add to Home Screen"</p>
-                            <p class="text-slate-400 mt-0.5">Tap <strong class="text-emerald-400">Add</strong> to place LC Cuber on your iPad Home Screen &amp; Dock.</p>
-                        </div>
-                    </div>
+            <!-- iPad Guide -->
+            <div id="guideIpad" class="hidden space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
+                    <p>Open <strong>LC Cuber</strong> in <strong>Safari</strong> on your iPad.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
+                    <p>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-300 font-mono text-[11px]">&#x2191;</span> in the top-right address bar.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">3</span>
+                    <p>Tap <strong>"Add to Home Screen"</strong> and confirm with <strong>"Add"</strong>.</p>
                 </div>
             </div>
 
-            <!-- Chrome Desktop Instructions -->
-            <div id="panelInstallChrome" class="hidden space-y-3 text-xs text-slate-300">
-                <div id="chromeDirectInstallBanner" class="hidden bg-emerald-500/15 border border-emerald-500/35 rounded-xl p-3 flex items-center justify-between gap-3">
-                    <div>
-                        <p class="font-bold text-emerald-300">One-Click Desktop Install Ready</p>
-                        <p class="text-[11px] text-emerald-200/80">Your browser supports direct desktop app installation.</p>
-                    </div>
-                    <button id="modalTriggerChromeInstallBtn" type="button" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow transition">
-                        Install Now
+            <!-- Chrome Desktop Guide -->
+            <div id="guideChrome" class="hidden space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+                <div id="chromePromptBox" class="hidden pb-2 mb-2 border-b border-slate-800">
+                    <button id="triggerNativeInstallBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                        Install LC Cuber Now (1-Click)
                     </button>
                 </div>
-
-                <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
-                        <div>
-                            <p class="font-semibold text-white">Click the Install icon in Chrome's address bar</p>
-                            <p class="text-slate-400 mt-0.5">Look for the small monitor/download icon on the right side of the URL bar and click <strong class="text-white">Install</strong>.</p>
-                        </div>
-                    </div>
-                    <div class="flex items-start gap-3">
-                        <span class="w-5 h-5 rounded-full bg-blue-600/25 border border-blue-500/40 text-blue-400 font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
-                        <div>
-                            <p class="font-semibold text-white">Or use the Chrome Menu (<span class="mono">⋮</span>)</p>
-                            <p class="text-slate-400 mt-0.5">Click <strong class="text-white">⋮</strong> (top right) &rarr; <strong class="text-white">Cast, save, and share</strong> &rarr; <strong class="text-emerald-400">Install LC Cuber...</strong> (or <em>Create shortcut...</em> with <em>Open as window</em> checked).</p>
-                        </div>
-                    </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
+                    <p>In <strong>Google Chrome</strong>, look at the right side of the address bar for the <strong>Install LC Cuber</strong> icon.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
+                    <p>Or open Chrome's menu (<strong>&#8942;</strong>) &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install LC Cuber...</strong></p>
                 </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                <span>All solves, settings &amp; PBs are saved automatically.</span>
-                <button id="closeInstallFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">Done</button>
+            <div class="flex justify-end mt-4">
+                <button id="closeInstallFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer">Done</button>
             </div>
         </div>
-    </div>
-
-    <!-- APP UPDATE TOAST / NOTIFICATION BANNER -->
-    <div id="updateToast" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-slate-900/95 border border-slate-700 shadow-2xl text-xs font-semibold text-white backdrop-blur-md max-w-[92vw]">
-        <span id="updateToastIcon" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="updateToastText">Checking GitHub for updates...</span>
     </div>
 
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.0.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
-         *    - Semantic Versioning Policy:
-         *      * Initial release: v1.0.0
-         *      * Bug fixes:       v1.0.1, v1.0.2, ...
-         *      * New features:    v1.1.0, v1.2.0, ...
+         * 0. VERSIONING (v1.1.4), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.0.0';
+        const APP_VERSION = 'v1.1.4';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
-        const LEGACY_SETTINGS_KEY = 'lc_cuber_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
-        let deferredInstallPrompt = null;
-
-        function isAppRunningStandalone() {
-            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        function createDefaultCamMatrix() {
+            const pitch = Math.PI / 4;
+            const cp = Math.cos(pitch);
+            const sp = Math.sin(pitch);
+            return [
+                [1, 0,   0],
+                [0, cp, -sp],
+                [0, sp,  cp]
+            ];
         }
 
         function loadUserSettings() {
+            const defaults = {
+                inspectionEnabled: true,
+                appMode: '3d',
+                userZoom: 1.0,
+                camMatrix: null
+            };
             try {
-                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
-                if (!raw) return null;
-                const parsed = JSON.parse(raw);
-                return parsed && typeof parsed === 'object' ? parsed : null;
-            } catch (e) {
-                return null;
-            }
+                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return { ...defaults, ...parsed };
+                }
+            } catch (e) {}
+            return defaults;
         }
 
-        function saveUserSettings() {
+        const savedSettings = loadUserSettings();
+
+        function saveUserSettings(patch = {}) {
+            Object.assign(savedSettings, patch);
             try {
-                const payload = {
-                    version: APP_VERSION,
-                    inspectionEnabled: Boolean(inspectionEnabled),
-                    appMode: appMode === 'timer' ? 'timer' : '3d',
-                    activeSessionId: sessionsData.activeSessionId,
-                    cameraView: {
-                        camMatrix: camMatrix,
-                        userZoom: userZoom
-                    }
-                };
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
-                localStorage.setItem(LEGACY_SETTINGS_KEY, JSON.stringify(payload));
+                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(savedSettings));
             } catch (e) {}
         }
 
-        function markInstallButtonSeen() {
-            try {
-                localStorage.setItem(INSTALL_SEEN_KEY, 'true');
-            } catch (e) {}
-            updateInstallButtonVisibility();
-        }
-
-        function hasSeenInstallButton() {
-            try {
-                return localStorage.getItem(INSTALL_SEEN_KEY) === 'true';
-            } catch (e) {
-                return false;
-            }
-        }
-
-        function initDynamicPwaManifestAndSw() {
+        function registerDynamicManifestAndSW() {
             try {
                 const baseUrl = window.location.href.split('#')[0].split('?')[0];
-                const iconUrl = new URL('apple-touch-icon.png?v=2', baseUrl).href;
+                const dirUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
+                const iconUrl = dirUrl + 'apple-touch-icon.png';
 
-                const manifestObj = {
+                const manifest = {
                     name: 'LC Cuber - Virtual Cube & WCA Timer',
                     short_name: 'LC Cuber',
-                    description: 'Virtual 3x3 Speedcube & Official WCA Timer with 15s Inspection and Session Statistics',
+                    description: 'Virtual 3x3 Cube & WCA Speedcubing Timer',
                     start_url: baseUrl,
-                    scope: new URL('.', baseUrl).href,
+                    scope: dirUrl,
                     display: 'standalone',
-                    orientation: 'any',
                     background_color: '#060913',
                     theme_color: '#080c17',
                     icons: [
-                        { src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any' },
-                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
-                        { src: iconUrl, sizes: '1024x1024', type: 'image/png', purpose: 'any' }
+                        { src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                     ]
                 };
 
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(manifestBlob);
-                const linkEl = document.getElementById('pwaManifestLink');
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(blob);
+                const linkEl = document.getElementById('manifestLink');
                 if (linkEl) linkEl.href = manifestUrl;
             } catch (e) {}
 
-            // Register lightweight Service Worker over HTTPS/localhost so Chrome enables native Desktop App install
-            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                try {
+            try {
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
                     const swCode = `
                         self.addEventListener('install', (e) => self.skipWaiting());
                         self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
                         self.addEventListener('fetch', (e) => {
-                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request))
+                            );
                         });
                     `;
                     const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swUrl = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swUrl).catch(() => {});
-                } catch (e) {}
-            }
-        }
-
-        function updateInstallButtonVisibility() {
-            const btn = document.getElementById('installAppBtn');
-            if (!btn) return;
-            // Visible ONLY on the very first visit and when not running in standalone mode
-            if (isAppRunningStandalone() || hasSeenInstallButton()) {
-                btn.classList.add('hidden');
-            } else {
-                btn.classList.remove('hidden');
-            }
-        }
-
-        function detectPreferredInstallTab() {
-            const ua = navigator.userAgent || '';
-            const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            const isIphone = /iPhone|iPod/.test(ua);
-            if (isIpad) return 'ipad';
-            if (isIphone) return 'ios';
-            return 'chrome';
-        }
-
-        function selectInstallTab(tab) {
-            const tabs = {
-                ios: { btn: document.getElementById('tabInstallIos'), panel: document.getElementById('panelInstallIos') },
-                ipad: { btn: document.getElementById('tabInstallIpad'), panel: document.getElementById('panelInstallIpad') },
-                chrome: { btn: document.getElementById('tabInstallChrome'), panel: document.getElementById('panelInstallChrome') }
-            };
-
-            Object.entries(tabs).forEach(([key, item]) => {
-                if (key === tab) {
-                    item.btn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow';
-                    item.panel.classList.remove('hidden');
-                } else {
-                    item.btn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
-                    item.panel.classList.add('hidden');
+                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
                 }
-            });
-
-            const directBanner = document.getElementById('chromeDirectInstallBanner');
-            if (directBanner) {
-                if (tab === 'chrome' && deferredInstallPrompt) {
-                    directBanner.classList.remove('hidden');
-                } else {
-                    directBanner.classList.add('hidden');
-                }
-            }
+            } catch (e) {}
         }
-
-        function openInstallGuideModal(forcedTab = null) {
-            markInstallButtonSeen();
-            selectInstallTab(forcedTab || detectPreferredInstallTab());
-            const modal = document.getElementById('installGuideModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeInstallGuideModal() {
-            markInstallButtonSeen();
-            const modal = document.getElementById('installGuideModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function triggerNativeOrGuideInstall() {
-            markInstallButtonSeen();
-            if (deferredInstallPrompt) {
-                try {
-                    deferredInstallPrompt.prompt();
-                    const choice = await deferredInstallPrompt.userChoice;
-                    if (choice && choice.outcome === 'accepted') {
-                        deferredInstallPrompt = null;
-                        closeInstallGuideModal();
-                        return;
-                    }
-                } catch (err) {}
-            }
-            openInstallGuideModal();
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            updateInstallButtonVisibility();
-            const directBanner = document.getElementById('chromeDirectInstallBanner');
-            if (directBanner) directBanner.classList.remove('hidden');
-        });
-
-        window.addEventListener('appinstalled', () => {
-            deferredInstallPrompt = null;
-            markInstallButtonSeen();
-            closeInstallGuideModal();
-            setStatusPill('LC CUBER INSTALLED AS APP!', 'green');
-        });
-
-        document.getElementById('installAppBtn').addEventListener('click', (e) => {
-            e.currentTarget.blur();
-            triggerNativeOrGuideInstall();
-        });
-        document.getElementById('modalTriggerChromeInstallBtn').addEventListener('click', triggerNativeOrGuideInstall);
-        document.getElementById('tabInstallIos').addEventListener('click', () => selectInstallTab('ios'));
-        document.getElementById('tabInstallIpad').addEventListener('click', () => selectInstallTab('ipad'));
-        document.getElementById('tabInstallChrome').addEventListener('click', () => selectInstallTab('chrome'));
-        document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallGuideModal);
-        document.getElementById('closeInstallFooterBtn').addEventListener('click', closeInstallGuideModal);
-
-        // Universal backdrop click-outside-to-close helper for all modals
-        function bindModalBackdropDismiss(modalId, closeFn) {
-            const modalEl = document.getElementById(modalId);
-            if (!modalEl) return;
-            const innerCard = modalEl.querySelector('.panel-card');
-            if (innerCard) {
-                innerCard.addEventListener('mousedown', (e) => e.stopPropagation());
-                innerCard.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
-                innerCard.addEventListener('click', (e) => e.stopPropagation());
-            }
-            const handleBackdropDismiss = (e) => {
-                if (e.target === modalEl) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    closeFn();
-                }
-            };
-            modalEl.addEventListener('mousedown', handleBackdropDismiss);
-            modalEl.addEventListener('touchstart', handleBackdropDismiss, { passive: false });
-            modalEl.addEventListener('click', handleBackdropDismiss);
-        }
-
-        bindModalBackdropDismiss('keymapModal', closeKeymapModal);
-        bindModalBackdropDismiss('solveDetailModal', closeSolveDetailModal);
-        bindModalBackdropDismiss('sessionModal', closeSessionModal);
-        bindModalBackdropDismiss('installGuideModal', closeInstallGuideModal);
+        registerDynamicManifestAndSW();
 
         /**
          * ============================================================================
@@ -1006,17 +793,6 @@
          */
         const canvas = document.getElementById('cubeCanvas');
         const ctx = canvas.getContext('2d');
-
-        function createDefaultCamMatrix() {
-            const pitch = Math.PI / 4; // 45 deg looking down at U-F ridge
-            const cp = Math.cos(pitch);
-            const sp = Math.sin(pitch);
-            return [
-                [1, 0,   0],
-                [0, cp, -sp],
-                [0, sp,  cp]
-            ];
-        }
 
         function multiplyMat3(A, B) {
             const out = [[0,0,0],[0,0,0],[0,0,0]];
@@ -1057,9 +833,11 @@
             return [r0, r1, r2];
         }
 
-        let camMatrix = createDefaultCamMatrix();
+        let camMatrix = Array.isArray(savedSettings.camMatrix) && savedSettings.camMatrix.length === 3
+            ? orthonormalizeMat3(savedSettings.camMatrix)
+            : createDefaultCamMatrix();
         const DEFAULT_ZOOM = 1.0;
-        let userZoom = DEFAULT_ZOOM;
+        let userZoom = typeof savedSettings.userZoom === 'number' ? savedSettings.userZoom : DEFAULT_ZOOM;
         const CAM_DIST = 10.5;
 
         let cubies = [];
@@ -1199,6 +977,7 @@
             const rotHorizontal = rotYMat(dx * sensitivity);
             const rotVertical = rotXMat(dy * sensitivity);
             camMatrix = orthonormalizeMat3(multiplyMat3(rotVertical, multiplyMat3(rotHorizontal, camMatrix)));
+            saveUserSettings({ camMatrix });
         }
 
         function projectPoint(camPt, width, height) {
@@ -1310,7 +1089,6 @@
                     const normCam = worldToCamera(normWorld);
                     const centerCam = worldToCamera(centerWorld);
 
-                    // Full-tile hitbox (0.505) eliminates dead zones between sticker gaps
                     const hitHalf = 0.505;
                     const hitScreenPts = [
                         [-hitHalf, -hitHalf],
@@ -1438,8 +1216,6 @@
         /**
          * ============================================================================
          * 4. MOUSE & TOUCH INTERACTION
-         *    - Desktop: Left-click sticker twists layer; Right/Middle-click orbits cube; Wheel zooms
-         *    - Touch:   1 finger twists layer; 2 fingers anywhere orbits cube; No pinch-zoom
          * ============================================================================
          */
         let dragState = null;
@@ -1474,10 +1250,9 @@
             e.preventDefault();
             const zoomStep = -e.deltaY * 0.0012;
             userZoom = Math.max(0.45, Math.min(2.2, userZoom + zoomStep));
-            saveUserSettings();
+            saveUserSettings({ userZoom });
         }, { passive: false });
 
-        // MOUSE EVENTS (Mac / Desktop)
         canvas.addEventListener('mousedown', (e) => {
             const rect = canvas.getBoundingClientRect();
             const mx = e.clientX - rect.left;
@@ -1504,7 +1279,6 @@
                         triggered: false
                     };
                 } else {
-                    // Left-click outside cube does nothing to prevent accidental camera rotation
                     dragState = null;
                 }
             }
@@ -1531,13 +1305,9 @@
         });
 
         window.addEventListener('mouseup', () => {
-            if (dragState && dragState.type === 'orbit') {
-                saveUserSettings();
-            }
             dragState = null;
         });
 
-        // TOUCH EVENTS (iPhone & iPad)
         function getTouchMidpoint(t1, t2) {
             return {
                 x: (t1.clientX + t2.clientX) / 2,
@@ -1551,7 +1321,6 @@
             const rect = canvas.getBoundingClientRect();
 
             if (e.touches.length >= 2) {
-                // Two fingers anywhere on screen (including directly over the cube) -> 360° cube orbit
                 const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
                 dragState = {
                     type: 'two_finger_orbit',
@@ -1616,13 +1385,9 @@
         }, { passive: false });
 
         canvas.addEventListener('touchend', (e) => {
-            if (dragState && dragState.type === 'two_finger_orbit') {
-                saveUserSettings();
-            }
             if (e.touches.length === 0) {
                 dragState = null;
             } else if (e.touches.length === 1 && dragState && dragState.type === 'two_finger_orbit') {
-                // Prevent accidental single-finger twist when lifting one finger after a two-finger rotation
                 dragState = null;
             }
         });
@@ -1687,7 +1452,7 @@
         function resetCameraView() {
             camMatrix = createDefaultCamMatrix();
             userZoom = DEFAULT_ZOOM;
-            saveUserSettings();
+            saveUserSettings({ camMatrix, userZoom });
             setStatusPill('VIEW RESET TO DEFAULT PERSPECTIVE', 'neutral');
         }
 
@@ -1745,12 +1510,15 @@
 
         /**
          * ============================================================================
-         * 6. TIMER, 15s INSPECTION & IOS-COMPATIBLE AUDIO / VOICE ALERTS
+         * 6. TIMER, 15s INSPECTION, PERSONAL BEST (PB) ALERTS & VOICE FEEDBACK
          * ============================================================================
          */
-        let appMode = '3d';
+        let appMode = savedSettings.appMode === 'timer' ? 'timer' : '3d';
         let timerState = 'idle';
-        let inspectionEnabled = true;
+        let inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
+
+        const inspCheckbox = document.getElementById('inspectionToggle');
+        if (inspCheckbox) inspCheckbox.checked = inspectionEnabled;
 
         let inspectionStartPerf = 0;
         let inspectionInterval = null;
@@ -1768,6 +1536,18 @@
         let justStoppedSolve = false;
 
         let audioCtx = null;
+        let toastTimeoutId = null;
+
+        function showToast(msg, duration = 2600) {
+            const el = document.getElementById('toastBanner');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            toastTimeoutId = setTimeout(() => {
+                el.classList.add('hidden');
+            }, duration);
+        }
 
         function unlockAudioAndSpeech() {
             try {
@@ -1810,6 +1590,30 @@
             } catch (e) {}
         }
 
+        function playPbFanfare() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const startAt = audioCtx.currentTime + idx * 0.085;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, startAt);
+                    gain.gain.setValueAtTime(0.18, startAt);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.24);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startAt);
+                    osc.stop(startAt + 0.25);
+                });
+            } catch (e) {}
+        }
+
         function speakAlert(text, beepCount = 1) {
             playAlertBeep(beepCount === 2 ? 1046 : 880, 0.14, beepCount);
             try {
@@ -1843,6 +1647,8 @@
                 pill.className += 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
             } else if (variant === 'red') {
                 pill.className += 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+            } else if (variant === 'gold') {
+                pill.className += 'bg-amber-400/20 border-amber-400/70 text-amber-200 shadow-md shadow-amber-500/10';
             } else {
                 pill.className += 'bg-slate-900/90 border-slate-700 text-slate-300';
             }
@@ -1886,6 +1692,11 @@
             }
         }
 
+        function hidePostSolveBanners() {
+            document.getElementById('lastSolveBanner').classList.add('hidden');
+            document.getElementById('pbBanner').classList.add('hidden');
+        }
+
         function startInspectionPhase() {
             unlockAudioAndSpeech();
             stopAllTimers();
@@ -1896,7 +1707,7 @@
             spoken12s = false;
             moveCount = 0;
             updateLiveMetricsUI(0);
-            document.getElementById('lastSolveBanner').classList.add('hidden');
+            hidePostSolveBanners();
 
             const timerEl = document.getElementById('timerDisplay');
             setTimerDisplayColor('text-amber-400');
@@ -1945,6 +1756,7 @@
                 clearInterval(inspectionInterval);
                 inspectionInterval = null;
             }
+            hidePostSolveBanners();
             timerState = 'solving';
             solveStartPerf = performance.now();
             moveCount = 0;
@@ -1966,6 +1778,42 @@
             solveRafId = requestAnimationFrame(tickSolve);
         }
 
+        function computeSessionBestsSnapshot(solves) {
+            let bestSingle = null;
+            for (const s of solves) {
+                const ms = getEffectiveSolveMs(s);
+                if (ms !== Infinity && (bestSingle === null || ms < bestSingle)) {
+                    bestSingle = ms;
+                }
+            }
+            return {
+                Single: bestSingle,
+                Ao5: computeBestAverageAcrossHistory(solves, 5),
+                Ao12: computeBestAverageAcrossHistory(solves, 12),
+                Ao50: computeBestAverageAcrossHistory(solves, 50),
+                Ao100: computeBestAverageAcrossHistory(solves, 100)
+            };
+        }
+
+        function detectBrokenRecords(prevBests, newBests) {
+            const broken = [];
+            const keys = ['Single', 'Ao5', 'Ao12', 'Ao50', 'Ao100'];
+            for (const key of keys) {
+                const newVal = newBests[key];
+                const oldVal = prevBests[key];
+                if (newVal !== null && newVal !== Infinity) {
+                    if (oldVal === null || newVal < oldVal - 0.5) {
+                        broken.push({
+                            metric: key,
+                            newTime: formatTimeMs(newVal),
+                            oldTime: oldVal !== null ? formatTimeMs(oldVal) : null
+                        });
+                    }
+                }
+            }
+            return broken;
+        }
+
         function finishSolve(forcedPenalty = null) {
             stopAllTimers();
             const rawMs = Math.max(10, Math.round(performance.now() - solveStartPerf));
@@ -1979,7 +1827,8 @@
             timerEl.textContent = formatTimeMs(effectiveMs, finalPenalty);
             setTimerDisplayColor(finalPenalty === 'DNF' ? 'text-rose-500' : 'text-emerald-400');
 
-            setStatusPill('SOLVE COMPLETE!', 'green');
+            const session = getActiveSession();
+            const prevBests = computeSessionBestsSnapshot(session.solves);
 
             const newSolve = {
                 id: Date.now() + Math.random().toString(36).slice(2, 6),
@@ -1992,10 +1841,29 @@
                 timestamp: new Date().toLocaleString()
             };
 
-            const session = getActiveSession();
             session.solves.unshift(newSolve);
             saveAllSessions();
             renderStatsAndHistory();
+
+            const newBests = computeSessionBestsSnapshot(session.solves);
+            const brokenPBs = finalPenalty !== 'DNF' ? detectBrokenRecords(prevBests, newBests) : [];
+            const pbBanner = document.getElementById('pbBanner');
+
+            if (brokenPBs.length > 0) {
+                const metricNames = brokenPBs.map(b => b.metric).join(', ');
+                const detailParts = brokenPBs.map(b =>
+                    b.oldTime ? `${b.metric}: ${b.newTime} (was ${b.oldTime})` : `${b.metric}: ${b.newTime}`
+                );
+                setStatusPill(`NEW PERSONAL BEST — ${metricNames.toUpperCase()}!`, 'gold');
+                setTimerDisplayColor('text-amber-300');
+                pbBanner.innerHTML = `&#127942; NEW PB! &bull; ${detailParts.join(' &bull; ')}`;
+                pbBanner.classList.remove('hidden');
+                playPbFanfare();
+                showToast(`New Personal Best: ${metricNames}!`, 3500);
+            } else {
+                pbBanner.classList.add('hidden');
+                setStatusPill('SOLVE COMPLETE!', 'green');
+            }
 
             const curAo5 = computeWcaAverage(session.solves.slice(0, 5), 5);
             const curAo12 = computeWcaAverage(session.solves.slice(0, 12), 12);
@@ -2024,6 +1892,7 @@
             timerEl.textContent = 'DNF';
             setTimerDisplayColor('text-rose-500');
             setStatusPill(reasonText, 'red');
+            hidePostSolveBanners();
 
             const session = getActiveSession();
             session.solves.unshift({
@@ -2047,7 +1916,7 @@
             moveCount = 0;
             inspectionPenalty = null;
             updateLiveMetricsUI(0);
-            document.getElementById('lastSolveBanner').classList.add('hidden');
+            hidePostSolveBanners();
 
             if (inspectionEnabled) {
                 startInspectionPhase();
@@ -2218,7 +2087,7 @@
             if (!document.getElementById('sessionModal').classList.contains('hidden')) return;
             if (!document.getElementById('solveDetailModal').classList.contains('hidden')) return;
             if (!document.getElementById('installGuideModal').classList.contains('hidden')) {
-                if (e.code === 'Escape') closeInstallGuideModal();
+                if (e.code === 'Escape') closeInstallModal();
                 return;
             }
             if (!document.getElementById('keymapModal').classList.contains('hidden')) {
@@ -2272,7 +2141,6 @@
          * ============================================================================
          */
         const STORAGE_KEY = 'lc_cuber_sessions_v2';
-        const PREV_STORAGE_KEY = 'lc_cube_sessions_v2';
         const LEGACY_KEY = 'lc_cuber_solves_v1';
 
         let sessionsData = {
@@ -2284,12 +2152,11 @@
 
         function loadAllSessions() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(PREV_STORAGE_KEY);
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
                         sessionsData = parsed;
-                        saveAllSessions();
                         return;
                     }
                 }
@@ -2307,7 +2174,6 @@
         function saveAllSessions() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionsData));
-                localStorage.setItem(PREV_STORAGE_KEY, JSON.stringify(sessionsData));
             } catch (err) {}
         }
 
@@ -2431,7 +2297,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] text-slate-400 mono">${metaStr}</span>
-                            <button data-delete-id="${s.id}" title="Delete solve" class="text-slate-500 hover:text-rose-400 px-1 transition">&times;</button>
+                            <button data-delete-id="${s.id}" type="button" title="Delete solve" class="text-slate-500 hover:text-rose-400 px-1 transition">&times;</button>
                         </div>
                     </div>
                 `;
@@ -2456,11 +2322,12 @@
             session.solves = session.solves.filter(s => s.id !== solveId);
             saveAllSessions();
             renderStatsAndHistory();
+            hidePostSolveBanners();
         }
 
         /**
          * ============================================================================
-         * 9. SESSION MANAGEMENT MODALS
+         * 9. SESSION MANAGEMENT MODALS & BACKDROP DISMISS HANDLER
          * ============================================================================
          */
         let sessionModalAction = null;
@@ -2541,8 +2408,8 @@
                 }
             }
             saveAllSessions();
-            saveUserSettings();
             renderStatsAndHistory();
+            hidePostSolveBanners();
             closeSessionModal();
         });
 
@@ -2554,8 +2421,8 @@
         document.getElementById('sessionSelect').addEventListener('change', (e) => {
             sessionsData.activeSessionId = e.target.value;
             saveAllSessions();
-            saveUserSettings();
             renderStatsAndHistory();
+            hidePostSolveBanners();
             e.target.blur();
         });
 
@@ -2605,6 +2472,7 @@
             solve.tps = solve.moves > 0 && effMs > 0 ? Number((solve.moves / (effMs / 1000)).toFixed(2)) : 0;
             saveAllSessions();
             renderStatsAndHistory();
+            document.getElementById('pbBanner').classList.add('hidden');
             openSolveDetailModal(inspectedSolveId);
         }
 
@@ -2639,15 +2507,19 @@
             session.solves = [];
             saveAllSessions();
             renderStatsAndHistory();
+            hidePostSolveBanners();
         });
 
         const mode3dBtn = document.getElementById('mode3dBtn');
         const modeTimerBtn = document.getElementById('modeTimerBtn');
 
-        function setAppMode(mode, shouldSave = true) {
+        function setAppMode(mode, skipSave = false) {
             stopAllTimers();
             timerState = 'idle';
             appMode = mode;
+            if (!skipSave) {
+                saveUserSettings({ appMode: mode });
+            }
 
             const timerBlock = document.getElementById('timerBlock');
             const stageWrapper = document.getElementById('stageWrapper');
@@ -2656,8 +2528,8 @@
             const controlsHint = document.getElementById('cubeControlsHint');
 
             if (mode === '3d') {
-                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
-                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer';
+                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
                 timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1 shrink-0 transition-all';
                 stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
@@ -2669,8 +2541,8 @@
                 updateStageDimensions();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else {
-                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
-                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
+                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer';
+                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
                 timerBlock.className = 'absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none transition-all';
                 stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
@@ -2683,15 +2555,14 @@
             }
             document.getElementById('timerDisplay').textContent = '0.00';
             setTimerDisplayColor('text-white');
-            if (shouldSave) saveUserSettings();
         }
 
-        mode3dBtn.addEventListener('click', () => setAppMode('3d', true));
-        modeTimerBtn.addEventListener('click', () => setAppMode('timer', true));
+        mode3dBtn.addEventListener('click', () => setAppMode('3d'));
+        modeTimerBtn.addEventListener('click', () => setAppMode('timer'));
 
         document.getElementById('inspectionToggle').addEventListener('change', (e) => {
             inspectionEnabled = e.target.checked;
-            saveUserSettings();
+            saveUserSettings({ inspectionEnabled });
             e.target.blur();
         });
 
@@ -2710,6 +2581,7 @@
             timerState = 'idle';
             moveCount = 0;
             updateLiveMetricsUI(0);
+            hidePostSolveBanners();
             initSolvedCube();
             document.getElementById('timerDisplay').textContent = '0.00';
             setTimerDisplayColor('text-white');
@@ -2735,15 +2607,162 @@
         document.getElementById('closeKeymapBtn').addEventListener('click', closeKeymapModal);
         document.getElementById('closeKeymapFooterBtn').addEventListener('click', closeKeymapModal);
 
-        // Ensure standalone iOS/iPadOS web apps always clear the top status bar / Dynamic Island
+        // Backdrop dismiss helper (click/tap outside any modal to return to home screen)
+        function bindModalBackdropDismiss(modalId, closeFn) {
+            const el = document.getElementById(modalId);
+            if (!el) return;
+            el.addEventListener('mousedown', (e) => {
+                if (e.target === el) {
+                    e.stopPropagation();
+                    closeFn();
+                }
+            });
+            el.addEventListener('touchstart', (e) => {
+                if (e.target === el) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeFn();
+                }
+            }, { passive: false });
+        }
+
+        /**
+         * ============================================================================
+         * 11. ONE-TIME INSTALL APP BUTTON & PLATFORM GUIDE (Chrome, iOS, iPadOS)
+         * ============================================================================
+         */
+        let deferredInstallPrompt = null;
+        const installAppBtn = document.getElementById('installAppBtn');
+        const installGuideModal = document.getElementById('installGuideModal');
+
+        function isRunningStandalone() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+
+        function markInstallButtonSeen() {
+            try {
+                localStorage.setItem(INSTALL_SEEN_KEY, '1');
+            } catch (e) {}
+            if (installAppBtn) {
+                installAppBtn.classList.add('hidden');
+                installAppBtn.classList.remove('flex');
+            }
+        }
+
+        function initOneTimeInstallButton() {
+            if (!installAppBtn) return;
+            if (isRunningStandalone()) {
+                markInstallButtonSeen();
+                return;
+            }
+            let alreadySeen = false;
+            try {
+                alreadySeen = localStorage.getItem(INSTALL_SEEN_KEY) === '1';
+            } catch (e) {}
+
+            if (!alreadySeen) {
+                installAppBtn.classList.remove('hidden');
+                installAppBtn.classList.add('flex');
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const chromeBox = document.getElementById('chromePromptBox');
+            if (chromeBox) chromeBox.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            markInstallButtonSeen();
+            closeInstallModal();
+            showToast('LC Cuber installed successfully!');
+        });
+
+        function selectInstallTab(platform) {
+            const tabs = { ios: 'tabIos', ipad: 'tabIpad', chrome: 'tabChrome' };
+            const guides = { ios: 'guideIos', ipad: 'guideIpad', chrome: 'guideChrome' };
+            Object.keys(tabs).forEach(k => {
+                const tEl = document.getElementById(tabs[k]);
+                const gEl = document.getElementById(guides[k]);
+                if (k === platform) {
+                    tEl.className = 'flex-1 py-1.5 rounded-lg transition bg-blue-600 text-white';
+                    gEl.classList.remove('hidden');
+                } else {
+                    tEl.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white';
+                    gEl.classList.add('hidden');
+                }
+            });
+        }
+
+        function detectDefaultPlatformTab() {
+            const ua = navigator.userAgent || '';
+            const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isIphone = /iPhone|iPod/.test(ua);
+            if (isIpad) return 'ipad';
+            if (isIphone) return 'ios';
+            return 'chrome';
+        }
+
+        function openInstallModal() {
+            selectInstallTab(detectDefaultPlatformTab());
+            installGuideModal.classList.remove('hidden');
+            installGuideModal.classList.add('flex');
+        }
+
+        function closeInstallModal() {
+            installGuideModal.classList.add('hidden');
+            installGuideModal.classList.remove('flex');
+        }
+
+        installAppBtn.addEventListener('click', async () => {
+            markInstallButtonSeen();
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (choice && choice.outcome === 'accepted') return;
+            }
+            openInstallModal();
+        });
+
+        document.getElementById('triggerNativeInstallBtn').addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                closeInstallModal();
+            }
+        });
+
+        document.getElementById('tabIos').addEventListener('click', () => selectInstallTab('ios'));
+        document.getElementById('tabIpad').addEventListener('click', () => selectInstallTab('ipad'));
+        document.getElementById('tabChrome').addEventListener('click', () => selectInstallTab('chrome'));
+        document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
+        document.getElementById('closeInstallFooterBtn').addEventListener('click', closeInstallModal);
+
+        bindModalBackdropDismiss('keymapModal', closeKeymapModal);
+        bindModalBackdropDismiss('solveDetailModal', closeSolveDetailModal);
+        bindModalBackdropDismiss('sessionModal', closeSessionModal);
+        bindModalBackdropDismiss('installGuideModal', closeInstallModal);
+
+        /**
+         * ============================================================================
+         * 12. SAFE AREA & GITHUB LIVE UPDATE ENGINE (PRESERVES ALL DATA & SETTINGS)
+         * ============================================================================
+         */
         function applyStandaloneSafeArea() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            const isStandalone = isRunningStandalone();
             const header = document.getElementById('appHeader');
+            const drawerHeader = document.getElementById('mobileDrawerHeader');
             if (isStandalone && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 54px) + 28px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 54px) + 34px)';
+                    if (drawerHeader) drawerHeader.style.paddingTop = 'calc(env(safe-area-inset-top, 54px) + 22px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 20px) + 22px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 28px)';
+                    if (drawerHeader) drawerHeader.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 18px)';
                 }
             }
         }
@@ -2759,35 +2778,8 @@
             requestAnimationFrame(animateLoop);
         }
 
-        // Automatic & manual update check from GitHub (preserves all localStorage solves, settings & PBs)
         let initialPageSignature = null;
         let isCheckingUpdate = false;
-        let updateToastTimer = null;
-
-        function showUpdateToast(message, tone = 'info', autoHideMs = 3200) {
-            const toast = document.getElementById('updateToast');
-            const textEl = document.getElementById('updateToastText');
-            const dotEl = document.getElementById('updateToastIcon');
-            if (!toast || !textEl || !dotEl) return;
-
-            textEl.textContent = message;
-            dotEl.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
-                tone === 'success' ? 'bg-emerald-400' :
-                tone === 'warn' ? 'bg-amber-400' :
-                tone === 'error' ? 'bg-rose-400' : 'bg-blue-400 animate-pulse'
-            );
-
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-
-            if (updateToastTimer) clearTimeout(updateToastTimer);
-            if (autoHideMs > 0) {
-                updateToastTimer = setTimeout(() => {
-                    toast.classList.add('hidden');
-                    toast.classList.remove('flex');
-                }, autoHideMs);
-            }
-        }
 
         function computeQuickHash(str) {
             let h = 2166136261;
@@ -2798,63 +2790,59 @@
             return (h >>> 0).toString(16);
         }
 
-        async function checkForAppUpdate(isInitial = false, isManual = false) {
+        async function checkForAppUpdate(isInitial = false, manualTrigger = false) {
             if (isCheckingUpdate) return;
-            if (timerState === 'solving' || timerState === 'inspecting') {
-                if (isManual) {
-                    showUpdateToast('Finish or reset current solve before updating.', 'warn', 3000);
+            const updateIcon = document.getElementById('updateIcon');
+
+            if (window.location.protocol === 'file:') {
+                if (manualTrigger) {
+                    showToast(`Running local file (${APP_VERSION}). Data & settings saved locally.`);
                 }
                 return;
             }
-
-            // Persist all sessions & settings prior to any update check
-            saveAllSessions();
-            saveUserSettings();
-
-            const updateIcon = document.getElementById('checkUpdateIcon');
-            if (isManual) {
-                if (updateIcon) updateIcon.classList.add('animate-spin');
-                showUpdateToast('Checking GitHub for latest version...', 'info', 0);
-            }
-
-            if (window.location.protocol === 'file:' || window.location.protocol === 'blob:' || window.location.protocol === 'about:') {
-                if (isManual) {
-                    setTimeout(() => {
-                        if (updateIcon) updateIcon.classList.remove('animate-spin');
-                        showUpdateToast(`Running ${APP_VERSION} (All solves & settings saved locally)`, 'success', 3200);
-                    }, 350);
-                }
-                return;
-            }
+            if (timerState === 'solving' || timerState === 'inspecting') return;
 
             isCheckingUpdate = true;
+            if (manualTrigger && updateIcon) updateIcon.classList.add('animate-spin');
+
             try {
-                if (isManual && 'caches' in window) {
+                // Save all sessions & user settings before checking/applying update
+                saveAllSessions();
+                saveUserSettings({ inspectionEnabled, appMode, camMatrix, userZoom });
+
+                if (manualTrigger && 'caches' in window) {
                     try {
-                        const cacheKeys = await caches.keys();
-                        await Promise.all(cacheKeys.map(k => caches.delete(k)));
+                        const cacheNames = await caches.keys();
+                        await Promise.all(cacheNames.map(name => caches.delete(name)));
                     } catch (e) {}
                 }
 
-                const basePath = window.location.pathname.endsWith('/')
-                    ? window.location.pathname + 'index.html'
-                    : window.location.pathname;
-                const url = basePath + '?t=' + Date.now();
+                const url = window.location.pathname + '?t=' + Date.now();
                 const res = await fetch(url, {
                     cache: 'no-store',
-                    headers: {
-                        'Cache-Control': 'no-cache, no-store, must-revalidate',
-                        'Pragma': 'no-cache'
-                    }
+                    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
                 });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-
+                if (!res.ok) {
+                    if (manualTrigger) showToast('Could not reach GitHub. Try again shortly.');
+                    return;
+                }
                 const latestHtml = await res.text();
                 if (!latestHtml || !latestHtml.includes('LC Cuber')) return;
 
+                const latestSig = computeQuickHash(latestHtml);
                 const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
                 const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
-                const latestSig = computeQuickHash(latestHtml);
+
+                if (manualTrigger) {
+                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
+                    if (latestSig !== initialPageSignature || remoteVersion !== APP_VERSION) {
+                        showToast(`Updating to ${remoteVersion}... Preserving all solves & settings!`);
+                        setTimeout(() => window.location.reload(), 450);
+                    } else {
+                        showToast(`You are on the latest version (${APP_VERSION})!`);
+                    }
+                    return;
+                }
 
                 if (isInitial || !initialPageSignature) {
                     initialPageSignature = latestSig;
@@ -2865,33 +2853,22 @@
                         return;
                     }
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    if (isManual) {
-                        showUpdateToast(`You are on the latest version (${APP_VERSION}). Data saved!`, 'success', 3200);
-                    }
                 } else if (latestSig !== initialPageSignature) {
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    if (isManual) {
-                        showUpdateToast(`Updating to ${remoteVersion}... Keeping all solves & settings.`, 'success', 1500);
-                        setTimeout(() => window.location.reload(), 650);
-                    } else {
-                        window.location.reload();
-                    }
-                } else if (isManual) {
-                    showUpdateToast(`Already up to date (${APP_VERSION}). All solves & settings saved.`, 'success', 3200);
+                    window.location.reload();
                 }
             } catch (e) {
-                if (isManual) {
-                    showUpdateToast(`Offline or GitHub unreachable (${APP_VERSION}). Local data is safe.`, 'warn', 3500);
-                }
+                if (manualTrigger) showToast('Offline — all solves & settings are safely stored.');
             } finally {
                 isCheckingUpdate = false;
                 if (updateIcon) updateIcon.classList.remove('animate-spin');
             }
         }
 
-        document.getElementById('checkUpdateBtn').addEventListener('click', (e) => {
-            e.currentTarget.blur();
+        document.getElementById('btnCheckUpdate').addEventListener('click', (e) => {
+            e.preventDefault();
             checkForAppUpdate(false, true);
+            e.currentTarget.blur();
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -2907,50 +2884,19 @@
         });
 
         window.onload = function () {
-            const desktopBadge = document.getElementById('appVersionBadge');
-            const mobileBadge = document.getElementById('mobileVersionLabel');
-            if (desktopBadge) desktopBadge.textContent = APP_VERSION;
-            if (mobileBadge) mobileBadge.textContent = APP_VERSION;
-
-            updateInstallButtonVisibility();
-            initDynamicPwaManifestAndSw();
             checkForAppUpdate(true, false);
             applyStandaloneSafeArea();
-
+            initOneTimeInstallButton();
             loadAllSessions();
-            const savedSettings = loadUserSettings();
-
-            if (savedSettings) {
-                if (typeof savedSettings.inspectionEnabled === 'boolean') {
-                    inspectionEnabled = savedSettings.inspectionEnabled;
-                    document.getElementById('inspectionToggle').checked = inspectionEnabled;
-                }
-                if (savedSettings.activeSessionId && sessionsData.sessions.some(s => s.id === savedSettings.activeSessionId)) {
-                    sessionsData.activeSessionId = savedSettings.activeSessionId;
-                }
-                if (savedSettings.cameraView) {
-                    if (Array.isArray(savedSettings.cameraView.camMatrix) && savedSettings.cameraView.camMatrix.length === 3) {
-                        camMatrix = savedSettings.cameraView.camMatrix;
-                    }
-                    if (typeof savedSettings.cameraView.userZoom === 'number' && !isNaN(savedSettings.cameraView.userZoom)) {
-                        userZoom = Math.max(0.45, Math.min(2.2, savedSettings.cameraView.userZoom));
-                    }
-                }
-            }
+            loadNewScramble(false);
+            setAppMode(savedSettings.appMode === 'timer' ? 'timer' : '3d', true);
 
             const bottomHintEl = document.getElementById('bottomControlHintText');
             if (bottomHintEl && isTouchDevice()) {
                 bottomHintEl.innerHTML = '1 Finger: Twist &bull; 2 Fingers: Rotate Cube';
             }
 
-            initSolvedCube();
-            loadNewScramble(false);
             renderStatsAndHistory();
-
-            const initialMode = savedSettings && savedSettings.appMode === 'timer' ? 'timer' : '3d';
-            setAppMode(initialMode, false);
-            saveUserSettings();
-
             updateStageDimensions();
             requestAnimationFrame(animateLoop);
         };
