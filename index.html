@@ -160,7 +160,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.3.9 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.9</span>
+                    <span id="appVersionBadge" title="Current Version (v1.3.11 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.11</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -229,7 +229,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.9</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.3.11</span>
             </button>
         </div>
     </header>
@@ -371,15 +371,32 @@
                     <span class="md:hidden">Ao5: <strong id="mobileInlineAo5" class="text-blue-400">-</strong></span>
                 </div>
 
-                <!-- 3BLD LIVE STATUS SUB-ROW & START INSTRUCTION -->
-                <div id="bldMetricsRow" class="hidden flex flex-col items-center gap-1 mt-1 text-center px-2">
-                    <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-400 mono">
-                        <span id="bldScopeBadge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold text-[10px]">ALL (CORNERS + EDGES)</span>
-                        <span>&bull;</span>
+                <!-- 3BLD LIVE STATUS SUB-ROW, UNIFIED CONTROL TOOLBAR & START INSTRUCTION -->
+                <div id="bldMetricsRow" class="hidden flex flex-col items-center gap-1.5 mt-1 text-center px-2 w-full max-w-xl">
+                    <!-- Unified Horizontal 3BLD Toolbar: Scope Segmented Switch + Settings Button -->
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-slate-950/90 border border-slate-800/95 p-1 rounded-2xl shadow-lg">
+                        <div class="flex items-center bg-slate-900/95 p-0.5 rounded-xl border border-slate-800/80 text-[11px] font-bold">
+                            <button id="bldScopeBothBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white shadow transition cursor-pointer">All (3BLD)</button>
+                            <button id="bldScopeCornersBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">Corners</button>
+                            <button id="bldScopeEdgesBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition cursor-pointer">Edges</button>
+                        </div>
+
+                        <button id="openBldSettingsBtn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 active:scale-95 border border-purple-400/40 text-purple-200 font-bold text-[11px] transition cursor-pointer">
+                            <svg class="w-3.5 h-3.5 text-purple-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <span>3BLD Settings</span>
+                        </button>
+                    </div>
+
+                    <!-- Orientation & Buffers Summary Pill -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] sm:text-xs text-slate-400 mono">
                         <span id="bldOrientationBadge" class="text-slate-300">Yellow U / Red F</span>
                         <span>&bull;</span>
                         <span id="bldBuffersBadge" class="text-amber-300">Buf: UBL / DF</span>
                     </div>
+
                     <p id="bldStartInstructionText" class="text-[11px] sm:text-xs text-slate-300 font-medium bg-slate-900/80 border border-slate-800/90 px-3 py-0.5 rounded-full">
                         Press <strong>Scramble &amp; Memo</strong> to scramble &amp; start. Press <strong>Stop Memo</strong> when done.
                     </p>
@@ -406,29 +423,11 @@
                 </div>
             </div>
 
-            <!-- CENTER INTERACTIVE STAGE (3D CUBE CANVAS & RIGHT-SIDE PANELS) -->
+            <!-- CENTER INTERACTIVE STAGE (UNOBSTRUCTED 3D CUBE CANVAS & DESKTOP FLOATING CARDS) -->
             <div id="stageWrapper" class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
                 <canvas id="cubeCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-                <!-- 3BLD SETTINGS BUTTON & QUICK SCOPE TOGGLE (Right of Cube in 3BLD Mode) -->
-                <div id="bldRightPanel" class="hidden flex-col items-end gap-2 absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-20 pointer-events-auto">
-                    <button id="openBldSettingsBtn" type="button" class="flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-purple-600/90 hover:bg-purple-500 active:scale-95 border border-purple-400/50 text-white font-bold text-xs shadow-xl shadow-purple-950/50 transition cursor-pointer">
-                        <svg class="w-4 h-4 text-purple-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                        <span>3BLD Settings</span>
-                    </button>
-
-                    <!-- Compact Quick Scope Switch -->
-                    <div class="bg-slate-950/90 border border-slate-800/95 rounded-xl p-1 flex flex-col gap-1 shadow-lg backdrop-blur-sm text-[10px] font-bold">
-                        <button id="bldScopeBothBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white transition text-right">All (3BLD)</button>
-                        <button id="bldScopeCornersBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right">Corners</button>
-                        <button id="bldScopeEdgesBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right">Edges</button>
-                    </div>
-                </div>
-
-                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode) -->
+                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode on Desktop) -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
                     <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-right shadow-lg backdrop-blur-sm">
                         <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">LIVE AVERAGES</div>
@@ -848,10 +847,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.3.9), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.3.11), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.3.9';
+        const APP_VERSION = 'v1.3.11';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -945,6 +944,15 @@
             F: '#009e60',
             B: '#0051ba',
             L: '#ff5800',
+            R: '#c41e3a'
+        };
+
+        const COLOR_CODE_TO_HEX = {
+            W: '#ffffff',
+            Y: '#ffd500',
+            G: '#009e60',
+            B: '#0051ba',
+            O: '#ff5800',
             R: '#c41e3a'
         };
 
@@ -1094,7 +1102,7 @@
         let moveQueue = [];
         let renderedPolygons = [];
         let cubeBlackout = false;
-        let bldBufferPickMode = null;
+        let bldBufferPickMode = null; // null | 'corner' | 'edge'
 
         function initSolvedCube() {
             cubies = [];
@@ -1224,6 +1232,7 @@
             if (!spec) return;
 
             if (appMode === '3bld') {
+                // Allow whole-cube rotations (x, x', y, y', z, z') via keyboard, while locking layer twists
                 if (!spec.isRotation) return;
                 moveQueue.push({ spec, notation });
                 return;
@@ -1748,7 +1757,9 @@
 
         /**
          * ============================================================================
-         * 5. MOUSE & TOUCH INTERACTION (1- & 2-Finger Rotate in 3BLD, Left/Right-Drag Rotate)
+         * 5. MOUSE & TOUCH INTERACTION
+         *    - 3D Cube: 1-finger / Left-drag twists layers; 2-finger / Right-drag rotates cube
+         *    - 3BLD Memo: 1-finger or 2-finger / Left-drag or Right-drag rotates cube (turns locked)
          * ============================================================================
          */
         let dragState = null;
@@ -1803,20 +1814,16 @@
 
             if (e.button === 0) {
                 if (appMode === '3bld') {
-                    if (bldBufferPickMode) {
-                        const hit = pickSticker(mx, my);
-                        if (hit) {
-                            handleBldBufferStickerPick(hit);
-                        } else {
-                            showToast('Tap directly on a corner or edge sticker on the cube!');
-                        }
-                        dragState = null;
-                        return;
-                    }
+                    // In 3BLD Memo mode, left-click drag rotates the cube freely; if picking buffer, click selects sticker
                     dragState = {
-                        type: 'orbit',
+                        type: 'bld_left_orbit',
+                        startX: e.clientX,
+                        startY: e.clientY,
                         lastX: e.clientX,
-                        lastY: e.clientY
+                        lastY: e.clientY,
+                        moved: false,
+                        mx,
+                        my
                     };
                     return;
                 }
@@ -1844,6 +1851,15 @@
                 dragState.lastX = e.clientX;
                 dragState.lastY = e.clientY;
                 applyScreenOrbitDelta(dx, dy, 0.008);
+            } else if (dragState.type === 'bld_left_orbit') {
+                const dx = e.clientX - dragState.lastX;
+                const dy = e.clientY - dragState.lastY;
+                if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 4) {
+                    dragState.moved = true;
+                }
+                dragState.lastX = e.clientX;
+                dragState.lastY = e.clientY;
+                applyScreenOrbitDelta(dx, dy, 0.008);
             } else if (dragState.type === 'twist' && !dragState.triggered) {
                 const dx = e.clientX - dragState.startX;
                 const dy = e.clientY - dragState.startY;
@@ -1856,6 +1872,14 @@
         });
 
         window.addEventListener('mouseup', () => {
+            if (dragState && dragState.type === 'bld_left_orbit' && !dragState.moved && appMode === '3bld' && bldBufferPickMode) {
+                const hit = pickSticker(dragState.mx, dragState.my);
+                if (hit) {
+                    handleBldBufferStickerPick(hit);
+                } else {
+                    showToast('Tap directly on a corner or edge sticker on the cube!');
+                }
+            }
             dragState = null;
         });
 
@@ -1871,6 +1895,34 @@
             e.preventDefault();
             const rect = canvas.getBoundingClientRect();
 
+            if (appMode === '3bld') {
+                // On touch in 3BLD Memo: both 1-finger and 2-finger drag rotate the cube smoothly without stopping timer
+                if (e.touches.length >= 2) {
+                    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+                    dragState = {
+                        type: 'bld_touch_orbit',
+                        fingers: 2,
+                        lastX: mid.x,
+                        lastY: mid.y,
+                        moved: true
+                    };
+                } else if (e.touches.length === 1) {
+                    const t = e.touches[0];
+                    dragState = {
+                        type: 'bld_touch_orbit',
+                        fingers: 1,
+                        startX: t.clientX,
+                        startY: t.clientY,
+                        lastX: t.clientX,
+                        lastY: t.clientY,
+                        moved: false,
+                        mx: t.clientX - rect.left,
+                        my: t.clientY - rect.top
+                    };
+                }
+                return;
+            }
+
             if (e.touches.length >= 2) {
                 const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
                 dragState = {
@@ -1882,25 +1934,6 @@
             }
 
             if (e.touches.length === 1) {
-                if (appMode === '3bld') {
-                    const t = e.touches[0];
-                    if (bldBufferPickMode) {
-                        const hit = pickSticker(t.clientX - rect.left, t.clientY - rect.top);
-                        if (hit) {
-                            handleBldBufferStickerPick(hit);
-                        } else {
-                            showToast('Tap directly on a sticker on the cube!');
-                        }
-                        dragState = null;
-                        return;
-                    }
-                    dragState = {
-                        type: 'single_finger_orbit',
-                        lastX: t.clientX,
-                        lastY: t.clientY
-                    };
-                    return;
-                }
                 const t = e.touches[0];
                 const mx = t.clientX - rect.left;
                 const my = t.clientY - rect.top;
@@ -1924,6 +1957,47 @@
             if (appMode !== '3d' && appMode !== '3bld') return;
             e.preventDefault();
 
+            if (appMode === '3bld') {
+                if (e.touches.length >= 2) {
+                    const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
+                    if (!dragState || dragState.type !== 'bld_touch_orbit' || dragState.fingers !== 2) {
+                        dragState = {
+                            type: 'bld_touch_orbit',
+                            fingers: 2,
+                            lastX: mid.x,
+                            lastY: mid.y,
+                            moved: true
+                        };
+                        return;
+                    }
+                    const dx = mid.x - dragState.lastX;
+                    const dy = mid.y - dragState.lastY;
+                    dragState.lastX = mid.x;
+                    dragState.lastY = mid.y;
+                    applyScreenOrbitDelta(dx, dy, 0.009);
+                    return;
+                }
+
+                if (e.touches.length === 1 && dragState && dragState.type === 'bld_touch_orbit') {
+                    const t = e.touches[0];
+                    if (dragState.fingers !== 1) {
+                        dragState.fingers = 1;
+                        dragState.lastX = t.clientX;
+                        dragState.lastY = t.clientY;
+                        return;
+                    }
+                    const dx = t.clientX - dragState.lastX;
+                    const dy = t.clientY - dragState.lastY;
+                    if (Math.hypot(t.clientX - dragState.startX, t.clientY - dragState.startY) > 5) {
+                        dragState.moved = true;
+                    }
+                    dragState.lastX = t.clientX;
+                    dragState.lastY = t.clientY;
+                    applyScreenOrbitDelta(dx, dy, 0.009);
+                }
+                return;
+            }
+
             if (e.touches.length >= 2) {
                 const mid = getTouchMidpoint(e.touches[0], e.touches[1]);
                 if (!dragState || dragState.type !== 'two_finger_orbit') {
@@ -1942,16 +2016,6 @@
                 return;
             }
 
-            if (e.touches.length === 1 && dragState && dragState.type === 'single_finger_orbit') {
-                const t = e.touches[0];
-                const dx = t.clientX - dragState.lastX;
-                const dy = t.clientY - dragState.lastY;
-                dragState.lastX = t.clientX;
-                dragState.lastY = t.clientY;
-                applyScreenOrbitDelta(dx, dy, 0.009);
-                return;
-            }
-
             if (e.touches.length === 1 && dragState && dragState.type === 'twist' && !dragState.triggered) {
                 const t = e.touches[0];
                 const dx = t.clientX - dragState.startX;
@@ -1965,18 +2029,23 @@
         }, { passive: false });
 
         canvas.addEventListener('touchend', (e) => {
+            if (appMode === '3bld' && dragState && dragState.type === 'bld_touch_orbit' && !dragState.moved && bldBufferPickMode && e.touches.length === 0) {
+                const hit = pickSticker(dragState.mx, dragState.my);
+                if (hit) {
+                    handleBldBufferStickerPick(hit);
+                } else {
+                    showToast('Tap directly on a sticker on the cube!');
+                }
+            }
             if (e.touches.length === 0) {
                 dragState = null;
             } else if (e.touches.length === 1 && dragState && dragState.type === 'two_finger_orbit') {
-                if (appMode === '3bld') {
-                    dragState = {
-                        type: 'single_finger_orbit',
-                        lastX: e.touches[0].clientX,
-                        lastY: e.touches[0].clientY
-                    };
-                } else {
-                    dragState = null;
-                }
+                dragState = null;
+            } else if (e.touches.length === 1 && dragState && dragState.type === 'bld_touch_orbit') {
+                const t = e.touches[0];
+                dragState.fingers = 1;
+                dragState.lastX = t.clientX;
+                dragState.lastY = t.clientY;
             }
         });
 
@@ -2133,7 +2202,7 @@
             if (!btn || !label || !icon) return;
 
             if (appMode === '3bld' && timerState === 'solving') {
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
+                btn.className = 'px-3.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
                 icon.innerHTML = '<rect x="5" y="5" width="10" height="10" rx="1.5"/>';
                 label.textContent = 'Stop Memo';
             } else if (appMode === '3bld') {
@@ -2319,6 +2388,7 @@
             moveCount = 0;
             updateLiveMetricsUI(0);
             hidePostSolveBanners();
+            updateScrambleActionBtnUI();
 
             const timerEl = document.getElementById('timerDisplay');
             setTimerDisplayColor('text-amber-400');
@@ -2379,8 +2449,8 @@
                 cubeBlackout = false;
                 setStatusPill(
                     isTouchDevice()
-                        ? 'MEMORIZING — DRAG TO ROTATE • TAP STOP MEMO WHEN DONE'
-                        : 'MEMORIZING — DRAG OR X/Y/Z TO ROTATE • PRESS STOP MEMO OR SPACE',
+                        ? 'MEMORIZING — DRAG CUBE TO ROTATE • TAP "STOP MEMO" WHEN DONE'
+                        : 'MEMORIZING — DRAG OR X/Y/Z TO ROTATE • PRESS "STOP MEMO" OR SPACE',
                     'purple'
                 );
             } else {
@@ -2702,6 +2772,7 @@
         function triggerScrambleAndStart() {
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
+                    // Clicking the red "Stop Memo" button stops the timer and opens the verification dialog
                     finishSolve();
                     return;
                 }
@@ -2726,6 +2797,7 @@
                 startInspectionPhase();
             } else {
                 timerState = 'ready_scrambled';
+                updateScrambleActionBtnUI();
                 const timerEl = document.getElementById('timerDisplay');
                 timerEl.textContent = '0.00';
                 setTimerDisplayColor('text-emerald-400');
@@ -2841,7 +2913,7 @@
                     setTimerDisplayColor('text-white');
                     setStatusPill(
                         appMode === '3bld'
-                            ? '3BLD READY — PRESS SCRAMBLE & MEMO TO START'
+                            ? 'PRESS "SCRAMBLE & MEMO" OR HOLD SPACE TO START'
                             : 'HOLD UNTIL GREEN TO START',
                         'neutral'
                     );
@@ -2853,10 +2925,11 @@
         let activeTimerTouchId = null;
 
         function isInteractiveControl(target) {
-            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldRightPanel'));
+            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow'));
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
+            // Only Timer mode uses full-screen touch-hold to start/stop; in 3BLD Memo, touch rotates the cube and the button starts/stops memo
             if (appMode !== 'timer') return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
@@ -3253,8 +3326,8 @@
             const btnCorners = document.getElementById('bldScopeCornersBtn');
             const btnEdges = document.getElementById('bldScopeEdgesBtn');
 
-            const activeCls = 'px-2.5 py-1 rounded-lg bg-purple-600 text-white transition text-right';
-            const inactiveCls = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right';
+            const activeCls = 'px-2.5 py-1 rounded-lg bg-purple-600 text-white shadow transition cursor-pointer';
+            const inactiveCls = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition cursor-pointer';
             btnBoth.className = scope === 'both' ? activeCls : inactiveCls;
             btnCorners.className = scope === 'corners' ? activeCls : inactiveCls;
             btnEdges.className = scope === 'edges' ? activeCls : inactiveCls;
@@ -3289,8 +3362,6 @@
             document.getElementById('bldCornerBufferDisplay').textContent = cBufName;
             document.getElementById('bldEdgeBufferDisplay').textContent = eBufName;
 
-            document.getElementById('bldScopeBadge').textContent =
-                scope === 'corners' ? 'CORNERS ONLY' : scope === 'edges' ? 'EDGES ONLY' : 'ALL (CORNERS + EDGES)';
             document.getElementById('bldOrientationBadge').textContent = `${topName} U / ${frontName} F`;
             document.getElementById('bldBuffersBadge').textContent = `Buf: ${cBufName.split(' ')[0]} / ${eBufName.split(' ')[0]}`;
         }
@@ -3323,7 +3394,7 @@
             }
             const label = type === 'corner' ? 'CORNER BUFFER' : 'EDGE BUFFER';
             setStatusPill(`TAP A ${label} STICKER DIRECTLY ON THE CUBE`, 'amber');
-            showToast(`Tap the ${type} sticker you want to use as your buffer (drag to rotate).`, 4000);
+            showToast(`Tap the ${type} sticker you want to use as your buffer (drag cube to rotate).`, 4000);
         }
 
         function handleBldBufferStickerPick(hit) {
@@ -3676,7 +3747,6 @@
             const timerOverlay = document.getElementById('timerModeOverlay');
             const controlsHint = document.getElementById('cubeControlsHint');
             const bottomHintEl = document.getElementById('bottomControlHintText');
-            const bldRightPanel = document.getElementById('bldRightPanel');
             const standardFloatingCards = document.getElementById('standardFloatingCards');
             const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
 
@@ -3704,8 +3774,6 @@
                         ? '1 Finger: Twist &bull; 2 Fingers: Rotate Cube'
                         : 'Left Click: Twist &bull; Right Click: Rotate Cube &bull; Scroll: Zoom';
                 }
-                bldRightPanel.classList.add('hidden');
-                bldRightPanel.classList.remove('flex');
                 standardFloatingCards.classList.remove('hidden');
                 standardFloatingCards.classList.add('hidden', 'lg:flex');
                 inspectionWrapper.classList.remove('hidden');
@@ -3719,8 +3787,6 @@
                 canvas.classList.add('hidden', 'pointer-events-none');
                 timerOverlay.classList.remove('hidden');
                 controlsHint.classList.add('invisible');
-                bldRightPanel.classList.add('hidden');
-                bldRightPanel.classList.remove('flex');
                 standardFloatingCards.classList.remove('hidden');
                 standardFloatingCards.classList.add('hidden', 'lg:flex');
                 inspectionWrapper.classList.remove('hidden');
@@ -3756,8 +3822,6 @@
                         ? '1 or 2 Fingers: Rotate Cube &bull; Layer Twists Locked'
                         : 'Left/Right Click or Keys (x/y/z): Rotate Cube &bull; Scroll: Zoom &bull; Turns Locked';
                 }
-                bldRightPanel.classList.remove('hidden');
-                bldRightPanel.classList.add('flex');
                 standardFloatingCards.classList.remove('lg:flex');
                 standardFloatingCards.classList.add('hidden');
                 inspectionWrapper.classList.add('hidden');
@@ -3812,11 +3876,11 @@
             cubeBlackout = false;
             moveCount = 0;
             updateLiveMetricsUI(0);
-            updateScrambleActionBtnUI();
             hidePostSolveBanners();
+            updateScrambleActionBtnUI();
             if (appMode === '3bld') {
                 setupSolvedBldOrientationCube();
-                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+                setStatusPill('3BLD READY — PRESS "SCRAMBLE & MEMO" TO START', 'neutral');
             } else {
                 initSolvedCube();
                 setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
@@ -4123,7 +4187,7 @@
             );
 
             const bottomHintEl = document.getElementById('bottomControlHintText');
-            if (bottomHintEl && isTouchDevice() && appMode === '3d') {
+            if (bottomHintEl && isTouchDevice()) {
                 bottomHintEl.innerHTML = '1 Finger: Twist &bull; 2 Fingers: Rotate Cube';
             }
 
