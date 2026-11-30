@@ -11,11 +11,11 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <link id="manifestLink" rel="manifest" href="">
     <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
     <link rel="apple-touch-icon" sizes="1024x1024" href="apple-touch-icon.png?v=3">
     <link rel="icon" type="image/png" href="apple-touch-icon.png?v=3">
+    <link id="dynamicManifestLink" rel="manifest" href="">
     <title>LC Cuber - Virtual Cube & WCA Timer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -24,6 +24,10 @@
             user-select: none;
             -webkit-user-select: none;
             box-sizing: border-box;
+        }
+        input[type="text"], textarea {
+            user-select: text;
+            -webkit-user-select: text;
         }
         body {
             font-family: 'Inter', sans-serif;
@@ -50,7 +54,7 @@
             }
             @media (min-width: 768px) {
                 .app-header {
-                    padding-top: calc(env(safe-area-inset-top, 24px) + 28px);
+                    padding-top: calc(env(safe-area-inset-top, 24px) + 30px);
                 }
             }
         }
@@ -61,7 +65,6 @@
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
         }
-        /* Custom slim scrollbar */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -81,7 +84,6 @@
             border: 1px solid rgba(30, 41, 59, 0.9);
             box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
         }
-        /* 2D Scramble Net Grid */
         .net-face {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -106,7 +108,6 @@
             font-size: 0.72rem;
             color: #e2e8f0;
         }
-        /* Reliable 15s Inspection Toggle Switch */
         .toggle-track {
             width: 34px;
             height: 18px;
@@ -133,78 +134,81 @@
         input:checked + .toggle-track .toggle-thumb {
             transform: translateX(16px);
         }
-        /* Responsive timer digits for iPhone, iPad & Desktop */
         .timer-digits-3d {
-            font-size: clamp(2.35rem, 6vw, 4.5rem);
+            font-size: clamp(2.25rem, 5.6vw, 4.35rem);
         }
         .timer-digits-stackmat {
             font-size: clamp(4.25rem, 15vw, 11rem);
         }
-        @keyframes pbPopIn {
-            0% { transform: scale(0.92); opacity: 0; }
-            60% { transform: scale(1.03); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
+        @keyframes spinOnce {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
-        .pb-animate {
-            animation: pbPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        .animate-spin-once {
+            animation: spinOnce 0.55s ease-in-out;
         }
     </style>
 </head>
 <body class="flex flex-col h-dvh w-screen overflow-hidden">
 
     <!-- TOP NAVIGATION HEADER -->
-    <header id="appHeader" class="app-header shrink-0 px-2.5 sm:px-4 border-b border-slate-800/80 bg-[#080c17] flex items-center justify-between gap-1.5 z-30">
-        <!-- Brand Logo & Version Badge -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/72x72/0f172a/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shadow-inner" />
+    <header id="appHeader" class="app-header shrink-0 px-2 sm:px-4 border-b border-slate-800/80 bg-[#080c17] flex items-center justify-between gap-1.5 z-30">
+        <!-- Brand Logo + Semantic Version Badge -->
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shadow-inner" />
             <div class="hidden sm:block">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.1.5 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.1.5</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
+                    <span id="appVersionBadge" title="Current Version (v1.3.5 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.3.5</span>
                 </div>
-                <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube &amp; WCA Timer</p>
+                <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
         </div>
 
-        <!-- Center Controls: One-Time Install App Button (Left of 3D Cube Switch) + Mode Switcher -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+        <!-- Mode Switcher (First-Time Install App Button to the left + 3D Cube / Timer / 3BLD Memo) -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+            <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition shadow-sm">
+                <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
-                <span>Install App</span>
+                <span class="hidden sm:inline">Install App</span>
             </button>
 
             <div class="flex items-center bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
-                <button id="mode3dBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow">
+                    <svg class="w-3.5 h-3.5 hidden xs:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1.73-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
                     </svg>
                     <span>3D Cube</span>
                 </button>
-                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                    <svg class="w-3.5 h-3.5 hidden xs:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="12" cy="13" r="8"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"/>
                     </svg>
                     <span>Timer</span>
                 </button>
+                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                    <svg class="w-3.5 h-3.5 hidden xs:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                    </svg>
+                    <span>3BLD Memo</span>
+                </button>
             </div>
         </div>
 
-        <!-- Right Controls: Mobile Stats Drawer, 15s Inspection, Keymap & GitHub Update Button -->
+        <!-- Right Controls: Mobile Stats Drawer Toggle, 15s Inspection Toggle, Keymap & GitHub Update -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <!-- Mobile Stats & History Drawer Button -->
-            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-amber-400 transition cursor-pointer">
+            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-2 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-amber-400 transition">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
                 <span id="mobileStatsBtnLabel">Stats</span>
             </button>
 
-            <label class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
+            <label id="inspectionToggleWrapper" class="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
                 <span class="text-[11px] sm:text-xs font-medium text-slate-300"><span class="hidden sm:inline">15s </span>Insp.</span>
                 <input id="inspectionToggle" type="checkbox" checked class="sr-only">
                 <div class="toggle-track">
@@ -212,7 +216,7 @@
                 </div>
             </label>
 
-            <button id="openKeymapBtn" type="button" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition cursor-pointer">
+            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition">
                 <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
@@ -220,18 +224,17 @@
                 Keymap
             </button>
 
-            <!-- Fetch Latest GitHub Update Button (Preserves all solves & settings) -->
-            <button id="btnCheckUpdate" type="button" title="Fetch latest update from GitHub without losing solves or settings" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] sm:text-xs font-semibold text-sky-300 transition cursor-pointer">
-                <svg id="updateIcon" class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <button id="btnCheckUpdate" type="button" title="Fetch Latest Version from GitHub (Preserves all local solves & settings)" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] sm:text-xs font-semibold text-sky-400 transition">
+                <svg id="updateIconSvg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.1.5</span>
+                <span id="mobileVersionLabel" class="md:hidden mono text-[10px] text-slate-300">v1.3.5</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN TWO-COLUMN WORKSPACE -->
+    <!-- MAIN WORKSPACE -->
     <main class="flex-1 flex gap-3 px-2.5 pt-2 pb-[calc(env(safe-area-inset-bottom,20px)+18px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
@@ -241,7 +244,7 @@
         <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-40 w-80 max-w-[88vw] p-3 bg-[#060913] border-r border-slate-800 transform -translate-x-full transition-transform duration-200 ease-out md:static md:translate-x-0 md:w-72 lg:w-80 md:p-0 md:bg-transparent md:border-0 shrink-0 flex flex-col gap-3 min-h-0">
             
             <!-- Mobile Drawer Close Header -->
-            <div id="mobileDrawerHeader" class="flex md:hidden items-center justify-between pb-1" style="padding-top: env(safe-area-inset-top, 12px);">
+            <div class="flex md:hidden items-center justify-between pb-1" style="padding-top: env(safe-area-inset-top, 12px);">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Sessions &amp; Statistics</span>
                 <button id="closeMobileSidebarBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -252,7 +255,6 @@
 
             <!-- SESSION STATISTICS CARD -->
             <div class="panel-card rounded-2xl p-3.5 flex flex-col gap-2.5 shrink-0">
-                <!-- Session Manager Header -->
                 <div class="flex flex-col gap-2 pb-2.5 border-b border-slate-800/90">
                     <div class="flex items-center justify-between">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session</span>
@@ -323,7 +325,7 @@
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Solve History</span>
                     <button id="clearHistoryBtn" type="button" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 transition">Clear All</button>
                 </div>
-                <p class="text-[10px] text-slate-500 mb-2.5">Click any solve to inspect scramble, TPS or edit</p>
+                <p class="text-[10px] text-slate-500 mb-2.5">Click any solve to inspect scramble, memo or edit</p>
 
                 <div id="solveListContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
                     <!-- Populated via JS -->
@@ -331,20 +333,20 @@
             </div>
         </aside>
 
-        <!-- RIGHT COLUMN: MAIN STAGE (SCRAMBLE, TIMER, 3D CUBE / 2D NET, FLOATING CARDS) -->
+        <!-- RIGHT COLUMN: MAIN STAGE -->
         <section id="rightStageSection" class="flex-1 panel-card rounded-2xl relative flex flex-col items-center justify-between p-2.5 sm:p-4 overflow-hidden min-w-0">
 
             <!-- TOP SCRAMBLE BAR -->
             <div class="w-full max-w-4xl bg-slate-950/75 border border-slate-800/90 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4 z-20 shrink-0">
                 <div class="flex-1 text-center min-w-0">
-                    <div class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
+                    <div id="scrambleOrientationSubtitle" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
                         WCA SCRAMBLE &bull; WHITE TOP &bull; GREEN FRONT
                     </div>
                     <div id="scrambleText" class="mono text-xs sm:text-base md:text-lg font-bold text-amber-400 tracking-wide leading-snug break-words">
                         Generating scramble...
                     </div>
                 </div>
-                <button id="newScrambleBtn" type="button" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0 cursor-pointer">
+                <button id="newScrambleBtn" type="button" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
@@ -369,35 +371,65 @@
                     <span class="md:hidden">Ao5: <strong id="mobileInlineAo5" class="text-blue-400">-</strong></span>
                 </div>
 
-                <!-- Personal Best (PB) Celebration Banner -->
-                <div id="pbBanner" class="hidden mt-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-extrabold tracking-wide text-center shadow-lg shadow-amber-500/15 pb-animate">
+                <!-- 3BLD LIVE STATUS SUB-ROW & START INSTRUCTION -->
+                <div id="bldMetricsRow" class="hidden flex flex-col items-center gap-1 mt-1 text-center px-2">
+                    <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] sm:text-xs text-slate-400 mono">
+                        <span id="bldScopeBadge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-500/40 text-purple-300 font-bold text-[10px]">ALL (CORNERS + EDGES)</span>
+                        <span>&bull;</span>
+                        <span id="bldOrientationBadge" class="text-slate-300">Yellow U / Red F</span>
+                        <span>&bull;</span>
+                        <span id="bldBuffersBadge" class="text-amber-300">Buf: UBL / UF</span>
+                    </div>
+                    <p id="bldStartInstructionText" class="text-[11px] sm:text-xs text-slate-300 font-medium bg-slate-900/80 border border-slate-800/90 px-3 py-0.5 rounded-full">
+                        Hold <kbd>SPACE</kbd> (or touch &amp; hold screen) until green, then release to scramble &amp; start memo.
+                    </p>
                 </div>
 
-                <!-- Post-solve summary banner (shown when a solve finishes) -->
+                <!-- Post-solve summary banner -->
                 <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center">
+                </div>
+
+                <!-- Personal Best (PB) Celebration Banner -->
+                <div id="pbBanner" class="hidden mt-1.5 px-3.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] sm:text-xs font-bold tracking-wide shadow-lg text-center">
                 </div>
 
                 <!-- Timer Mode Touch & Spacebar Instructions -->
                 <div id="timerModeOverlay" class="hidden mt-4 sm:mt-6 pointer-events-none px-3">
                     <div class="bg-slate-900/80 border border-slate-800/90 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
-                        <p class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-                            Touch &amp; hold screen or <kbd>SPACE</kbd> until green, release to start.
+                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
+                            Hold <kbd>SPACE</kbd> until green, then release to start.
                         </p>
-                        <p class="text-[11px] text-slate-400">
-                            With 15s Inspection enabled: Tap screen once to begin inspection, then touch &amp; hold until green and release to start. Tap anywhere to stop.
+                        <p id="timerModeSubInstruction" class="text-[11px] text-slate-400">
+                            With 15s Inspection enabled: Press <kbd>SPACE</kbd> once to begin inspection, then hold until green and release to start. Press any key to stop.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- CENTER INTERACTIVE STAGE (3D CUBE CANVAS & FLOATING CARDS) -->
+            <!-- CENTER INTERACTIVE STAGE (3D CUBE CANVAS & RIGHT-SIDE PANELS) -->
             <div id="stageWrapper" class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
-                <!-- 3D Cube Canvas (Always fills 100% of stageWrapper) -->
                 <canvas id="cubeCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET -->
-                <div class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
-                    <!-- Live Averages Card -->
+                <!-- 3BLD SETTINGS BUTTON & QUICK SCOPE TOGGLE (Right of Cube in 3BLD Mode) -->
+                <div id="bldRightPanel" class="hidden flex-col items-end gap-2 absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-20 pointer-events-auto">
+                    <button id="openBldSettingsBtn" type="button" class="flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-purple-600/90 hover:bg-purple-500 active:scale-95 border border-purple-400/50 text-white font-bold text-xs shadow-xl shadow-purple-950/50 transition cursor-pointer">
+                        <svg class="w-4 h-4 text-purple-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        <span>3BLD Settings</span>
+                    </button>
+
+                    <!-- Compact Quick Scope Switch -->
+                    <div class="bg-slate-950/90 border border-slate-800/95 rounded-xl p-1 flex flex-col gap-1 shadow-lg backdrop-blur-sm text-[10px] font-bold">
+                        <button id="bldScopeBothBtn" type="button" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white transition text-right">All (3BLD)</button>
+                        <button id="bldScopeCornersBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right">Corners</button>
+                        <button id="bldScopeEdgesBtn" type="button" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right">Edges</button>
+                    </div>
+                </div>
+
+                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode) -->
+                <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
                     <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-right shadow-lg backdrop-blur-sm">
                         <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">LIVE AVERAGES</div>
                         <div class="space-y-0.5 mono text-xs">
@@ -408,7 +440,6 @@
                         </div>
                     </div>
 
-                    <!-- 2D Scramble Net Card -->
                     <div class="bg-slate-950/85 border border-slate-800/90 rounded-2xl p-3 shadow-lg backdrop-blur-sm flex flex-col items-center">
                         <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                             SCRAMBLE NET (U=WHITE, F=GREEN)
@@ -420,13 +451,8 @@
                 </div>
             </div>
 
-            <!-- NON-INTRUSIVE TOAST NOTIFICATION -->
-            <div id="toastBanner" class="hidden absolute bottom-14 left-1/2 -translate-x-1/2 z-40 px-3.5 py-1.5 rounded-xl bg-slate-900/95 border border-sky-500/40 text-xs font-semibold text-sky-200 shadow-xl pointer-events-none whitespace-nowrap">
-            </div>
-
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
             <div class="w-full flex items-center justify-between gap-1.5 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
-                <!-- Left Reset View & Controls Hint -->
                 <div id="cubeControlsHint" class="flex items-center gap-1.5 shrink-0">
                     <button id="btnResetView" type="button" class="px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer pointer-events-auto shadow">
                         <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -440,13 +466,12 @@
                     </span>
                 </div>
 
-                <!-- Center / Right Primary Action Buttons -->
                 <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto sm:mx-auto">
                     <button id="btnScrambleStart" type="button" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
-                        <span>Scramble<span class="hidden xs:inline"> &amp; Start</span></span>
+                        <span id="btnScrambleStartLabel">Scramble &amp; Start</span>
                     </button>
                     <button id="btnResetCube" type="button" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -462,12 +487,159 @@
                     </button>
                 </div>
 
-                <!-- Right Balance Spacer for desktop alignment -->
                 <div class="hidden xl:block w-48"></div>
             </div>
 
         </section>
     </main>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl pointer-events-none text-center max-w-[90vw]"></div>
+
+    <!-- 3BLD SETTINGS MODAL (Orientation, Auto-Flowing Lettering & Tap-on-Cube Buffers) -->
+    <div id="bldSettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
+        <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-purple-500/40 shadow-2xl cursor-default">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <h3 class="text-base font-bold text-white">3BLD Memo Settings</h3>
+                    <p class="text-xs text-slate-400">Saved locally across updates &amp; sessions</p>
+                </div>
+                <button id="closeBldSettingsBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="my-4 space-y-4 text-xs">
+                <!-- 1. Solving Orientation -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-400">1. Solving Orientation</div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="bldTopColorSelect" class="block text-[11px] font-semibold text-slate-300 mb-1">Top Face (U)</label>
+                            <select id="bldTopColorSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-purple-500">
+                                <option value="Y" selected>Yellow</option>
+                                <option value="W">White</option>
+                                <option value="G">Green</option>
+                                <option value="B">Blue</option>
+                                <option value="R">Red</option>
+                                <option value="O">Orange</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="bldFrontColorSelect" class="block text-[11px] font-semibold text-slate-300 mb-1">Front Face (F)</label>
+                            <select id="bldFrontColorSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-purple-500">
+                                <option value="R" selected>Red</option>
+                                <option value="G">Green</option>
+                                <option value="B">Blue</option>
+                                <option value="O">Orange</option>
+                                <option value="W">White</option>
+                                <option value="Y">Yellow</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Lettering Scheme (Top U & Front F top-left letters; R -> B -> L -> D follow automatically) -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">2. Lettering Scheme (Top-Left Sticker)</span>
+                        <button id="bldResetDefaultSchemeBtn" type="button" class="text-[10px] font-bold text-purple-400 hover:text-purple-300">Reset Default (A / E)</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="bldTopStartLetterInput" class="block text-[11px] font-semibold text-slate-300 mb-1">Top (U) First Letter</label>
+                            <input id="bldTopStartLetterInput" type="text" maxlength="1" value="A" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 mono text-sm font-extrabold text-white uppercase text-center focus:outline-none focus:border-purple-500" />
+                        </div>
+                        <div>
+                            <label for="bldFrontStartLetterInput" class="block text-[11px] font-semibold text-slate-300 mb-1">Front (F) First Letter</label>
+                            <input id="bldFrontStartLetterInput" type="text" maxlength="1" value="E" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 mono text-sm font-extrabold text-white uppercase text-center focus:outline-none focus:border-purple-500" />
+                        </div>
+                    </div>
+                    <div id="bldDerivedFacesPreview" class="bg-slate-950/90 border border-slate-800/90 rounded-lg px-2.5 py-2 mono text-[11px] text-slate-300 leading-relaxed">
+                    </div>
+                </div>
+
+                <!-- 3. Corner & Edge Buffers (Tap directly on the 3D cube sticker) -->
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">3. Piece Buffers (Tap Sticker on Cube)</div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Corner Buffer</div>
+                                <div id="bldCornerBufferDisplay" class="mono text-xs font-extrabold text-amber-300 mt-0.5">UBL (A)</div>
+                            </div>
+                            <button id="btnPickCornerBuffer" type="button" class="w-full py-1.5 px-2 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-bold text-[11px] transition">
+                                Pick on Cube
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-950/90 border border-slate-800 rounded-lg p-2.5 flex flex-col justify-between gap-2">
+                            <div>
+                                <div class="text-[10px] text-slate-400 font-semibold">Edge Buffer</div>
+                                <div id="bldEdgeBufferDisplay" class="mono text-xs font-extrabold text-sky-300 mt-0.5">DF (U)</div>
+                            </div>
+                            <button id="btnPickEdgeBuffer" type="button" class="w-full py-1.5 px-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 font-bold text-[11px] transition">
+                                Pick on Cube
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-800">
+                <button id="closeBldSettingsFooterBtn" type="button" class="px-5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3BLD MEMO VERIFICATION DIALOG -->
+    <div id="bldMemoModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden items-center justify-center p-4 cursor-pointer">
+        <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-purple-500/40 shadow-2xl cursor-default">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base font-bold text-white">Enter Your 3BLD Memo</h3>
+                        <span id="bldModalTimeBadge" class="mono text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0.00s</span>
+                    </div>
+                    <p id="bldModalSubtitle" class="text-xs text-slate-400 mt-0.5">Cube is blacked out. Type your letter pairs (e.g. AB CD EF).</p>
+                </div>
+                <button id="closeBldModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="my-4 space-y-3">
+                <div id="bldCornerInputGroup">
+                    <label for="bldCornerMemoInput" class="flex items-center justify-between text-xs font-bold text-amber-300 mb-1">
+                        <span id="bldCornerInputLabel">Corner Memo (Buffer: UBL)</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Spaces optional</span>
+                    </label>
+                    <input id="bldCornerMemoInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. BQ DR..." class="w-full bg-slate-900 border border-slate-700 focus:border-purple-500 rounded-xl px-3 py-2 mono text-sm font-bold text-white uppercase tracking-widest focus:outline-none" />
+                </div>
+
+                <div id="bldEdgeInputGroup">
+                    <label for="bldEdgeMemoInput" class="flex items-center justify-between text-xs font-bold text-sky-300 mb-1">
+                        <span id="bldEdgeInputLabel">Edge Memo (Buffer: UF)</span>
+                        <span class="text-[10px] text-slate-400 font-normal">Spaces optional</span>
+                    </label>
+                    <input id="bldEdgeMemoInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. CM JP..." class="w-full bg-slate-900 border border-slate-700 focus:border-purple-500 rounded-xl px-3 py-2 mono text-sm font-bold text-white uppercase tracking-widest focus:outline-none" />
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-slate-800">
+                <button id="bldCancelDnfBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold text-rose-300">
+                    Mark DNF
+                </button>
+                <button id="bldVerifyOkBtn" type="button" class="px-5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20">
+                    OK &amp; Verify Memo
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- KEYMAP MODAL -->
     <div id="keymapModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
@@ -558,6 +730,12 @@
                     <div id="modalSolveScramble" class="mono text-xs text-amber-300 break-words select-all"></div>
                 </div>
 
+                <div id="modalBldMemoBox" class="hidden bg-slate-900/90 border border-purple-500/30 rounded-xl p-3 space-y-1 text-xs mono">
+                    <div class="text-[10px] uppercase text-purple-400 font-sans font-bold">3BLD Memo Result</div>
+                    <div id="modalBldEnteredText" class="text-slate-200"></div>
+                    <div id="modalBldExpectedText" class="text-emerald-300"></div>
+                </div>
+
                 <div class="flex items-center justify-between gap-2 pt-1">
                     <span class="text-xs font-semibold text-slate-300">Penalty:</span>
                     <div class="flex items-center gap-1.5">
@@ -599,15 +777,15 @@
         </div>
     </div>
 
-    <!-- INSTALL APP GUIDE MODAL (Chrome Desktop, iOS & iPadOS) -->
+    <!-- INSTALL APP GUIDE MODAL (iOS, iPadOS & Chrome Desktop) -->
     <div id="installGuideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
-        <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-slate-700 shadow-2xl cursor-default">
+        <div class="panel-card rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div class="flex items-center gap-2.5">
-                    <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/0f172a/38bdf8?text=LC'" alt="LC Cuber" class="w-8 h-8 rounded-xl border border-slate-700 object-cover" />
+                    <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber" class="w-8 h-8 rounded-xl border border-slate-700 object-cover" />
                     <div>
                         <h3 class="text-base font-bold text-white">Install LC Cuber App</h3>
-                        <p class="text-[11px] text-slate-400">Run full-screen with saved solves &amp; offline support</p>
+                        <p class="text-[11px] text-slate-400">Run full-screen with saved local solves &amp; settings</p>
                     </div>
                 </div>
                 <button id="closeInstallModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
@@ -617,64 +795,52 @@
                 </button>
             </div>
 
-            <!-- Platform Tabs -->
-            <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-800 mt-4 mb-3 text-xs font-semibold">
-                <button id="tabIos" type="button" class="flex-1 py-1.5 rounded-lg transition bg-blue-600 text-white">iPhone (iOS)</button>
-                <button id="tabIpad" type="button" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white">iPad</button>
-                <button id="tabChrome" type="button" class="flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white">Chrome Desktop</button>
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-xl border border-slate-800 my-4 text-xs font-semibold">
+                <button id="tabGuideChrome" type="button" class="py-1.5 px-2 rounded-lg bg-blue-600 text-white transition">Chrome Desktop</button>
+                <button id="tabGuideIos" type="button" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition">iPhone (iOS)</button>
+                <button id="tabGuideIpad" type="button" class="py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition">iPad (iPadOS)</button>
             </div>
 
-            <!-- iOS Guide -->
-            <div id="guideIos" class="space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
-                    <p>Open <strong>LC Cuber</strong> in <strong>Safari</strong> on your iPhone.</p>
+            <div id="panelGuideChrome" class="space-y-3 text-xs text-slate-300">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <p class="font-semibold text-white">Install as a standalone Desktop App in Google Chrome:</p>
+                    <ol class="list-decimal list-inside space-y-2 text-slate-300">
+                        <li>Click the <strong class="text-emerald-400">Install in Chrome Now</strong> button below (or click the <strong>Install icon</strong> in Chrome's top-right address bar).</li>
+                        <li>Alternatively, open Chrome's <strong class="text-white">&#8942; Menu</strong> &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install page as app...</strong></li>
+                        <li>Click <strong>Install</strong> to launch <strong>LC Cuber</strong> in its own clean desktop window.</li>
+                    </ol>
                 </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
-                    <p>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-300 font-mono text-[11px]">&#x2191;</span> in the bottom toolbar.</p>
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">3</span>
-                    <p>Scroll down and tap <strong>"Add to Home Screen"</strong>, then tap <strong>"Add"</strong>.</p>
-                </div>
+                <button id="triggerNativeChromeInstallBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition">
+                    Install in Chrome Now
+                </button>
             </div>
 
-            <!-- iPad Guide -->
-            <div id="guideIpad" class="hidden space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
-                    <p>Open <strong>LC Cuber</strong> in <strong>Safari</strong> on your iPad.</p>
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
-                    <p>Tap the <strong>Share</strong> icon <span class="inline-block px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-blue-300 font-mono text-[11px]">&#x2191;</span> in the top-right address bar.</p>
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">3</span>
-                    <p>Tap <strong>"Add to Home Screen"</strong> and confirm with <strong>"Add"</strong>.</p>
+            <div id="panelGuideIos" class="hidden space-y-3 text-xs text-slate-300">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <p class="font-semibold text-white">Add LC Cuber to your iPhone Home Screen:</p>
+                    <ol class="list-decimal list-inside space-y-2 text-slate-300">
+                        <li>Open this page in <strong>Safari</strong> on your iPhone.</li>
+                        <li>Tap the <strong class="text-blue-400">Share</strong> button (square with upward arrow) at the bottom of Safari.</li>
+                        <li>Scroll down and tap <strong class="text-white">Add to Home Screen</strong>.</li>
+                        <li>Tap <strong class="text-emerald-400">Add</strong> in the top-right corner.</li>
+                    </ol>
                 </div>
             </div>
 
-            <!-- Chrome Desktop Guide -->
-            <div id="guideChrome" class="hidden space-y-2.5 text-xs text-slate-300 bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-                <div id="chromePromptBox" class="hidden pb-2 mb-2 border-b border-slate-800">
-                    <button id="triggerNativeInstallBtn" type="button" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 transition cursor-pointer">
-                        Install LC Cuber Now (1-Click)
-                    </button>
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">1</span>
-                    <p>In <strong>Google Chrome</strong>, look at the right side of the address bar for the <strong>Install LC Cuber</strong> icon.</p>
-                </div>
-                <div class="flex items-start gap-2.5">
-                    <span class="w-5 h-5 rounded-full bg-blue-600/25 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold shrink-0">2</span>
-                    <p>Or open Chrome's menu (<strong>&#8942;</strong>) &rarr; <strong>Cast, save, and share</strong> &rarr; <strong>Install LC Cuber...</strong></p>
+            <div id="panelGuideIpad" class="hidden space-y-3 text-xs text-slate-300">
+                <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+                    <p class="font-semibold text-white">Add LC Cuber to your iPad Home Screen or Dock:</p>
+                    <ol class="list-decimal list-inside space-y-2 text-slate-300">
+                        <li>Open this page in <strong>Safari</strong> on your iPad.</li>
+                        <li>Tap the <strong class="text-blue-400">Share</strong> icon (square with upward arrow) in the top-right toolbar.</li>
+                        <li>Select <strong class="text-white">Add to Home Screen</strong> from the menu.</li>
+                        <li>Tap <strong class="text-emerald-400">Add</strong>. You can drag the <strong>LC Cuber</strong> icon directly into your iPad Dock.</li>
+                    </ol>
                 </div>
             </div>
 
-            <div class="flex justify-end mt-4">
-                <button id="closeInstallFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer">Done</button>
+            <div class="flex justify-end pt-4 mt-4 border-t border-slate-800">
+                <button id="closeInstallFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Close</button>
             </div>
         </div>
     </div>
@@ -682,12 +848,200 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.1.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.3.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.1.5';
+        const APP_VERSION = 'v1.3.5';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
+
+        const DEFAULT_USER_SETTINGS = {
+            inspectionEnabled: true,
+            appMode: '3d',
+            camMatrix: null,
+            userZoom: 1.0,
+            bldScope: 'both',
+            bldTopColor: 'Y',
+            bldFrontColor: 'R',
+            bldTopStartLetter: 'A',
+            bldFrontStartLetter: 'E',
+            bldCornerBuffer: { face: 'U', r: 0, c: 0 },
+            bldEdgeBuffer: { face: 'D', r: 0, c: 1 }
+        };
+
+        let savedSettings = { ...DEFAULT_USER_SETTINGS };
+
+        function loadUserSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        const rawEdgeBuf = parsed.bldEdgeBuffer;
+                        const isLegacyDefaultUf = rawEdgeBuf && rawEdgeBuf.face === 'U' && rawEdgeBuf.r === 2 && rawEdgeBuf.c === 1;
+                        savedSettings = {
+                            ...DEFAULT_USER_SETTINGS,
+                            ...parsed,
+                            bldCornerBuffer: {
+                                ...DEFAULT_USER_SETTINGS.bldCornerBuffer,
+                                ...(parsed.bldCornerBuffer || {})
+                            },
+                            bldEdgeBuffer: isLegacyDefaultUf
+                                ? { ...DEFAULT_USER_SETTINGS.bldEdgeBuffer }
+                                : {
+                                    ...DEFAULT_USER_SETTINGS.bldEdgeBuffer,
+                                    ...(rawEdgeBuf || {})
+                                }
+                        };
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function saveUserSettings() {
+            try {
+                savedSettings.inspectionEnabled = inspectionEnabled;
+                savedSettings.appMode = appMode;
+                savedSettings.camMatrix = camMatrix;
+                savedSettings.userZoom = userZoom;
+                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(savedSettings));
+            } catch (e) {}
+        }
+
+        function setupDynamicPwaSupport() {
+            try {
+                const baseUrl = window.location.href.split('#')[0].split('?')[0];
+                const iconUrl = new URL('apple-touch-icon.png', baseUrl).href;
+                const manifest = {
+                    name: 'LC Cuber - Virtual Cube & WCA Timer',
+                    short_name: 'LC Cuber',
+                    description: 'Virtual 3x3 Speedcube, WCA Stackmat Timer & 3BLD Memo Trainer',
+                    start_url: baseUrl,
+                    scope: new URL('./', baseUrl).href,
+                    display: 'standalone',
+                    background_color: '#060913',
+                    theme_color: '#080c17',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('dynamicManifestLink');
+                if (manifestLink) {
+                    manifestLink.href = URL.createObjectURL(blob);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * ============================================================================
+         * 1. COLOR SCHEME & ORIENTATION HELPERS
+         * ============================================================================
+         */
+        const FACE_COLORS = {
+            U: '#ffffff',
+            D: '#ffd500',
+            F: '#009e60',
+            B: '#0051ba',
+            L: '#ff5800',
+            R: '#c41e3a'
+        };
+
+        const COLOR_CODE_TO_HEX = {
+            W: '#ffffff',
+            Y: '#ffd500',
+            G: '#009e60',
+            B: '#0051ba',
+            O: '#ff5800',
+            R: '#c41e3a'
+        };
+
+        const HEX_TO_COLOR_CODE = {
+            '#ffffff': 'W',
+            '#ffd500': 'Y',
+            '#009e60': 'G',
+            '#0051ba': 'B',
+            '#ff5800': 'O',
+            '#c41e3a': 'R'
+        };
+
+        const COLOR_CODE_NAMES = {
+            W: 'White',
+            Y: 'Yellow',
+            G: 'Green',
+            B: 'Blue',
+            O: 'Orange',
+            R: 'Red'
+        };
+
+        const OPPOSITE_COLOR_CODE = {
+            W: 'Y', Y: 'W',
+            G: 'B', B: 'G',
+            O: 'R', R: 'O'
+        };
+
+        const COLOR_NORMAL_VEC = {
+            W: [0, 1, 0],
+            Y: [0, -1, 0],
+            G: [0, 0, 1],
+            B: [0, 0, -1],
+            O: [-1, 0, 0],
+            R: [1, 0, 0]
+        };
+
+        function crossVec3(a, b) {
+            return [
+                a[1]*b[2] - a[2]*b[1],
+                a[2]*b[0] - a[0]*b[2],
+                a[0]*b[1] - a[1]*b[0]
+            ];
+        }
+
+        function getValidFrontColor(topCode, desiredFrontCode) {
+            if (desiredFrontCode !== topCode && desiredFrontCode !== OPPOSITE_COLOR_CODE[topCode]) {
+                return desiredFrontCode;
+            }
+            const fallbacks = ['R', 'G', 'W', 'Y', 'B', 'O'];
+            return fallbacks.find(c => c !== topCode && c !== OPPOSITE_COLOR_CODE[topCode]);
+        }
+
+        function getOrientationMoveTokens(topCode, frontCode) {
+            const validFront = getValidFrontColor(topCode, frontCode);
+            const uVec = COLOR_NORMAL_VEC[topCode];
+            const fVec = COLOR_NORMAL_VEC[validFront];
+            const rVec = crossVec3(uVec, fVec);
+
+            function findSeq(depth, curU, curF, curR, seq) {
+                if (
+                    curU[0] === uVec[0] && curU[1] === uVec[1] && curU[2] === uVec[2] &&
+                    curF[0] === fVec[0] && curF[1] === fVec[1] && curF[2] === fVec[2]
+                ) {
+                    return seq;
+                }
+                if (depth === 0) return null;
+                const rots = ['x', "x'", 'y', "y'", 'z', "z'"];
+                for (const r of rots) {
+                    const spec = getMoveSpec(r);
+                    const nU = snapVec(rotateVec3(curU, spec.axis, spec.angle));
+                    const nF = snapVec(rotateVec3(curF, spec.axis, spec.angle));
+                    const nR = snapVec(rotateVec3(curR, spec.axis, spec.angle));
+                    const res = findSeq(depth - 1, nU, nF, nR, [...seq, r]);
+                    if (res) return res;
+                }
+                return null;
+            }
+
+            return findSeq(3, [0, 1, 0], [0, 0, 1], [1, 0, 0], []) || [];
+        }
+
+        /**
+         * ============================================================================
+         * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & VIRTUAL CUBE ENGINE
+         * ============================================================================
+         */
+        const canvas = document.getElementById('cubeCanvas');
+        const ctx = canvas.getContext('2d');
 
         function createDefaultCamMatrix() {
             const pitch = Math.PI / 4;
@@ -699,100 +1053,6 @@
                 [0, sp,  cp]
             ];
         }
-
-        function loadUserSettings() {
-            const defaults = {
-                inspectionEnabled: true,
-                appMode: '3d',
-                userZoom: 1.0,
-                camMatrix: null
-            };
-            try {
-                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    return { ...defaults, ...parsed };
-                }
-            } catch (e) {}
-            return defaults;
-        }
-
-        const savedSettings = loadUserSettings();
-
-        function saveUserSettings(patch = {}) {
-            Object.assign(savedSettings, patch);
-            try {
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(savedSettings));
-            } catch (e) {}
-        }
-
-        function registerDynamicManifestAndSW() {
-            try {
-                const baseUrl = window.location.href.split('#')[0].split('?')[0];
-                const dirUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
-                const iconUrl = dirUrl + 'apple-touch-icon.png';
-
-                const manifest = {
-                    name: 'LC Cuber - Virtual Cube & WCA Timer',
-                    short_name: 'LC Cuber',
-                    description: 'Virtual 3x3 Cube & WCA Speedcubing Timer',
-                    start_url: baseUrl,
-                    scope: dirUrl,
-                    display: 'standalone',
-                    background_color: '#060913',
-                    theme_color: '#080c17',
-                    icons: [
-                        { src: iconUrl, sizes: '180x180', type: 'image/png', purpose: 'any maskable' },
-                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestUrl = URL.createObjectURL(blob);
-                const linkEl = document.getElementById('manifestLink');
-                if (linkEl) linkEl.href = manifestUrl;
-            } catch (e) {}
-
-            try {
-                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-                    const swCode = `
-                        self.addEventListener('install', (e) => self.skipWaiting());
-                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                        self.addEventListener('fetch', (e) => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(
-                                fetch(e.request, { cache: 'no-store' }).catch(() => caches.match(e.request))
-                            );
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-                }
-            } catch (e) {}
-        }
-        registerDynamicManifestAndSW();
-
-        /**
-         * ============================================================================
-         * 1. COLOR SCHEME (WCA Standard: White Top, Green Front, Orange Left, Red Right, Blue Back, Yellow Down)
-         * ============================================================================
-         */
-        const FACE_COLORS = {
-            U: '#ffffff', // White  (Top: +Y)
-            D: '#ffd500', // Yellow (Bottom: -Y)
-            F: '#009e60', // Green  (Front: +Z)
-            B: '#0051ba', // Blue   (Back: -Z)
-            L: '#ff5800', // Orange (Left: -X)
-            R: '#c41e3a'  // Red    (Right: +X)
-        };
-
-        /**
-         * ============================================================================
-         * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & VIRTUAL CUBE ENGINE
-         * ============================================================================
-         */
-        const canvas = document.getElementById('cubeCanvas');
-        const ctx = canvas.getContext('2d');
 
         function multiplyMat3(A, B) {
             const out = [[0,0,0],[0,0,0],[0,0,0]];
@@ -833,17 +1093,17 @@
             return [r0, r1, r2];
         }
 
-        let camMatrix = Array.isArray(savedSettings.camMatrix) && savedSettings.camMatrix.length === 3
-            ? orthonormalizeMat3(savedSettings.camMatrix)
-            : createDefaultCamMatrix();
+        let camMatrix = createDefaultCamMatrix();
         const DEFAULT_ZOOM = 1.0;
-        let userZoom = typeof savedSettings.userZoom === 'number' ? savedSettings.userZoom : DEFAULT_ZOOM;
+        let userZoom = DEFAULT_ZOOM;
         const CAM_DIST = 10.5;
 
         let cubies = [];
         let activeAnim = null;
         let moveQueue = [];
         let renderedPolygons = [];
+        let cubeBlackout = false;
+        let bldBufferPickMode = null; // null | 'corner' | 'edge'
 
         function initSolvedCube() {
             cubies = [];
@@ -863,6 +1123,28 @@
             }
             moveQueue = [];
             activeAnim = null;
+            update2DScrambleNet();
+        }
+
+        function setupSolvedBldOrientationCube() {
+            initSolvedCube();
+            const rotTokens = getOrientationMoveTokens(savedSettings.bldTopColor, savedSettings.bldFrontColor);
+            for (const rt of rotTokens) {
+                applyMoveInstant(rt);
+            }
+            update2DScrambleNet();
+        }
+
+        function applyScrambleForBld(scrambleStr) {
+            initSolvedCube();
+            const tokens = scrambleStr.trim().split(/\s+/);
+            for (const t of tokens) {
+                if (t) applyMoveInstant(t);
+            }
+            const rotTokens = getOrientationMoveTokens(savedSettings.bldTopColor, savedSettings.bldFrontColor);
+            for (const rt of rotTokens) {
+                applyMoveInstant(rt);
+            }
             update2DScrambleNet();
         }
 
@@ -950,6 +1232,13 @@
             const spec = getMoveSpec(notation);
             if (!spec) return;
 
+            if (appMode === '3bld') {
+                // Allow whole-cube rotations (x, x', y, y', z, z') via keyboard, while locking layer twists
+                if (!spec.isRotation) return;
+                moveQueue.push({ spec, notation });
+                return;
+            }
+
             if (appMode === '3d') {
                 if (!spec.isRotation) {
                     if (timerState === 'inspecting' || timerState === 'ready_scrambled') {
@@ -977,7 +1266,7 @@
             const rotHorizontal = rotYMat(dx * sensitivity);
             const rotVertical = rotXMat(dy * sensitivity);
             camMatrix = orthonormalizeMat3(multiplyMat3(rotVertical, multiplyMat3(rotHorizontal, camMatrix)));
-            saveUserSettings({ camMatrix });
+            saveUserSettings();
         }
 
         function projectPoint(camPt, width, height) {
@@ -994,7 +1283,7 @@
         }
 
         function render3DCube(now) {
-            if (appMode !== '3d') return;
+            if (appMode !== '3d' && appMode !== '3bld') return;
             const wrapper = document.getElementById('stageWrapper');
             if (!wrapper) return;
             const rect = wrapper.getBoundingClientRect();
@@ -1144,11 +1433,19 @@
                 }
                 ctx.closePath();
 
-                ctx.fillStyle = poly.color;
-                ctx.fill();
-                ctx.lineWidth = poly.isFrontFacing ? 2.2 : 1.6;
-                ctx.strokeStyle = '#05070e';
-                ctx.stroke();
+                if (cubeBlackout) {
+                    ctx.fillStyle = '#090d16';
+                    ctx.fill();
+                    ctx.lineWidth = 1.8;
+                    ctx.strokeStyle = '#1e293b';
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = poly.color;
+                    ctx.fill();
+                    ctx.lineWidth = poly.isFrontFacing ? 2.2 : 1.6;
+                    ctx.strokeStyle = '#05070e';
+                    ctx.stroke();
+                }
             }
 
             ctx.restore();
@@ -1156,7 +1453,253 @@
 
         /**
          * ============================================================================
-         * 3. 2D SCRAMBLE NET RENDERING
+         * 3. 3BLD MEMO SOLVER & AUTO-FLOWING LETTERING SCHEME (U -> F -> R -> B -> L -> D)
+         * ============================================================================
+         */
+        function shiftAlphabetLetter(baseChar, offset) {
+            const clean = (baseChar || 'A').toUpperCase();
+            const code = clean.charCodeAt(0);
+            if (code < 65 || code > 90) return 'A';
+            const idx = (((code - 65) + offset) % 26 + 26) % 26;
+            return String.fromCharCode(65 + idx);
+        }
+
+        function getDerivedFaceStartLetters() {
+            const topStart = shiftAlphabetLetter(savedSettings.bldTopStartLetter || 'A', 0);
+            const frontStart = shiftAlphabetLetter(savedSettings.bldFrontStartLetter || 'E', 0);
+            return {
+                U: topStart,
+                F: frontStart,
+                R: shiftAlphabetLetter(frontStart, 4),
+                B: shiftAlphabetLetter(frontStart, 8),
+                L: shiftAlphabetLetter(frontStart, 12),
+                D: shiftAlphabetLetter(frontStart, 16)
+            };
+        }
+
+        function getLetterForFaceSlot(face, slotIndex) {
+            const startLetters = getDerivedFaceStartLetters();
+            return shiftAlphabetLetter(startLetters[face], slotIndex);
+        }
+
+        function getFaceStickerMatrix(face) {
+            const mat = [[null,null,null],[null,null,null],[null,null,null]];
+            if (face === 'U') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([c - 1, 1, r - 1], [0, 1, 0])];
+            } else if (face === 'D') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([c - 1, -1, 1 - r], [0, -1, 0])];
+            } else if (face === 'F') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([c - 1, 1 - r, 1], [0, 0, 1])];
+            } else if (face === 'B') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([1 - c, 1 - r, -1], [0, 0, -1])];
+            } else if (face === 'L') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([-1, 1 - r, c - 1], [-1, 0, 0])];
+            } else if (face === 'R') {
+                for (let r = 0; r < 3; r++)
+                    for (let c = 0; c < 3; c++)
+                        mat[r][c] = HEX_TO_COLOR_CODE[getStickerColorAt([1, 1 - r, 1 - c], [1, 0, 0])];
+            }
+            return mat;
+        }
+
+        function getFaceSlotCoordinates(face, slotIndex, isCorner) {
+            if (isCorner) {
+                const coords = [[0, 0], [0, 2], [2, 2], [2, 0]];
+                return coords[slotIndex];
+            } else {
+                const coords = [[0, 1], [1, 2], [2, 1], [1, 0]];
+                return coords[slotIndex];
+            }
+        }
+
+        function getOrientationLetterMap() {
+            const faces = ['U', 'L', 'F', 'R', 'B', 'D'];
+            const cornerMap = {};
+            const edgeMap = {};
+
+            for (const f of faces) {
+                for (let s = 0; s < 4; s++) {
+                    const letter = getLetterForFaceSlot(f, s);
+                    const [cr, cc] = getFaceSlotCoordinates(f, s, true);
+                    const [er, ec] = getFaceSlotCoordinates(f, s, false);
+                    cornerMap[`${f}:${cr},${cc}`] = letter;
+                    edgeMap[`${f}:${er},${ec}`] = letter;
+                }
+            }
+            return { cornerMap, edgeMap };
+        }
+
+        const CORNER_PIECES_DEF = [
+            { id: 'UBL', stickers: [['U',0,0], ['L',0,0], ['B',0,2]] },
+            { id: 'UBR', stickers: [['U',0,2], ['B',0,0], ['R',0,2]] },
+            { id: 'UFR', stickers: [['U',2,2], ['R',0,0], ['F',0,2]] },
+            { id: 'UFL', stickers: [['U',2,0], ['F',0,0], ['L',0,2]] },
+            { id: 'DFL', stickers: [['D',0,0], ['L',2,2], ['F',2,0]] },
+            { id: 'DFR', stickers: [['D',0,2], ['F',2,2], ['R',2,0]] },
+            { id: 'DBR', stickers: [['D',2,2], ['R',2,2], ['B',2,0]] },
+            { id: 'DBL', stickers: [['D',2,0], ['B',2,2], ['L',2,0]] }
+        ];
+
+        const EDGE_PIECES_DEF = [
+            { id: 'UB', stickers: [['U',0,1], ['B',0,1]] },
+            { id: 'UR', stickers: [['U',1,2], ['R',0,1]] },
+            { id: 'UF', stickers: [['U',2,1], ['F',0,1]] },
+            { id: 'UL', stickers: [['U',1,0], ['L',0,1]] },
+            { id: 'FL', stickers: [['F',1,0], ['L',1,2]] },
+            { id: 'FR', stickers: [['F',1,2], ['R',1,0]] },
+            { id: 'BR', stickers: [['B',1,0], ['R',1,2]] },
+            { id: 'BL', stickers: [['B',1,2], ['L',1,0]] },
+            { id: 'DF', stickers: [['D',0,1], ['F',2,1]] },
+            { id: 'DR', stickers: [['D',1,2], ['R',2,1]] },
+            { id: 'DB', stickers: [['D',2,1], ['B',2,1]] },
+            { id: 'DL', stickers: [['D',1,0], ['L',2,1]] }
+        ];
+
+        function getStickerNotationName(face, r, c) {
+            const { cornerMap, edgeMap } = getOrientationLetterMap();
+            const key = `${face}:${r},${c}`;
+            const cornerPiece = CORNER_PIECES_DEF.find(p => p.stickers.some(([sf, sr, sc]) => sf === face && sr === r && sc === c));
+            if (cornerPiece) {
+                return `${cornerPiece.id} (${cornerMap[key] || '?'})`;
+            }
+            const edgePiece = EDGE_PIECES_DEF.find(p => p.stickers.some(([sf, sr, sc]) => sf === face && sr === r && sc === c));
+            if (edgePiece) {
+                return `${edgePiece.id} (${edgeMap[key] || '?'})`;
+            }
+            return face;
+        }
+
+        function worldPosAndNormalToFaceRC(pos, normal) {
+            const [x, y, z] = pos;
+            const [nx, ny, nz] = normal;
+            if (ny === 1)  return { face: 'U', r: z + 1, c: x + 1 };
+            if (ny === -1) return { face: 'D', r: 1 - z, c: x + 1 };
+            if (nz === 1)  return { face: 'F', r: 1 - y, c: x + 1 };
+            if (nz === -1) return { face: 'B', r: 1 - y, c: 1 - x };
+            if (nx === -1) return { face: 'L', r: 1 - y, c: z + 1 };
+            if (nx === 1)  return { face: 'R', r: 1 - y, c: 1 - z };
+            return null;
+        }
+
+        function computeExpected3BldMemo() {
+            const faces = ['U', 'L', 'F', 'R', 'B', 'D'];
+            const faceMats = {};
+            const faceCenterColors = {};
+            for (const f of faces) {
+                faceMats[f] = getFaceStickerMatrix(f);
+                faceCenterColors[f] = faceMats[f][1][1];
+            }
+
+            const { cornerMap, edgeMap } = getOrientationLetterMap();
+
+            function solveCycles(piecesDef, bufferCoord, stickerLetterMap) {
+                let bufferPieceIdx = piecesDef.findIndex(p =>
+                    p.stickers.some(([sf, sr, sc]) => sf === bufferCoord.face && sr === bufferCoord.r && sc === bufferCoord.c)
+                );
+                if (bufferPieceIdx === -1) bufferPieceIdx = 0;
+                const bufferPiece = piecesDef[bufferPieceIdx];
+                let bufferOrientIdx = bufferPiece.stickers.findIndex(
+                    ([sf, sr, sc]) => sf === bufferCoord.face && sr === bufferCoord.r && sc === bufferCoord.c
+                );
+                if (bufferOrientIdx === -1) bufferOrientIdx = 0;
+
+                const targetByStickerKey = {};
+
+                for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
+                    const p = piecesDef[pIdx];
+                    const curColors = p.stickers.map(([f, r, c]) => faceMats[f][r][c]);
+                    const sortedCur = [...curColors].sort().join('');
+
+                    let homePiece = null;
+                    for (const cand of piecesDef) {
+                        const candColors = cand.stickers.map(([f]) => faceCenterColors[f]);
+                        if ([...candColors].sort().join('') === sortedCur) {
+                            homePiece = cand;
+                            break;
+                        }
+                    }
+
+                    for (let o = 0; o < p.stickers.length; o++) {
+                        const [f, r, c] = p.stickers[o];
+                        const curColor = curColors[o];
+                        const homeOrientIdx = homePiece.stickers.findIndex(([hf]) => faceCenterColors[hf] === curColor);
+                        const [tf, tr, tc] = homePiece.stickers[homeOrientIdx];
+                        targetByStickerKey[`${f}:${r},${c}`] = {
+                            pieceId: homePiece.id,
+                            stickerKey: `${tf}:${tr},${tc}`,
+                            letter: stickerLetterMap[`${tf}:${tr},${tc}`]
+                        };
+                    }
+                }
+
+                const visitedPieces = new Set();
+                visitedPieces.add(bufferPiece.id);
+
+                for (let pIdx = 0; pIdx < piecesDef.length; pIdx++) {
+                    if (pIdx === bufferPieceIdx) continue;
+                    const p = piecesDef[pIdx];
+                    const isSolvedInPlace = p.stickers.every(([f, r, c]) => faceMats[f][r][c] === faceCenterColors[f]);
+                    if (isSolvedInPlace) {
+                        visitedPieces.add(p.id);
+                    }
+                }
+
+                const memoLetters = [];
+                const startBufSticker = bufferPiece.stickers[bufferOrientIdx];
+                let curStickerKey = `${startBufSticker[0]}:${startBufSticker[1]},${startBufSticker[2]}`;
+
+                while (visitedPieces.size < piecesDef.length) {
+                    const nextTarget = targetByStickerKey[curStickerKey];
+                    if (nextTarget.pieceId === bufferPiece.id) {
+                        const nextUnvisited = piecesDef.find(p => !visitedPieces.has(p.id));
+                        if (!nextUnvisited) break;
+                        const cycleStartKey = `${nextUnvisited.stickers[0][0]}:${nextUnvisited.stickers[0][1]},${nextUnvisited.stickers[0][2]}`;
+                        memoLetters.push(stickerLetterMap[cycleStartKey]);
+
+                        let innerKey = cycleStartKey;
+                        while (true) {
+                            const step = targetByStickerKey[innerKey];
+                            memoLetters.push(step.letter);
+                            visitedPieces.add(step.pieceId);
+                            if (step.pieceId === nextUnvisited.id) {
+                                break;
+                            }
+                            innerKey = step.stickerKey;
+                        }
+                    } else {
+                        memoLetters.push(nextTarget.letter);
+                        visitedPieces.add(nextTarget.pieceId);
+                        curStickerKey = nextTarget.stickerKey;
+                    }
+                }
+
+                return memoLetters.join('');
+            }
+
+            const cornersStr = solveCycles(CORNER_PIECES_DEF, savedSettings.bldCornerBuffer, cornerMap);
+            const edgesStr = solveCycles(EDGE_PIECES_DEF, savedSettings.bldEdgeBuffer, edgeMap);
+
+            return { corners: cornersStr, edges: edgesStr };
+        }
+
+        function formatLetterPairs(str) {
+            if (!str) return '(Solved)';
+            return str.match(/.{1,2}/g).join(' ');
+        }
+
+        /**
+         * ============================================================================
+         * 4. 2D SCRAMBLE NET RENDERING
          * ============================================================================
          */
         function getStickerColorAt(pos, normal) {
@@ -1215,7 +1758,7 @@
 
         /**
          * ============================================================================
-         * 4. MOUSE & TOUCH INTERACTION
+         * 5. MOUSE & TOUCH INTERACTION (Seamless Hitboxes, 2-Finger Rotate, Right-Drag Rotate)
          * ============================================================================
          */
         let dragState = null;
@@ -1246,11 +1789,11 @@
         canvas.addEventListener('contextmenu', e => e.preventDefault());
 
         canvas.addEventListener('wheel', (e) => {
-            if (appMode !== '3d') return;
+            if (appMode !== '3d' && appMode !== '3bld') return;
             e.preventDefault();
             const zoomStep = -e.deltaY * 0.0012;
             userZoom = Math.max(0.45, Math.min(2.2, userZoom + zoomStep));
-            saveUserSettings({ userZoom });
+            saveUserSettings();
         }, { passive: false });
 
         canvas.addEventListener('mousedown', (e) => {
@@ -1269,6 +1812,18 @@
             }
 
             if (e.button === 0) {
+                if (appMode === '3bld') {
+                    if (bldBufferPickMode) {
+                        const hit = pickSticker(mx, my);
+                        if (hit) {
+                            handleBldBufferStickerPick(hit);
+                        } else {
+                            showToast('Tap directly on a corner or edge sticker on the cube!');
+                        }
+                    }
+                    dragState = null;
+                    return;
+                }
                 const hit = pickSticker(mx, my);
                 if (hit) {
                     dragState = {
@@ -1316,7 +1871,7 @@
         }
 
         canvas.addEventListener('touchstart', (e) => {
-            if (appMode !== '3d') return;
+            if (appMode !== '3d' && appMode !== '3bld') return;
             e.preventDefault();
             const rect = canvas.getBoundingClientRect();
 
@@ -1331,6 +1886,19 @@
             }
 
             if (e.touches.length === 1) {
+                if (appMode === '3bld') {
+                    if (bldBufferPickMode) {
+                        const t = e.touches[0];
+                        const hit = pickSticker(t.clientX - rect.left, t.clientY - rect.top);
+                        if (hit) {
+                            handleBldBufferStickerPick(hit);
+                        } else {
+                            showToast('Tap directly on a sticker on the cube!');
+                        }
+                    }
+                    dragState = null;
+                    return;
+                }
                 const t = e.touches[0];
                 const mx = t.clientX - rect.left;
                 const my = t.clientY - rect.top;
@@ -1351,7 +1919,7 @@
         }, { passive: false });
 
         canvas.addEventListener('touchmove', (e) => {
-            if (appMode !== '3d') return;
+            if (appMode !== '3d' && appMode !== '3bld') return;
             e.preventDefault();
 
             if (e.touches.length >= 2) {
@@ -1452,7 +2020,7 @@
         function resetCameraView() {
             camMatrix = createDefaultCamMatrix();
             userZoom = DEFAULT_ZOOM;
-            saveUserSettings({ camMatrix, userZoom });
+            saveUserSettings();
             setStatusPill('VIEW RESET TO DEFAULT PERSPECTIVE', 'neutral');
         }
 
@@ -1465,7 +2033,7 @@
 
         /**
          * ============================================================================
-         * 5. WCA SCRAMBLE GENERATOR
+         * 6. WCA SCRAMBLE GENERATOR
          * ============================================================================
          */
         let currentScramble = '';
@@ -1503,22 +2071,21 @@
         function loadNewScramble(applyTo3DCube = false) {
             currentScramble = generateWcaScramble(20);
             document.getElementById('scrambleText').textContent = currentScramble;
-            if (applyTo3DCube || appMode === 'timer') {
+            if (appMode === '3bld') {
+                if (applyTo3DCube) applyScrambleForBld(currentScramble);
+            } else if (applyTo3DCube || appMode === 'timer') {
                 applyScrambleStringToCube(currentScramble);
             }
         }
 
         /**
          * ============================================================================
-         * 6. TIMER, 15s INSPECTION, PERSONAL BEST (PB) ALERTS & VOICE FEEDBACK
+         * 7. TIMER, 15s INSPECTION, 3BLD MEMO FLOW & AUDIO / VOICE ALERTS
          * ============================================================================
          */
-        let appMode = savedSettings.appMode === 'timer' ? 'timer' : '3d';
+        let appMode = '3d';
         let timerState = 'idle';
-        let inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
-
-        const inspCheckbox = document.getElementById('inspectionToggle');
-        if (inspCheckbox) inspCheckbox.checked = inspectionEnabled;
+        let inspectionEnabled = true;
 
         let inspectionStartPerf = 0;
         let inspectionInterval = null;
@@ -1529,6 +2096,7 @@
         let solveStartPerf = 0;
         let solveRafId = null;
         let moveCount = 0;
+        let pendingBldRawMs = 0;
 
         let spaceHoldTimer = null;
         let spaceReadyToStart = false;
@@ -1536,17 +2104,17 @@
         let justStoppedSolve = false;
 
         let audioCtx = null;
-        let toastTimeoutId = null;
+        let toastTimeout = null;
 
-        function showToast(msg, duration = 2600) {
-            const el = document.getElementById('toastBanner');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            if (toastTimeoutId) clearTimeout(toastTimeoutId);
-            toastTimeoutId = setTimeout(() => {
-                el.classList.add('hidden');
-            }, duration);
+        function showToast(msg, durationMs = 2800) {
+            const toast = document.getElementById('toastBanner');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, durationMs);
         }
 
         function unlockAudioAndSpeech() {
@@ -1597,19 +2165,19 @@
                 if (!audioCtx) audioCtx = new AudioContextClass();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
 
-                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const notes = [523.25, 659.25, 783.99, 1046.5];
                 notes.forEach((freq, idx) => {
-                    const startAt = audioCtx.currentTime + idx * 0.085;
+                    const startAt = audioCtx.currentTime + idx * 0.09;
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(freq, startAt);
-                    gain.gain.setValueAtTime(0.18, startAt);
+                    gain.gain.setValueAtTime(0.22, startAt);
                     gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.24);
                     osc.connect(gain);
                     gain.connect(audioCtx.destination);
                     osc.start(startAt);
-                    osc.stop(startAt + 0.25);
+                    osc.stop(startAt + 0.24);
                 });
             } catch (e) {}
         }
@@ -1648,7 +2216,9 @@
             } else if (variant === 'red') {
                 pill.className += 'bg-rose-500/15 border-rose-500/40 text-rose-300';
             } else if (variant === 'gold') {
-                pill.className += 'bg-amber-400/20 border-amber-400/70 text-amber-200 shadow-md shadow-amber-500/10';
+                pill.className += 'bg-amber-500/25 border-amber-400/70 text-amber-200 shadow-md';
+            } else if (variant === 'purple') {
+                pill.className += 'bg-purple-500/20 border-purple-400/50 text-purple-200';
             } else {
                 pill.className += 'bg-slate-900/90 border-slate-700 text-slate-300';
             }
@@ -1756,17 +2326,27 @@
                 clearInterval(inspectionInterval);
                 inspectionInterval = null;
             }
-            hidePostSolveBanners();
             timerState = 'solving';
             solveStartPerf = performance.now();
             moveCount = 0;
 
             const timerEl = document.getElementById('timerDisplay');
             setTimerDisplayColor('text-white');
-            setStatusPill(
-                appMode === '3d' ? 'SOLVING — SOLVE THE CUBE!' : 'SOLVING — TAP SCREEN OR PRESS ANY KEY TO STOP',
-                'green'
-            );
+
+            if (appMode === '3bld') {
+                cubeBlackout = false;
+                setStatusPill(
+                    isTouchDevice()
+                        ? 'MEMORIZING — 2 FINGERS: ROTATE • 1 TAP: STOP & ENTER MEMO'
+                        : 'MEMORIZING — RIGHT CLICK OR X/Y/Z: ROTATE • SPACE: STOP & ENTER MEMO',
+                    'purple'
+                );
+            } else {
+                setStatusPill(
+                    appMode === '3d' ? 'SOLVING — SOLVE THE CUBE!' : 'SOLVING — TAP SCREEN OR PRESS ANY KEY TO STOP',
+                    'green'
+                );
+            }
 
             function tickSolve(now) {
                 if (timerState !== 'solving') return;
@@ -1795,26 +2375,192 @@
             };
         }
 
-        function detectBrokenRecords(prevBests, newBests) {
-            const broken = [];
+        function detectBrokenRecords(prevBests, nextBests) {
             const keys = ['Single', 'Ao5', 'Ao12', 'Ao50', 'Ao100'];
+            const broken = [];
             for (const key of keys) {
-                const newVal = newBests[key];
-                const oldVal = prevBests[key];
-                if (newVal !== null && newVal !== Infinity) {
-                    if (oldVal === null || newVal < oldVal - 0.5) {
-                        broken.push({
-                            metric: key,
-                            newTime: formatTimeMs(newVal),
-                            oldTime: oldVal !== null ? formatTimeMs(oldVal) : null
-                        });
+                const prev = prevBests[key];
+                const next = nextBests[key];
+                if (next !== null && next !== Infinity) {
+                    if (prev === null || prev === Infinity || next < prev - 0.5) {
+                        broken.push({ label: key, prev, next });
                     }
                 }
             }
             return broken;
         }
 
+        function announceBrokenRecords(brokenRecords) {
+            const pbBanner = document.getElementById('pbBanner');
+            if (!brokenRecords || brokenRecords.length === 0) {
+                pbBanner.classList.add('hidden');
+                return;
+            }
+
+            const namesList = brokenRecords.map(r => r.label.toUpperCase()).join(' & ');
+            setStatusPill(`NEW PERSONAL BEST — ${namesList}!`, 'gold');
+
+            const detailParts = brokenRecords.map(r => {
+                const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : ' (First PB)';
+                return `${r.label}: ${formatTimeMs(r.next)}${prevText}`;
+            });
+            pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
+            pbBanner.classList.remove('hidden');
+
+            showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
+            playPbFanfare();
+        }
+
+        function openBldMemoVerificationDialog(rawMs) {
+            stopAllTimers();
+            timerState = 'bld_verifying';
+            pendingBldRawMs = rawMs;
+            cubeBlackout = true;
+
+            const timerEl = document.getElementById('timerDisplay');
+            timerEl.textContent = formatTimeMs(rawMs);
+            setTimerDisplayColor('text-purple-300');
+            setStatusPill('3BLD VERIFICATION — TYPE YOUR MEMO AND CLICK OK', 'purple');
+
+            document.getElementById('bldModalTimeBadge').textContent = `${formatTimeMs(rawMs)}s`;
+            const scope = savedSettings.bldScope;
+            const cornerGroup = document.getElementById('bldCornerInputGroup');
+            const edgeGroup = document.getElementById('bldEdgeInputGroup');
+            const cornerInput = document.getElementById('bldCornerMemoInput');
+            const edgeInput = document.getElementById('bldEdgeMemoInput');
+
+            const cBufName = getStickerNotationName(
+                savedSettings.bldCornerBuffer.face,
+                savedSettings.bldCornerBuffer.r,
+                savedSettings.bldCornerBuffer.c
+            );
+            const eBufName = getStickerNotationName(
+                savedSettings.bldEdgeBuffer.face,
+                savedSettings.bldEdgeBuffer.r,
+                savedSettings.bldEdgeBuffer.c
+            );
+            document.getElementById('bldCornerInputLabel').textContent = `Corner Memo (Buffer: ${cBufName})`;
+            document.getElementById('bldEdgeInputLabel').textContent = `Edge Memo (Buffer: ${eBufName})`;
+
+            cornerInput.value = '';
+            edgeInput.value = '';
+
+            if (scope === 'corners') {
+                cornerGroup.classList.remove('hidden');
+                edgeGroup.classList.add('hidden');
+                document.getElementById('bldModalSubtitle').textContent = 'Cube is blacked out. Enter your Corner memo:';
+            } else if (scope === 'edges') {
+                cornerGroup.classList.add('hidden');
+                edgeGroup.classList.remove('hidden');
+                document.getElementById('bldModalSubtitle').textContent = 'Cube is blacked out. Enter your Edge memo:';
+            } else {
+                cornerGroup.classList.remove('hidden');
+                edgeGroup.classList.remove('hidden');
+                document.getElementById('bldModalSubtitle').textContent = 'Cube is blacked out. Enter your Corner & Edge memo:';
+            }
+
+            const modal = document.getElementById('bldMemoModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            setTimeout(() => {
+                if (scope === 'edges') edgeInput.focus();
+                else cornerInput.focus();
+            }, 40);
+        }
+
+        function closeBldMemoModalAndRecord(isCancelledDnf = false) {
+            const modal = document.getElementById('bldMemoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+
+            const expected = computeExpected3BldMemo();
+            const scope = savedSettings.bldScope;
+
+            const enteredCorners = document.getElementById('bldCornerMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+            const enteredEdges = document.getElementById('bldEdgeMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+
+            let isCorrect = false;
+            let enteredSummary = '';
+            let expectedSummary = '';
+
+            if (scope === 'corners') {
+                isCorrect = !isCancelledDnf && (enteredCorners === expected.corners);
+                enteredSummary = `Corners: ${formatLetterPairs(enteredCorners)}`;
+                expectedSummary = `Expected Corners: ${formatLetterPairs(expected.corners)}`;
+            } else if (scope === 'edges') {
+                isCorrect = !isCancelledDnf && (enteredEdges === expected.edges);
+                enteredSummary = `Edges: ${formatLetterPairs(enteredEdges)}`;
+                expectedSummary = `Expected Edges: ${formatLetterPairs(expected.edges)}`;
+            } else {
+                isCorrect = !isCancelledDnf && (enteredCorners === expected.corners) && (enteredEdges === expected.edges);
+                enteredSummary = `C: ${formatLetterPairs(enteredCorners)} | E: ${formatLetterPairs(enteredEdges)}`;
+                expectedSummary = `Expected C: ${formatLetterPairs(expected.corners)} | E: ${formatLetterPairs(expected.edges)}`;
+            }
+
+            const finalPenalty = isCorrect ? null : 'DNF';
+            const rawMs = pendingBldRawMs;
+            timerState = 'idle';
+            cubeBlackout = false;
+
+            const session = getActiveSession();
+            const prevBests = computeSessionBestsSnapshot(session.solves);
+
+            const newSolve = {
+                id: Date.now() + Math.random().toString(36).slice(2, 6),
+                rawMs,
+                penalty: finalPenalty,
+                scramble: currentScramble,
+                moves: 0,
+                tps: 0,
+                mode: `3BLD (${scope === 'both' ? 'All' : scope === 'corners' ? 'Corners' : 'Edges'})`,
+                bldMeta: {
+                    scope,
+                    entered: enteredSummary,
+                    expected: expectedSummary,
+                    correct: isCorrect
+                },
+                timestamp: new Date().toLocaleString()
+            };
+
+            session.solves.unshift(newSolve);
+            saveAllSessions();
+
+            const nextBests = computeSessionBestsSnapshot(session.solves);
+            const brokenRecords = isCorrect ? detectBrokenRecords(prevBests, nextBests) : [];
+            renderStatsAndHistory();
+
+            const timerEl = document.getElementById('timerDisplay');
+            timerEl.textContent = formatTimeMs(rawMs, finalPenalty);
+            setTimerDisplayColor(isCorrect ? 'text-emerald-400' : 'text-rose-500');
+
+            const banner = document.getElementById('lastSolveBanner');
+            if (isCorrect) {
+                setStatusPill('3BLD MEMO CORRECT — SOLVE APPROVED!', 'green');
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center';
+                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
+                banner.classList.remove('hidden');
+                if (brokenRecords.length > 0) {
+                    announceBrokenRecords(brokenRecords);
+                }
+            } else {
+                setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs mono text-center';
+                banner.innerHTML = `DNF (${formatTimeMs(rawMs)}) &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
+                banner.classList.remove('hidden');
+            }
+
+            loadNewScramble(false);
+            setupSolvedBldOrientationCube();
+        }
+
         function finishSolve(forcedPenalty = null) {
+            if (appMode === '3bld') {
+                const rawMs = Math.max(10, Math.round(performance.now() - solveStartPerf));
+                openBldMemoVerificationDialog(rawMs);
+                return;
+            }
+
             stopAllTimers();
             const rawMs = Math.max(10, Math.round(performance.now() - solveStartPerf));
             const finalPenalty = forcedPenalty || inspectionPenalty || null;
@@ -1826,6 +2572,8 @@
             const timerEl = document.getElementById('timerDisplay');
             timerEl.textContent = formatTimeMs(effectiveMs, finalPenalty);
             setTimerDisplayColor(finalPenalty === 'DNF' ? 'text-rose-500' : 'text-emerald-400');
+
+            setStatusPill('SOLVE COMPLETE!', 'green');
 
             const session = getActiveSession();
             const prevBests = computeSessionBestsSnapshot(session.solves);
@@ -1843,37 +2591,28 @@
 
             session.solves.unshift(newSolve);
             saveAllSessions();
+
+            const nextBests = computeSessionBestsSnapshot(session.solves);
+            const brokenRecords = detectBrokenRecords(prevBests, nextBests);
+
             renderStatsAndHistory();
-
-            const newBests = computeSessionBestsSnapshot(session.solves);
-            const brokenPBs = finalPenalty !== 'DNF' ? detectBrokenRecords(prevBests, newBests) : [];
-            const pbBanner = document.getElementById('pbBanner');
-
-            if (brokenPBs.length > 0) {
-                const metricNames = brokenPBs.map(b => b.metric).join(', ');
-                const detailParts = brokenPBs.map(b =>
-                    b.oldTime ? `${b.metric}: ${b.newTime} (was ${b.oldTime})` : `${b.metric}: ${b.newTime}`
-                );
-                setStatusPill(`NEW PERSONAL BEST — ${metricNames.toUpperCase()}!`, 'gold');
-                setTimerDisplayColor('text-amber-300');
-                pbBanner.innerHTML = `&#127942; NEW PB! &bull; ${detailParts.join(' &bull; ')}`;
-                pbBanner.classList.remove('hidden');
-                playPbFanfare();
-                showToast(`New Personal Best: ${metricNames}!`, 3500);
-            } else {
-                pbBanner.classList.add('hidden');
-                setStatusPill('SOLVE COMPLETE!', 'green');
-            }
 
             const curAo5 = computeWcaAverage(session.solves.slice(0, 5), 5);
             const curAo12 = computeWcaAverage(session.solves.slice(0, 12), 12);
             const banner = document.getElementById('lastSolveBanner');
+            banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center';
             if (appMode === 'timer') {
                 banner.innerHTML = `Time: <strong>${formatTimeMs(effectiveMs, finalPenalty)}</strong> &bull; Ao5: <strong>${formatTimeMs(curAo5)}</strong> &bull; Ao12: <strong>${formatTimeMs(curAo12)}</strong>`;
             } else {
                 banner.innerHTML = `Time: <strong>${formatTimeMs(effectiveMs, finalPenalty)}</strong> &bull; ${moveCount}m (${tps.toFixed(2)} TPS) &bull; Ao5: <strong>${formatTimeMs(curAo5)}</strong>`;
             }
             banner.classList.remove('hidden');
+
+            if (brokenRecords.length > 0) {
+                announceBrokenRecords(brokenRecords);
+            } else {
+                document.getElementById('pbBanner').classList.add('hidden');
+            }
 
             if (appMode === 'timer') {
                 loadNewScramble(true);
@@ -1887,12 +2626,13 @@
             stopAllTimers();
             const rawMs = timerState === 'solving' ? Math.round(performance.now() - solveStartPerf) : 0;
             timerState = 'idle';
+            cubeBlackout = false;
+            hidePostSolveBanners();
 
             const timerEl = document.getElementById('timerDisplay');
             timerEl.textContent = 'DNF';
             setTimerDisplayColor('text-rose-500');
             setStatusPill(reasonText, 'red');
-            hidePostSolveBanners();
 
             const session = getActiveSession();
             session.solves.unshift({
@@ -1902,14 +2642,28 @@
                 scramble: currentScramble,
                 moves: moveCount,
                 tps: 0,
-                mode: appMode === '3d' ? '3D' : 'Timer',
+                mode: appMode === '3d' ? '3D' : appMode === '3bld' ? '3BLD' : 'Timer',
                 timestamp: new Date().toLocaleString()
             });
             saveAllSessions();
             renderStatsAndHistory();
+
+            if (appMode === '3bld') {
+                setupSolvedBldOrientationCube();
+            }
         }
 
         function triggerScrambleAndStart() {
+            if (appMode === '3bld') {
+                unlockAudioAndSpeech();
+                stopAllTimers();
+                cubeBlackout = false;
+                hidePostSolveBanners();
+                loadNewScramble(true);
+                beginSolving();
+                return;
+            }
+
             unlockAudioAndSpeech();
             stopAllTimers();
             loadNewScramble(true);
@@ -1931,7 +2685,7 @@
 
         /**
          * ============================================================================
-         * 7. MOBILE DRAWER, KEYBOARD & TOUCH TIMER MODE HANDLERS
+         * 8. MOBILE DRAWER, KEYBOARD & TOUCH STACKMAT HANDLERS
          * ============================================================================
          */
         const leftSidebar = document.getElementById('leftSidebar');
@@ -1969,8 +2723,10 @@
             Period: 'M',    KeyX: 'M'
         };
 
-        function handleTimerModePressDown() {
-            if (appMode !== 'timer') return;
+        function handleStackmatPressDown() {
+            if (appMode !== 'timer' && appMode !== '3bld') return;
+            if (timerState === 'bld_verifying' || bldBufferPickMode) return;
+            if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) return;
             unlockAudioAndSpeech();
 
             if (timerState === 'solving') {
@@ -1979,7 +2735,7 @@
                 return;
             }
 
-            if (timerState === 'idle' && inspectionEnabled) {
+            if (appMode === 'timer' && timerState === 'idle' && inspectionEnabled) {
                 spaceTriggeredInspection = true;
                 startInspectionPhase();
                 return;
@@ -1994,13 +2750,16 @@
                 spaceHoldTimer = setTimeout(() => {
                     spaceReadyToStart = true;
                     setTimerDisplayColor('text-emerald-400');
-                    setStatusPill('READY — RELEASE TO START TIMER!', 'green');
+                    setStatusPill(
+                        appMode === '3bld' ? 'READY — RELEASE TO SCRAMBLE & START MEMO!' : 'READY — RELEASE TO START TIMER!',
+                        'green'
+                    );
                 }, 280);
             }
         }
 
-        function handleTimerModePressRelease() {
-            if (appMode !== 'timer') return;
+        function handleStackmatPressRelease() {
+            if (appMode !== 'timer' && appMode !== '3bld') return;
 
             if (justStoppedSolve) {
                 justStoppedSolve = false;
@@ -2019,6 +2778,10 @@
 
             if (spaceReadyToStart) {
                 spaceReadyToStart = false;
+                if (appMode === '3bld') {
+                    hidePostSolveBanners();
+                    loadNewScramble(true);
+                }
                 beginSolving();
             } else {
                 if (timerState === 'inspecting') {
@@ -2026,7 +2789,12 @@
                     setStatusPill('INSPECTION — HOLD UNTIL GREEN TO START', 'amber');
                 } else {
                     setTimerDisplayColor('text-white');
-                    setStatusPill('HOLD UNTIL GREEN TO START', 'neutral');
+                    setStatusPill(
+                        appMode === '3bld'
+                            ? '3BLD READY — HOLD SPACE UNTIL GREEN, RELEASE TO SCRAMBLE'
+                            : 'HOLD UNTIL GREEN TO START',
+                        'neutral'
+                    );
                 }
             }
         }
@@ -2035,27 +2803,28 @@
         let activeTimerTouchId = null;
 
         function isInteractiveControl(target) {
-            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid'));
+            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldRightPanel'));
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
+            if (appMode === '3bld' && (e.touches.length >= 2 || bldBufferPickMode)) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
             if (activeTimerTouchId !== null) return;
             const touch = e.changedTouches[0];
             activeTimerTouchId = touch.identifier;
-            handleTimerModePressDown();
+            handleStackmatPressDown();
         }, { passive: false });
 
         rightStageSection.addEventListener('touchend', (e) => {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
             if (activeTimerTouchId === null) return;
             for (let i = 0; i < e.changedTouches.length; i++) {
                 if (e.changedTouches[i].identifier === activeTimerTouchId) {
                     e.preventDefault();
                     activeTimerTouchId = null;
-                    handleTimerModePressRelease();
+                    handleStackmatPressRelease();
                     break;
                 }
             }
@@ -2064,7 +2833,7 @@
         rightStageSection.addEventListener('touchcancel', () => {
             if (activeTimerTouchId !== null) {
                 activeTimerTouchId = null;
-                handleTimerModePressRelease();
+                handleStackmatPressRelease();
             }
         });
 
@@ -2073,17 +2842,22 @@
             if (e.button !== 0) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
-            handleTimerModePressDown();
+            handleStackmatPressDown();
         });
 
         window.addEventListener('mouseup', () => {
-            if (appMode === 'timer' && (spaceHoldTimer || spaceReadyToStart || spaceTriggeredInspection || justStoppedSolve)) {
-                handleTimerModePressRelease();
+            if ((appMode === 'timer' || appMode === '3bld') && (spaceHoldTimer || spaceReadyToStart || spaceTriggeredInspection || justStoppedSolve)) {
+                handleStackmatPressRelease();
             }
         });
 
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (!document.getElementById('bldMemoModal').classList.contains('hidden')) return;
+            if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) {
+                if (e.code === 'Escape') closeBldSettingsModal();
+                return;
+            }
             if (!document.getElementById('sessionModal').classList.contains('hidden')) return;
             if (!document.getElementById('solveDetailModal').classList.contains('hidden')) return;
             if (!document.getElementById('installGuideModal').classList.contains('hidden')) {
@@ -2095,17 +2869,48 @@
                 return;
             }
 
-            if (appMode === 'timer') {
+            if (appMode === 'timer' || appMode === '3bld') {
                 if (timerState === 'solving') {
-                    e.preventDefault();
-                    handleTimerModePressDown();
+                    if (appMode === 'timer' || e.code === 'Space') {
+                        e.preventDefault();
+                        handleStackmatPressDown();
+                        return;
+                    }
+                    if (appMode === '3bld' && !cubeBlackout) {
+                        let move = CSTIMER_KEYMAP_BY_CODE[e.code];
+                        if (!move && (e.key === 'ö' || e.key === 'Ö' || e.key === ';')) {
+                            move = 'y';
+                        }
+                        if (move) {
+                            const spec = getMoveSpec(move);
+                            if (spec && spec.isRotation) {
+                                e.preventDefault();
+                                enqueueUserMove(move);
+                            }
+                        }
+                    }
                     return;
                 }
 
                 if (e.code === 'Space') {
                     e.preventDefault();
                     if (e.repeat) return;
-                    handleTimerModePressDown();
+                    handleStackmatPressDown();
+                    return;
+                }
+
+                if (appMode === '3bld' && !cubeBlackout) {
+                    let move = CSTIMER_KEYMAP_BY_CODE[e.code];
+                    if (!move && (e.key === 'ö' || e.key === 'Ö' || e.key === ';')) {
+                        move = 'y';
+                    }
+                    if (move) {
+                        const spec = getMoveSpec(move);
+                        if (spec && spec.isRotation) {
+                            e.preventDefault();
+                            enqueueUserMove(move);
+                        }
+                    }
                 }
                 return;
             }
@@ -2130,78 +2935,66 @@
         });
 
         window.addEventListener('keyup', (e) => {
-            if (appMode !== 'timer') return;
+            if (appMode !== 'timer' && appMode !== '3bld') return;
             if (e.code !== 'Space') return;
-            handleTimerModePressRelease();
+            handleStackmatPressRelease();
         });
 
         /**
          * ============================================================================
-         * 8. MULTI-SESSION STORAGE & WCA STATISTICS
+         * 9. MULTI-SESSION STORAGE & WCA STATISTICS (WITH AUTOMATIC BACKUP RECOVERY)
          * ============================================================================
          */
         const STORAGE_KEY = 'lc_cuber_sessions_v2';
         const BACKUP_STORAGE_KEY = 'lc_cuber_sessions_v2_backup';
         const LEGACY_KEY = 'lc_cuber_solves_v1';
 
-        let sessionsLoadedFromDisk = false;
         let sessionsData = {
             activeSessionId: 'default',
             sessions: [
                 { id: 'default', name: 'Session 1', solves: [] }
             ]
         };
+        let sessionsLoadedFromDisk = false;
 
-        function countTotalSolves(data) {
+        function countTotalSolvesInData(data) {
             if (!data || !Array.isArray(data.sessions)) return 0;
             return data.sessions.reduce((acc, s) => acc + (Array.isArray(s.solves) ? s.solves.length : 0), 0);
         }
 
         function loadAllSessions() {
             try {
-                let primaryData = null;
-                let backupData = null;
+                let primaryParsed = null;
+                let backupParsed = null;
 
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && Array.isArray(parsed.sessions) && parsed.sessions.length > 0) {
-                        primaryData = parsed;
-                    }
+                    const p = JSON.parse(raw);
+                    if (p && Array.isArray(p.sessions) && p.sessions.length > 0) primaryParsed = p;
                 }
 
                 const backupRaw = localStorage.getItem(BACKUP_STORAGE_KEY);
                 if (backupRaw) {
-                    const parsedBackup = JSON.parse(backupRaw);
-                    if (parsedBackup && Array.isArray(parsedBackup.sessions) && parsedBackup.sessions.length > 0) {
-                        backupData = parsedBackup;
-                    }
+                    const b = JSON.parse(backupRaw);
+                    if (b && Array.isArray(b.sessions) && b.sessions.length > 0) backupParsed = b;
                 }
 
-                // Recover from backup if primary was accidentally wiped or has fewer solves
-                if (backupData && countTotalSolves(backupData) > countTotalSolves(primaryData)) {
-                    sessionsData = backupData;
+                if (primaryParsed || backupParsed) {
+                    const primaryCount = countTotalSolvesInData(primaryParsed);
+                    const backupCount = countTotalSolvesInData(backupParsed);
+                    sessionsData = (backupCount > primaryCount && backupParsed) ? backupParsed : (primaryParsed || backupParsed);
                     sessionsLoadedFromDisk = true;
-                    saveAllSessions();
-                    return;
-                }
-
-                if (primaryData) {
-                    sessionsData = primaryData;
-                    sessionsLoadedFromDisk = true;
-                    if (countTotalSolves(primaryData) > 0) {
-                        localStorage.setItem(BACKUP_STORAGE_KEY, JSON.stringify(primaryData));
-                    }
+                    saveAllSessions(true);
                     return;
                 }
 
                 const legacyRaw = localStorage.getItem(LEGACY_KEY);
                 if (legacyRaw) {
                     const legacySolves = JSON.parse(legacyRaw);
-                    if (Array.isArray(legacySolves)) {
+                    if (Array.isArray(legacySolves) && legacySolves.length > 0) {
                         sessionsData.sessions[0].solves = legacySolves;
                         sessionsLoadedFromDisk = true;
-                        saveAllSessions();
+                        saveAllSessions(true);
                         return;
                     }
                 }
@@ -2209,12 +3002,12 @@
             sessionsLoadedFromDisk = true;
         }
 
-        function saveAllSessions() {
-            if (!sessionsLoadedFromDisk) return;
+        function saveAllSessions(force = false) {
+            if (!sessionsLoadedFromDisk && !force) return;
             try {
                 const serialized = JSON.stringify(sessionsData);
                 localStorage.setItem(STORAGE_KEY, serialized);
-                if (countTotalSolves(sessionsData) > 0) {
+                if (countTotalSolvesInData(sessionsData) > 0) {
                     localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
                 }
             } catch (err) {}
@@ -2330,7 +3123,7 @@
                 const effMs = s.penalty === '+2' ? s.rawMs + 2000 : s.rawMs;
                 const timeStr = formatTimeMs(effMs, s.penalty);
                 const timeClass = s.penalty === 'DNF' ? 'text-rose-400' : s.penalty === '+2' ? 'text-amber-400' : 'text-white';
-                const metaStr = s.mode === '3D' ? `${s.moves}m • ${Number(s.tps || 0).toFixed(2)} TPS` : 'Timer';
+                const metaStr = s.mode === '3D' ? `${s.moves}m • ${Number(s.tps || 0).toFixed(2)} TPS` : escapeHtml(s.mode || 'Timer');
 
                 return `
                     <div data-solve-id="${s.id}" class="solve-row group flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-slate-900/75 hover:bg-slate-800/90 border border-slate-800/80 cursor-pointer transition text-xs">
@@ -2340,7 +3133,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-[10px] text-slate-400 mono">${metaStr}</span>
-                            <button data-delete-id="${s.id}" type="button" title="Delete solve" class="text-slate-500 hover:text-rose-400 px-1 transition">&times;</button>
+                            <button type="button" data-delete-id="${s.id}" title="Delete solve" class="text-slate-500 hover:text-rose-400 px-1 transition">&times;</button>
                         </div>
                     </div>
                 `;
@@ -2370,7 +3163,259 @@
 
         /**
          * ============================================================================
-         * 9. SESSION MANAGEMENT MODALS & BACKDROP DISMISS HANDLER
+         * 10. MODAL BACKDROP DISMISSAL (Click/Tap Outside Any Dialog to Close)
+         * ============================================================================
+         */
+        function bindModalBackdropDismiss(modalId, closeHandler) {
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) return;
+            let pointerDownOnBackdrop = false;
+
+            modalEl.addEventListener('mousedown', (e) => {
+                pointerDownOnBackdrop = (e.target === modalEl);
+            });
+            modalEl.addEventListener('mouseup', (e) => {
+                if (pointerDownOnBackdrop && e.target === modalEl) {
+                    closeHandler();
+                }
+                pointerDownOnBackdrop = false;
+            });
+
+            modalEl.addEventListener('touchstart', (e) => {
+                pointerDownOnBackdrop = (e.target === modalEl);
+            }, { passive: true });
+            modalEl.addEventListener('touchend', (e) => {
+                if (pointerDownOnBackdrop && e.target === modalEl) {
+                    e.preventDefault();
+                    closeHandler();
+                }
+                pointerDownOnBackdrop = false;
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 11. 3BLD SETTINGS MODAL, AUTO-FLOWING LETTERS & TAP-ON-CUBE BUFFER PICKING
+         * ============================================================================
+         */
+        function updateBldControlsUI() {
+            const scope = savedSettings.bldScope;
+            const btnBoth = document.getElementById('bldScopeBothBtn');
+            const btnCorners = document.getElementById('bldScopeCornersBtn');
+            const btnEdges = document.getElementById('bldScopeEdgesBtn');
+
+            const activeCls = 'px-2.5 py-1 rounded-lg bg-purple-600 text-white transition text-right';
+            const inactiveCls = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition text-right';
+            btnBoth.className = scope === 'both' ? activeCls : inactiveCls;
+            btnCorners.className = scope === 'corners' ? activeCls : inactiveCls;
+            btnEdges.className = scope === 'edges' ? activeCls : inactiveCls;
+
+            document.getElementById('bldTopColorSelect').value = savedSettings.bldTopColor;
+            document.getElementById('bldFrontColorSelect').value = savedSettings.bldFrontColor;
+            document.getElementById('bldTopStartLetterInput').value = savedSettings.bldTopStartLetter || 'A';
+            document.getElementById('bldFrontStartLetterInput').value = savedSettings.bldFrontStartLetter || 'E';
+
+            const topName = COLOR_CODE_NAMES[savedSettings.bldTopColor] || 'Yellow';
+            const frontName = COLOR_CODE_NAMES[savedSettings.bldFrontColor] || 'Red';
+            const derived = getDerivedFaceStartLetters();
+
+            const derivedEl = document.getElementById('bldDerivedFacesPreview');
+            if (derivedEl) {
+                derivedEl.innerHTML =
+                    `<div><span class="text-slate-400">U (${topName}):</span> <strong class="text-white">${derived.U}</strong> &bull; <span class="text-slate-400">F (${frontName}):</span> <strong class="text-white">${derived.F}</strong></div>` +
+                    `<div><span class="text-slate-400">R:</span> <strong class="text-purple-300">${derived.R}</strong> &bull; <span class="text-slate-400">B:</span> <strong class="text-purple-300">${derived.B}</strong> &bull; <span class="text-slate-400">L:</span> <strong class="text-purple-300">${derived.L}</strong> &bull; <span class="text-slate-400">D:</span> <strong class="text-purple-300">${derived.D}</strong></div>`;
+            }
+
+            const cBufName = getStickerNotationName(
+                savedSettings.bldCornerBuffer.face,
+                savedSettings.bldCornerBuffer.r,
+                savedSettings.bldCornerBuffer.c
+            );
+            const eBufName = getStickerNotationName(
+                savedSettings.bldEdgeBuffer.face,
+                savedSettings.bldEdgeBuffer.r,
+                savedSettings.bldEdgeBuffer.c
+            );
+
+            document.getElementById('bldCornerBufferDisplay').textContent = cBufName;
+            document.getElementById('bldEdgeBufferDisplay').textContent = eBufName;
+
+            document.getElementById('bldScopeBadge').textContent =
+                scope === 'corners' ? 'CORNERS ONLY' : scope === 'edges' ? 'EDGES ONLY' : 'ALL (CORNERS + EDGES)';
+            document.getElementById('bldOrientationBadge').textContent = `${topName} U / ${frontName} F`;
+            document.getElementById('bldBuffersBadge').textContent = `Buf: ${cBufName.split(' ')[0]} / ${eBufName.split(' ')[0]}`;
+        }
+
+        function setBldScope(scope) {
+            savedSettings.bldScope = scope;
+            saveUserSettings();
+            updateBldControlsUI();
+        }
+
+        function openBldSettingsModal() {
+            bldBufferPickMode = null;
+            updateBldControlsUI();
+            const m = document.getElementById('bldSettingsModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeBldSettingsModal() {
+            const m = document.getElementById('bldSettingsModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function startBldBufferPick(type) {
+            bldBufferPickMode = type;
+            closeBldSettingsModal();
+            if (appMode === '3bld' && timerState === 'idle') {
+                setupSolvedBldOrientationCube();
+            }
+            const label = type === 'corner' ? 'CORNER BUFFER' : 'EDGE BUFFER';
+            setStatusPill(`TAP A ${label} STICKER DIRECTLY ON THE CUBE`, 'amber');
+            showToast(`Tap the ${type} sticker you want to use as your buffer (2-finger / right-drag to rotate).`, 4000);
+        }
+
+        function handleBldBufferStickerPick(hit) {
+            const rc = worldPosAndNormalToFaceRC(hit.cubiePos, hit.normalWorld);
+            if (!rc) return;
+
+            const isCenter = (rc.r === 1 && rc.c === 1);
+            const isCorner = (rc.r !== 1 && rc.c !== 1);
+            const isEdge = !isCenter && !isCorner;
+
+            if (bldBufferPickMode === 'corner') {
+                if (!isCorner) {
+                    showToast('Please tap a CORNER sticker (not an edge or center).');
+                    return;
+                }
+                savedSettings.bldCornerBuffer = rc;
+                saveUserSettings();
+                const name = getStickerNotationName(rc.face, rc.r, rc.c);
+                bldBufferPickMode = null;
+                updateBldControlsUI();
+                setStatusPill(`CORNER BUFFER SET TO ${name}`, 'green');
+                showToast(`Corner buffer confirmed: ${name}`);
+                setTimeout(openBldSettingsModal, 350);
+            } else if (bldBufferPickMode === 'edge') {
+                if (!isEdge) {
+                    showToast('Please tap an EDGE sticker (not a corner or center).');
+                    return;
+                }
+                savedSettings.bldEdgeBuffer = rc;
+                saveUserSettings();
+                const name = getStickerNotationName(rc.face, rc.r, rc.c);
+                bldBufferPickMode = null;
+                updateBldControlsUI();
+                setStatusPill(`EDGE BUFFER SET TO ${name}`, 'green');
+                showToast(`Edge buffer confirmed: ${name}`);
+                setTimeout(openBldSettingsModal, 350);
+            }
+        }
+
+        document.getElementById('openBldSettingsBtn').addEventListener('click', openBldSettingsModal);
+        document.getElementById('closeBldSettingsBtn').addEventListener('click', closeBldSettingsModal);
+        document.getElementById('closeBldSettingsFooterBtn').addEventListener('click', closeBldSettingsModal);
+
+        document.getElementById('btnPickCornerBuffer').addEventListener('click', () => startBldBufferPick('corner'));
+        document.getElementById('btnPickEdgeBuffer').addEventListener('click', () => startBldBufferPick('edge'));
+
+        document.getElementById('bldScopeBothBtn').addEventListener('click', () => setBldScope('both'));
+        document.getElementById('bldScopeCornersBtn').addEventListener('click', () => setBldScope('corners'));
+        document.getElementById('bldScopeEdgesBtn').addEventListener('click', () => setBldScope('edges'));
+
+        document.getElementById('bldTopColorSelect').addEventListener('change', (e) => {
+            const newTop = e.target.value;
+            savedSettings.bldTopColor = newTop;
+            savedSettings.bldFrontColor = getValidFrontColor(newTop, savedSettings.bldFrontColor);
+            saveUserSettings();
+            updateBldControlsUI();
+            if (appMode === '3bld' && timerState === 'idle') {
+                setupSolvedBldOrientationCube();
+            }
+            e.target.blur();
+        });
+
+        document.getElementById('bldFrontColorSelect').addEventListener('change', (e) => {
+            const newFront = e.target.value;
+            if (newFront === savedSettings.bldTopColor || newFront === OPPOSITE_COLOR_CODE[savedSettings.bldTopColor]) {
+                showToast('Front color cannot be the same as or opposite to Top color!');
+                e.target.value = savedSettings.bldFrontColor;
+                e.target.blur();
+                return;
+            }
+            savedSettings.bldFrontColor = newFront;
+            saveUserSettings();
+            updateBldControlsUI();
+            if (appMode === '3bld' && timerState === 'idle') {
+                setupSolvedBldOrientationCube();
+            }
+            e.target.blur();
+        });
+
+        document.getElementById('bldTopStartLetterInput').addEventListener('input', (e) => {
+            const clean = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+            if (clean.length > 0) {
+                e.target.value = clean[0];
+                savedSettings.bldTopStartLetter = clean[0];
+                saveUserSettings();
+                updateBldControlsUI();
+            }
+        });
+        document.getElementById('bldTopStartLetterInput').addEventListener('focus', (e) => e.target.select());
+
+        document.getElementById('bldFrontStartLetterInput').addEventListener('input', (e) => {
+            const clean = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+            if (clean.length > 0) {
+                e.target.value = clean[0];
+                savedSettings.bldFrontStartLetter = clean[0];
+                saveUserSettings();
+                updateBldControlsUI();
+            }
+        });
+        document.getElementById('bldFrontStartLetterInput').addEventListener('focus', (e) => e.target.select());
+
+        document.getElementById('bldResetDefaultSchemeBtn').addEventListener('click', () => {
+            savedSettings.bldTopColor = 'Y';
+            savedSettings.bldFrontColor = 'R';
+            savedSettings.bldTopStartLetter = 'A';
+            savedSettings.bldFrontStartLetter = 'E';
+            savedSettings.bldCornerBuffer = { face: 'U', r: 0, c: 0 };
+            savedSettings.bldEdgeBuffer = { face: 'D', r: 0, c: 1 };
+            saveUserSettings();
+            updateBldControlsUI();
+            if (appMode === '3bld' && timerState === 'idle') {
+                setupSolvedBldOrientationCube();
+            }
+            showToast('Reset to Yellow U / Red F, A (UBL) & DF (U)');
+        });
+
+        document.getElementById('bldVerifyOkBtn').addEventListener('click', () => closeBldMemoModalAndRecord(false));
+        document.getElementById('bldCancelDnfBtn').addEventListener('click', () => closeBldMemoModalAndRecord(true));
+        document.getElementById('closeBldModalBtn').addEventListener('click', () => closeBldMemoModalAndRecord(true));
+
+        document.getElementById('bldCornerMemoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (savedSettings.bldScope === 'both') {
+                    document.getElementById('bldEdgeMemoInput').focus();
+                } else {
+                    closeBldMemoModalAndRecord(false);
+                }
+            }
+        });
+
+        document.getElementById('bldEdgeMemoInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                closeBldMemoModalAndRecord(false);
+            }
+        });
+
+        /**
+         * ============================================================================
+         * 12. SESSION MANAGEMENT MODALS
          * ============================================================================
          */
         let sessionModalAction = null;
@@ -2452,7 +3497,6 @@
             }
             saveAllSessions();
             renderStatsAndHistory();
-            hidePostSolveBanners();
             closeSessionModal();
         });
 
@@ -2465,13 +3509,12 @@
             sessionsData.activeSessionId = e.target.value;
             saveAllSessions();
             renderStatsAndHistory();
-            hidePostSolveBanners();
             e.target.blur();
         });
 
         /**
          * ============================================================================
-         * 10. SOLVE INSPECTION / PENALTY MODAL & UI EVENT BINDINGS
+         * 13. SOLVE INSPECTION / PENALTY MODAL & MODE SWITCHING
          * ============================================================================
          */
         let inspectedSolveId = null;
@@ -2492,6 +3535,15 @@
             document.getElementById('modalSolveMoves').textContent = solve.moves || 0;
             document.getElementById('modalSolveTps').textContent = Number(solve.tps || 0).toFixed(2);
             document.getElementById('modalSolveScramble').textContent = solve.scramble;
+
+            const bldMemoBox = document.getElementById('modalBldMemoBox');
+            if (solve.bldMeta) {
+                document.getElementById('modalBldEnteredText').textContent = `Entered: ${solve.bldMeta.entered}`;
+                document.getElementById('modalBldExpectedText').textContent = solve.bldMeta.expected;
+                bldMemoBox.classList.remove('hidden');
+            } else {
+                bldMemoBox.classList.add('hidden');
+            }
 
             const modal = document.getElementById('solveDetailModal');
             modal.classList.remove('hidden');
@@ -2515,7 +3567,7 @@
             solve.tps = solve.moves > 0 && effMs > 0 ? Number((solve.moves / (effMs / 1000)).toFixed(2)) : 0;
             saveAllSessions();
             renderStatsAndHistory();
-            document.getElementById('pbBanner').classList.add('hidden');
+            hidePostSolveBanners();
             openSolveDetailModal(inspectedSolveId);
         }
 
@@ -2538,7 +3590,11 @@
             if (solve) {
                 currentScramble = solve.scramble;
                 document.getElementById('scrambleText').textContent = currentScramble;
-                applyScrambleStringToCube(currentScramble);
+                if (appMode === '3bld') {
+                    applyScrambleForBld(currentScramble);
+                } else {
+                    applyScrambleStringToCube(currentScramble);
+                }
                 closeSolveDetailModal();
                 setStatusPill('LOADED PREVIOUS SCRAMBLE ONTO CUBE', 'amber');
             }
@@ -2555,62 +3611,144 @@
 
         const mode3dBtn = document.getElementById('mode3dBtn');
         const modeTimerBtn = document.getElementById('modeTimerBtn');
+        const mode3bldBtn = document.getElementById('mode3bldBtn');
 
         function setAppMode(mode, skipSave = false) {
             stopAllTimers();
             timerState = 'idle';
+            cubeBlackout = false;
+            bldBufferPickMode = null;
             appMode = mode;
-            if (!skipSave) {
-                saveUserSettings({ appMode: mode });
-            }
+            if (!skipSave) saveUserSettings();
 
             const timerBlock = document.getElementById('timerBlock');
-            const stageWrapper = document.getElementById('stageWrapper');
             const liveMetricsRow = document.getElementById('liveMetricsRow');
+            const bldMetricsRow = document.getElementById('bldMetricsRow');
             const timerOverlay = document.getElementById('timerModeOverlay');
             const controlsHint = document.getElementById('cubeControlsHint');
+            const bottomHintEl = document.getElementById('bottomControlHintText');
+            const bldRightPanel = document.getElementById('bldRightPanel');
+            const standardFloatingCards = document.getElementById('standardFloatingCards');
+            const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
+            const scrambleBtnLabel = document.getElementById('btnScrambleStartLabel');
+
+            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
+            const activeBldCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-purple-600 text-white shadow';
+            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
+
+            mode3dBtn.className = mode === '3d' ? activeBtnCls : inactiveBtnCls;
+            modeTimerBtn.className = mode === 'timer' ? activeBtnCls : inactiveBtnCls;
+            mode3bldBtn.className = mode === '3bld' ? activeBldCls : inactiveBtnCls;
+
+            hidePostSolveBanners();
 
             if (mode === '3d') {
-                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer';
-                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
                 timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1 shrink-0 transition-all';
-                stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.remove('hidden');
+                bldMetricsRow.classList.add('hidden');
                 canvas.classList.remove('hidden', 'opacity-15', 'pointer-events-none');
                 timerOverlay.classList.add('hidden');
                 controlsHint.classList.remove('invisible');
+                if (bottomHintEl) {
+                    bottomHintEl.innerHTML = isTouchDevice()
+                        ? '1 Finger: Twist &bull; 2 Fingers: Rotate Cube'
+                        : 'Left Click: Twist &bull; Right Click: Rotate Cube &bull; Scroll: Zoom';
+                }
+                bldRightPanel.classList.add('hidden');
+                bldRightPanel.classList.remove('flex');
+                standardFloatingCards.classList.remove('hidden');
+                inspectionWrapper.classList.remove('hidden');
+                scrambleBtnLabel.textContent = 'Scramble & Start';
                 initSolvedCube();
-                updateStageDimensions();
                 setStatusPill(getDefault3DHintText(), 'neutral');
-            } else {
-                modeTimerBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow cursor-pointer';
-                mode3dBtn.className = 'flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white cursor-pointer';
+            } else if (mode === 'timer') {
                 timerBlock.className = 'absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none transition-all';
-                stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
+                bldMetricsRow.classList.add('hidden');
                 canvas.classList.add('hidden', 'pointer-events-none');
                 timerOverlay.classList.remove('hidden');
                 controlsHint.classList.add('invisible');
+                bldRightPanel.classList.add('hidden');
+                bldRightPanel.classList.remove('flex');
+                standardFloatingCards.classList.remove('hidden');
+                inspectionWrapper.classList.remove('hidden');
+                scrambleBtnLabel.textContent = 'Scramble & Start';
                 applyScrambleStringToCube(currentScramble);
-                setStatusPill('TIMER MODE — TAP OR HOLD SCREEN TO START', 'neutral');
+                const timerMainEl = document.getElementById('timerModeMainInstruction');
+                const timerSubEl = document.getElementById('timerModeSubInstruction');
+                if (timerMainEl) {
+                    timerMainEl.innerHTML = isTouchDevice()
+                        ? 'Touch &amp; hold screen until green, then release to start.'
+                        : 'Hold <kbd>SPACE</kbd> until green, then release to start.';
+                }
+                if (timerSubEl) {
+                    timerSubEl.innerHTML = isTouchDevice()
+                        ? 'With 15s Inspection enabled: Tap screen once to begin inspection, then touch &amp; hold until green and release to start. Tap anywhere to stop.'
+                        : 'With 15s Inspection enabled: Press <kbd>SPACE</kbd> once to begin inspection, then hold until green and release to start. Press any key to stop.';
+                }
+                setStatusPill(
+                    isTouchDevice()
+                        ? 'TIMER MODE — TAP OR HOLD SCREEN TO START'
+                        : 'TIMER MODE — PRESS OR HOLD SPACE TO START',
+                    'neutral'
+                );
+            } else if (mode === '3bld') {
+                timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1 shrink-0 transition-all';
+                rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
+                liveMetricsRow.classList.add('hidden');
+                bldMetricsRow.classList.remove('hidden');
+                canvas.classList.remove('hidden', 'opacity-15', 'pointer-events-none');
+                timerOverlay.classList.add('hidden');
+                controlsHint.classList.remove('invisible');
+                if (bottomHintEl) {
+                    bottomHintEl.innerHTML = isTouchDevice()
+                        ? '2 Fingers: Rotate Cube &bull; Layer Twists Locked'
+                        : 'Right Click or Keys (x/y/z): Rotate Cube &bull; Scroll: Zoom &bull; Layer Twists Locked';
+                }
+                bldRightPanel.classList.remove('hidden');
+                bldRightPanel.classList.add('flex');
+                standardFloatingCards.classList.add('hidden');
+                inspectionWrapper.classList.add('hidden');
+                scrambleBtnLabel.textContent = 'Scramble & Memo';
+                updateBldControlsUI();
+                setupSolvedBldOrientationCube();
+                const instEl = document.getElementById('bldStartInstructionText');
+                if (instEl) {
+                    instEl.innerHTML = isTouchDevice()
+                        ? 'Touch &amp; hold screen until green, then release to scramble &amp; start memo.'
+                        : 'Hold <kbd>SPACE</kbd> until green, then release to scramble &amp; start memo.';
+                }
+                setStatusPill(
+                    isTouchDevice()
+                        ? '2 FINGERS: ROTATE CUBE (TURNS LOCKED)'
+                        : 'RIGHT CLICK OR KEYS (X/Y/Z): ROTATE CUBE (TURNS LOCKED)',
+                    'neutral'
+                );
             }
+
             document.getElementById('timerDisplay').textContent = '0.00';
             setTimerDisplayColor('text-white');
         }
 
         mode3dBtn.addEventListener('click', () => setAppMode('3d'));
         modeTimerBtn.addEventListener('click', () => setAppMode('timer'));
+        mode3bldBtn.addEventListener('click', () => setAppMode('3bld'));
 
         document.getElementById('inspectionToggle').addEventListener('change', (e) => {
             inspectionEnabled = e.target.checked;
-            saveUserSettings({ inspectionEnabled });
+            saveUserSettings();
             e.target.blur();
         });
 
         document.getElementById('newScrambleBtn').addEventListener('click', (e) => {
-            loadNewScramble(appMode === 'timer');
+            if (appMode === '3bld' && timerState === 'idle') {
+                loadNewScramble(false);
+                setupSolvedBldOrientationCube();
+            } else {
+                loadNewScramble(appMode === 'timer');
+            }
             e.currentTarget.blur();
         });
 
@@ -2622,13 +3760,19 @@
         document.getElementById('btnResetCube').addEventListener('click', (e) => {
             stopAllTimers();
             timerState = 'idle';
+            cubeBlackout = false;
             moveCount = 0;
             updateLiveMetricsUI(0);
             hidePostSolveBanners();
-            initSolvedCube();
+            if (appMode === '3bld') {
+                setupSolvedBldOrientationCube();
+                setStatusPill('3BLD READY — HOLD SPACE UNTIL GREEN, RELEASE TO SCRAMBLE', 'neutral');
+            } else {
+                initSolvedCube();
+                setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
+            }
             document.getElementById('timerDisplay').textContent = '0.00';
             setTimerDisplayColor('text-white');
-            setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
             e.currentTarget.blur();
         });
 
@@ -2650,28 +3794,17 @@
         document.getElementById('closeKeymapBtn').addEventListener('click', closeKeymapModal);
         document.getElementById('closeKeymapFooterBtn').addEventListener('click', closeKeymapModal);
 
-        // Backdrop dismiss helper (click/tap outside any modal to return to home screen)
-        function bindModalBackdropDismiss(modalId, closeFn) {
-            const el = document.getElementById(modalId);
-            if (!el) return;
-            el.addEventListener('mousedown', (e) => {
-                if (e.target === el) {
-                    e.stopPropagation();
-                    closeFn();
-                }
-            });
-            el.addEventListener('touchstart', (e) => {
-                if (e.target === el) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    closeFn();
-                }
-            }, { passive: false });
-        }
+        // Bind backdrop click/tap outside all modals to return immediately to the main screen
+        bindModalBackdropDismiss('bldSettingsModal', closeBldSettingsModal);
+        bindModalBackdropDismiss('bldMemoModal', () => closeBldMemoModalAndRecord(true));
+        bindModalBackdropDismiss('keymapModal', closeKeymapModal);
+        bindModalBackdropDismiss('solveDetailModal', closeSolveDetailModal);
+        bindModalBackdropDismiss('sessionModal', closeSessionModal);
+        bindModalBackdropDismiss('installGuideModal', closeInstallModal);
 
         /**
          * ============================================================================
-         * 11. ONE-TIME INSTALL APP BUTTON & PLATFORM GUIDE (Chrome, iOS, iPadOS)
+         * 14. INSTALL APP PROMPT & GUIDE (First Visit Only) + GITHUB UPDATE BUTTON
          * ============================================================================
          */
         let deferredInstallPrompt = null;
@@ -2692,18 +3825,17 @@
             }
         }
 
-        function initOneTimeInstallButton() {
+        function updateInstallButtonVisibility() {
             if (!installAppBtn) return;
-            if (isRunningStandalone()) {
-                markInstallButtonSeen();
-                return;
-            }
             let alreadySeen = false;
             try {
                 alreadySeen = localStorage.getItem(INSTALL_SEEN_KEY) === '1';
             } catch (e) {}
 
-            if (!alreadySeen) {
+            if (isRunningStandalone() || alreadySeen) {
+                installAppBtn.classList.add('hidden');
+                installAppBtn.classList.remove('flex');
+            } else {
                 installAppBtn.classList.remove('hidden');
                 installAppBtn.classList.add('flex');
             }
@@ -2712,44 +3844,40 @@
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const chromeBox = document.getElementById('chromePromptBox');
-            if (chromeBox) chromeBox.classList.remove('hidden');
+            updateInstallButtonVisibility();
         });
 
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
             markInstallButtonSeen();
-            closeInstallModal();
-            showToast('LC Cuber installed successfully!');
         });
 
-        function selectInstallTab(platform) {
-            const tabs = { ios: 'tabIos', ipad: 'tabIpad', chrome: 'tabChrome' };
-            const guides = { ios: 'guideIos', ipad: 'guideIpad', chrome: 'guideChrome' };
-            Object.keys(tabs).forEach(k => {
-                const tEl = document.getElementById(tabs[k]);
-                const gEl = document.getElementById(guides[k]);
-                if (k === platform) {
-                    tEl.className = 'flex-1 py-1.5 rounded-lg transition bg-blue-600 text-white';
-                    gEl.classList.remove('hidden');
+        function selectInstallGuideTab(tab) {
+            const tabs = {
+                chrome: { btn: document.getElementById('tabGuideChrome'), panel: document.getElementById('panelGuideChrome') },
+                ios:    { btn: document.getElementById('tabGuideIos'),    panel: document.getElementById('panelGuideIos') },
+                ipad:   { btn: document.getElementById('tabGuideIpad'),   panel: document.getElementById('panelGuideIpad') }
+            };
+            Object.entries(tabs).forEach(([key, obj]) => {
+                if (key === tab) {
+                    obj.btn.className = 'py-1.5 px-2 rounded-lg bg-blue-600 text-white transition';
+                    obj.panel.classList.remove('hidden');
                 } else {
-                    tEl.className = 'flex-1 py-1.5 rounded-lg transition text-slate-400 hover:text-white';
-                    gEl.classList.add('hidden');
+                    obj.btn.className = 'py-1.5 px-2 rounded-lg text-slate-400 hover:text-white transition';
+                    obj.panel.classList.add('hidden');
                 }
             });
         }
 
-        function detectDefaultPlatformTab() {
+        function openInstallModal() {
+            markInstallButtonSeen();
             const ua = navigator.userAgent || '';
             const isIpad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isIphone = /iPhone|iPod/.test(ua);
-            if (isIpad) return 'ipad';
-            if (isIphone) return 'ios';
-            return 'chrome';
-        }
+            if (isIpad) selectInstallGuideTab('ipad');
+            else if (isIphone) selectInstallGuideTab('ios');
+            else selectInstallGuideTab('chrome');
 
-        function openInstallModal() {
-            selectInstallTab(detectDefaultPlatformTab());
             installGuideModal.classList.remove('hidden');
             installGuideModal.classList.add('flex');
         }
@@ -2770,51 +3898,38 @@
             openInstallModal();
         });
 
-        document.getElementById('triggerNativeInstallBtn').addEventListener('click', async () => {
+        document.getElementById('triggerNativeChromeInstallBtn').addEventListener('click', async () => {
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
-                await deferredInstallPrompt.userChoice;
+                const choice = await deferredInstallPrompt.userChoice;
                 deferredInstallPrompt = null;
-                closeInstallModal();
+                if (choice && choice.outcome === 'accepted') {
+                    closeInstallModal();
+                }
+            } else {
+                const btn = document.getElementById('triggerNativeChromeInstallBtn');
+                btn.textContent = 'Use Chrome Menu (⋮) → Cast, save, and share → Install page as app...';
             }
         });
 
-        document.getElementById('tabIos').addEventListener('click', () => selectInstallTab('ios'));
-        document.getElementById('tabIpad').addEventListener('click', () => selectInstallTab('ipad'));
-        document.getElementById('tabChrome').addEventListener('click', () => selectInstallTab('chrome'));
+        document.getElementById('tabGuideChrome').addEventListener('click', () => selectInstallGuideTab('chrome'));
+        document.getElementById('tabGuideIos').addEventListener('click', () => selectInstallGuideTab('ios'));
+        document.getElementById('tabGuideIpad').addEventListener('click', () => selectInstallGuideTab('ipad'));
         document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
         document.getElementById('closeInstallFooterBtn').addEventListener('click', closeInstallModal);
 
-        bindModalBackdropDismiss('keymapModal', closeKeymapModal);
-        bindModalBackdropDismiss('solveDetailModal', closeSolveDetailModal);
-        bindModalBackdropDismiss('sessionModal', closeSessionModal);
-        bindModalBackdropDismiss('installGuideModal', closeInstallModal);
-
-        /**
-         * ============================================================================
-         * 12. SAFE AREA & GITHUB LIVE UPDATE ENGINE (PRESERVES ALL DATA & SETTINGS)
-         * ============================================================================
-         */
         function applyStandaloneSafeArea() {
-            const isStandalone = isRunningStandalone();
             const header = document.getElementById('appHeader');
-            const drawerHeader = document.getElementById('mobileDrawerHeader');
-            if (isStandalone && header) {
+            if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
                     header.style.paddingTop = 'calc(env(safe-area-inset-top, 54px) + 34px)';
-                    if (drawerHeader) drawerHeader.style.paddingTop = 'calc(env(safe-area-inset-top, 54px) + 22px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 28px)';
-                    if (drawerHeader) drawerHeader.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 18px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 30px)';
                 }
             }
         }
 
-        function updateStageDimensions() {}
-        window.addEventListener('resize', () => {
-            applyStandaloneSafeArea();
-            updateStageDimensions();
-        });
+        window.addEventListener('resize', applyStandaloneSafeArea);
 
         function animateLoop(now) {
             render3DCube(now);
@@ -2835,42 +3950,47 @@
 
         async function checkForAppUpdate(isInitial = false, manualTrigger = false) {
             if (isCheckingUpdate) return;
-            const updateIcon = document.getElementById('updateIcon');
-
-            if (window.location.protocol === 'file:') {
-                if (manualTrigger) {
-                    showToast(`Running local file (${APP_VERSION}). Data & settings saved locally.`);
-                }
+            if (timerState === 'solving' || timerState === 'inspecting' || timerState === 'bld_verifying') {
+                if (manualTrigger) showToast('Finish current solve before updating.');
                 return;
             }
-            if (timerState === 'solving' || timerState === 'inspecting') return;
+
+            if (window.location.protocol === 'file:') {
+                if (manualTrigger) showToast(`Running local file (${APP_VERSION}). All solves & settings are saved.`);
+                return;
+            }
 
             isCheckingUpdate = true;
-            if (manualTrigger && updateIcon) updateIcon.classList.add('animate-spin');
+            const iconSvg = document.getElementById('updateIconSvg');
+            if (manualTrigger && iconSvg) {
+                iconSvg.classList.add('animate-spin');
+                showToast('Checking GitHub for latest update...');
+            }
 
             try {
-                // Only persist sessions if already loaded from storage (never overwrite with initial empty array)
-                if (sessionsLoadedFromDisk) {
-                    saveAllSessions();
-                }
-                saveUserSettings({ inspectionEnabled, appMode, camMatrix, userZoom });
+                saveAllSessions();
+                saveUserSettings();
 
                 if (manualTrigger && 'caches' in window) {
-                    try {
-                        const cacheNames = await caches.keys();
-                        await Promise.all(cacheNames.map(name => caches.delete(name)));
-                    } catch (e) {}
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(name => caches.delete(name)));
                 }
 
-                const url = window.location.pathname + '?t=' + Date.now();
+                const cleanPath = window.location.pathname || './';
+                const url = `${cleanPath}?t=${Date.now()}`;
                 const res = await fetch(url, {
                     cache: 'no-store',
-                    headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' }
+                    headers: {
+                        'Cache-Control': 'no-cache, no-store, must-revalidate',
+                        'Pragma': 'no-cache'
+                    }
                 });
+
                 if (!res.ok) {
-                    if (manualTrigger) showToast('Could not reach GitHub. Try again shortly.');
+                    if (manualTrigger) showToast('Could not reach GitHub. Offline mode active.');
                     return;
                 }
+
                 const latestHtml = await res.text();
                 if (!latestHtml || !latestHtml.includes('LC Cuber')) return;
 
@@ -2878,42 +3998,38 @@
                 const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
                 const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
 
-                if (manualTrigger) {
-                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    if (latestSig !== initialPageSignature || remoteVersion !== APP_VERSION) {
-                        showToast(`Updating to ${remoteVersion}... Preserving all solves & settings!`);
-                        setTimeout(() => window.location.reload(), 450);
-                    } else {
-                        showToast(`You are on the latest version (${APP_VERSION})!`);
-                    }
-                    return;
-                }
-
                 if (isInitial || !initialPageSignature) {
                     initialPageSignature = latestSig;
                     const storedSig = sessionStorage.getItem('lc_cuber_loaded_sig');
                     if (storedSig && storedSig !== latestSig) {
                         sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                        window.location.reload();
+                        window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
                         return;
                     }
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
                 } else if (latestSig !== initialPageSignature) {
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    window.location.reload();
+                    if (manualTrigger) {
+                        showToast(`Updating to ${remoteVersion} — preserving all solves & settings...`);
+                    }
+                    setTimeout(() => {
+                        window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
+                    }, manualTrigger ? 450 : 50);
+                    return;
+                } else if (manualTrigger) {
+                    showToast(`You are on the latest version (${APP_VERSION})! All solves & settings saved.`);
                 }
             } catch (e) {
-                if (manualTrigger) showToast('Offline — all solves & settings are safely stored.');
+                if (manualTrigger) showToast(`Update check failed (${APP_VERSION}). Local data is safe.`);
             } finally {
                 isCheckingUpdate = false;
-                if (updateIcon) updateIcon.classList.remove('animate-spin');
+                if (iconSvg) iconSvg.classList.remove('animate-spin');
             }
         }
 
         document.getElementById('btnCheckUpdate').addEventListener('click', (e) => {
-            e.preventDefault();
-            checkForAppUpdate(false, true);
             e.currentTarget.blur();
+            checkForAppUpdate(false, true);
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -2929,13 +4045,32 @@
         });
 
         window.onload = function () {
-            // CRITICAL: Always load existing sessions from localStorage FIRST before any update check
+            document.getElementById('appVersionBadge').textContent = APP_VERSION;
+            document.getElementById('mobileVersionLabel').textContent = APP_VERSION;
+
             loadAllSessions();
-            checkForAppUpdate(true, false);
+            loadUserSettings();
+            setupDynamicPwaSupport();
+
+            inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
+            document.getElementById('inspectionToggle').checked = inspectionEnabled;
+
+            if (Array.isArray(savedSettings.camMatrix) && savedSettings.camMatrix.length === 3) {
+                camMatrix = savedSettings.camMatrix;
+            }
+            if (typeof savedSettings.userZoom === 'number' && savedSettings.userZoom >= 0.45 && savedSettings.userZoom <= 2.2) {
+                userZoom = savedSettings.userZoom;
+            }
+
             applyStandaloneSafeArea();
-            initOneTimeInstallButton();
+            updateInstallButtonVisibility();
+
+            initSolvedCube();
             loadNewScramble(false);
-            setAppMode(savedSettings.appMode === 'timer' ? 'timer' : '3d', true);
+            setAppMode(
+                savedSettings.appMode === 'timer' ? 'timer' : savedSettings.appMode === '3bld' ? '3bld' : '3d',
+                true
+            );
 
             const bottomHintEl = document.getElementById('bottomControlHintText');
             if (bottomHintEl && isTouchDevice()) {
@@ -2943,8 +4078,8 @@
             }
 
             renderStatsAndHistory();
-            updateStageDimensions();
             requestAnimationFrame(animateLoop);
+            checkForAppUpdate(true, false);
         };
     </script>
 </body>
