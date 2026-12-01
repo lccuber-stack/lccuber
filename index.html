@@ -56,10 +56,12 @@
         @media all and (display-mode: standalone) {
             .app-header {
                 padding-top: calc(env(safe-area-inset-top, 44px) + 24px);
+                padding-bottom: 8px;
             }
             @media (min-width: 768px) {
                 .app-header {
-                    padding-top: calc(env(safe-area-inset-top, 24px) + 16px);
+                    padding-top: calc(env(safe-area-inset-top, 24px) + 22px);
+                    padding-bottom: 10px;
                 }
             }
         }
@@ -165,7 +167,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.16 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.16</span>
+                    <span id="appVersionBadge" title="Current Version (v1.5.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -234,7 +236,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.16</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.0</span>
             </button>
         </div>
     </header>
@@ -430,11 +432,11 @@
             <div id="stageWrapper" class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
                 <canvas id="cubeCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode) -->
+                <!-- FLOATING / MOBILE TIMER CARDS: LIVE AVERAGES & 2D SCRAMBLE NET -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
-                    <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-right shadow-lg backdrop-blur-sm">
-                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">LIVE AVERAGES</div>
-                        <div class="space-y-0.5 mono text-xs">
+                    <div id="liveAveragesCard" class="bg-slate-950/90 border border-slate-800/90 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-right shadow-lg">
+                        <div class="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-0.5 sm:mb-1">LIVE AVERAGES</div>
+                        <div class="space-y-0.5 mono text-[10px] sm:text-xs">
                             <div class="text-slate-400">ao5: <span id="floatAo5" class="text-blue-400 font-semibold">-</span></div>
                             <div class="text-slate-400">ao12: <span id="floatAo12" class="text-blue-400 font-semibold">-</span></div>
                             <div class="text-slate-400">ao50: <span id="floatAo50" class="text-blue-400 font-semibold">-</span></div>
@@ -442,11 +444,11 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-950/85 border border-slate-800/90 rounded-2xl p-3 shadow-lg backdrop-blur-sm flex flex-col items-center">
-                        <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                            SCRAMBLE NET (U=WHITE, F=GREEN)
+                    <div id="scrambleNetCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2 sm:p-3 shadow-lg flex flex-col items-center">
+                        <div class="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 sm:mb-2">
+                            SCRAMBLE NET<span class="hidden sm:inline"> (U=WHITE, F=GREEN)</span>
                         </div>
-                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1" style="width: 148px; height: 110px;">
+                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1 w-[108px] h-[80px] sm:w-[148px] sm:h-[110px]">
                             <!-- Populated via JS -->
                         </div>
                     </div>
@@ -861,10 +863,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.16), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.5.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.16';
+        const APP_VERSION = 'v1.5.0';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2828,8 +2830,8 @@
                     btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Stop';
                 } else {
-                    btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
-                    label.textContent = 'Scramble & Memo';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    label.textContent = 'Memo';
                 }
             } else {
                 btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
@@ -4387,13 +4389,12 @@
                         ? '1 Finger: Twist &bull; 2 Fingers: Rotate Cube'
                         : 'Left Click: Twist &bull; Right Click: Rotate Cube &bull; Scroll: Zoom';
                 }
-                standardFloatingCards.classList.remove('hidden');
-                standardFloatingCards.classList.add('hidden', 'lg:flex');
+                standardFloatingCards.className = 'hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 initSolvedCube();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
-                timerBlock.className = 'absolute inset-0 flex flex-col items-center justify-center z-20 pointer-events-none transition-all';
+                timerBlock.className = 'flex flex-col items-center justify-center z-20 my-auto pointer-events-none transition-all';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4405,8 +4406,7 @@
                 btnResetCube.classList.add('hidden');
                 primaryActionGroup.className = 'flex items-center gap-2 sm:gap-2.5 mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
-                standardFloatingCards.classList.remove('hidden');
-                standardFloatingCards.classList.add('hidden', 'lg:flex');
+                standardFloatingCards.className = 'flex flex-row lg:flex-col items-stretch lg:items-end justify-between lg:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto lg:absolute lg:right-1 lg:bottom-1 z-20 pointer-events-auto px-0.5';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
                 const timerMainEl = document.getElementById('timerModeMainInstruction');
@@ -4445,8 +4445,7 @@
                         ? '1 or 2 Fingers: Rotate Cube &bull; Layer Twists Locked'
                         : 'Left/Right Click or Keys (x/y/z): Rotate Cube &bull; Scroll: Zoom &bull; Turns Locked';
                 }
-                standardFloatingCards.classList.remove('lg:flex');
-                standardFloatingCards.classList.add('hidden');
+                standardFloatingCards.className = 'hidden';
                 inspectionWrapper.classList.remove('hidden');
                 inspectionWrapper.classList.add('invisible', 'pointer-events-none');
                 updateBldControlsUI();
@@ -4666,7 +4665,7 @@
                 if (window.innerWidth < 768) {
                     header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 24px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 16px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 22px)';
                 }
             }
             resetIosViewportLayout();
