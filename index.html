@@ -168,7 +168,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.5.6 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.6</span>
+                    <span id="appVersionBadge" title="Current Version (v1.5.7 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.7</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -237,13 +237,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.6</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.7</span>
             </button>
         </div>
     </header>
 
     <!-- MAIN WORKSPACE (Fills full screen cleanly with clear bottom safe area on iPhone & iPad) -->
-    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,20px),18px)] md:p-3.5 overflow-hidden min-h-0 relative">
+    <main class="flex-1 flex gap-3 px-2 pt-3 pb-[max(env(safe-area-inset-bottom,12px),8px)] md:p-3.5 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden md:hidden"></div>
@@ -362,7 +362,7 @@
             </div>
 
             <!-- TIMER READOUT & STATUS PILL -->
-            <div id="timerBlock" class="flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all">
+            <div id="timerBlock" class="flex flex-col items-center justify-center z-20 mt-5 sm:mt-1.5 shrink-0 transition-all">
                 <div id="statusPill" class="px-3.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border bg-slate-900/90 border-slate-700 text-slate-300 mb-1.5 transition-colors text-center max-w-[92vw]">
                     LEFT CLICK: TWIST LAYER &bull; RIGHT CLICK: ROTATE CUBE
                 </div>
@@ -864,10 +864,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.5.6), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.5.7), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.5.6';
+        const APP_VERSION = 'v1.5.7';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -4345,7 +4345,7 @@
             updateScrambleStartButtonUI();
 
             if (mode === '3d') {
-                timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all';
+                timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-5 sm:mt-1.5 shrink-0 transition-all';
                 if (stageWrapper) stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.remove('hidden');
@@ -4371,7 +4371,7 @@
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
                 timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 pt-36 sm:pt-40 pointer-events-none transition-all';
-                if (stageWrapper) stageWrapper.className = 'absolute inset-x-2 sm:inset-x-4 top-[6.25rem] sm:top-[6.75rem] flex justify-center z-20 pointer-events-none';
+                if (stageWrapper) stageWrapper.className = 'absolute inset-x-2.5 sm:inset-x-4 top-[6.25rem] sm:top-[6.75rem] flex justify-center z-20 pointer-events-none';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4383,9 +4383,9 @@
                 btnResetCube.classList.add('hidden');
                 primaryActionGroup.className = 'flex items-center justify-center mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
-                standardFloatingCards.className = 'grid grid-cols-2 gap-2.5 w-full max-w-sm sm:max-w-md z-20 pointer-events-auto';
-                if (liveAveragesCard) liveAveragesCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg flex flex-col justify-between h-full';
-                if (scrambleNetCard) scrambleNetCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg flex flex-col items-center justify-between h-full';
+                standardFloatingCards.className = 'w-full max-w-4xl flex items-stretch justify-between gap-2.5 z-20 pointer-events-auto';
+                if (liveAveragesCard) liveAveragesCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg flex flex-col justify-between flex-1 max-w-[14.5rem] sm:max-w-[17rem]';
+                if (scrambleNetCard) scrambleNetCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg flex flex-col items-center justify-between flex-1 max-w-[14.5rem] sm:max-w-[17rem]';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
                 const timerMainEl = document.getElementById('timerModeMainInstruction');
@@ -4407,7 +4407,7 @@
                     'neutral'
                 );
             } else if (mode === '3bld') {
-                timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all';
+                timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-5 sm:mt-1.5 shrink-0 transition-all';
                 if (stageWrapper) stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
@@ -4634,9 +4634,9 @@
             const header = document.getElementById('appHeader');
             if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 22px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 28px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 10px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 12px)';
                 }
             }
         }
