@@ -165,7 +165,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.4</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.6 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.6</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -234,7 +234,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.4</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.6</span>
             </button>
         </div>
     </header>
@@ -861,10 +861,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.6), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.5';
+        const APP_VERSION = 'v1.4.6';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -3107,8 +3107,14 @@
         function closeBldMemoModalAndRecord(isCancelledDnf = false) {
             const cornerInputEl = document.getElementById('bldCornerMemoInput');
             const edgeInputEl = document.getElementById('bldEdgeMemoInput');
-            if (cornerInputEl) cornerInputEl.blur();
-            if (edgeInputEl) edgeInputEl.blur();
+            if (cornerInputEl) {
+                cornerInputEl.setAttribute('readonly', 'readonly');
+                cornerInputEl.blur();
+            }
+            if (edgeInputEl) {
+                edgeInputEl.setAttribute('readonly', 'readonly');
+                edgeInputEl.blur();
+            }
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
@@ -3117,6 +3123,10 @@
             modal.classList.add('hidden');
             modal.classList.remove('flex');
             resetIosViewportLayout();
+            setTimeout(() => {
+                if (cornerInputEl) cornerInputEl.removeAttribute('readonly');
+                if (edgeInputEl) edgeInputEl.removeAttribute('readonly');
+            }, 300);
 
             const scope = savedSettings.bldScope;
             const enteredCorners = cornerInputEl.value.toUpperCase().replace(/[^A-Z]/g, '');
@@ -4648,13 +4658,16 @@
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
             const vv = window.visualViewport;
-            if (vv && Math.abs(vv.height - window.innerHeight) < 40) {
-                document.body.style.height = `${Math.round(vv.height)}px`;
-            } else {
-                document.body.style.height = '100%';
-            }
+            const targetHeight = (vv && vv.height > 300) ? Math.round(vv.height) : window.innerHeight;
+            document.documentElement.style.height = `${targetHeight}px`;
+            document.body.style.height = `${targetHeight}px`;
             applyStandaloneSafeArea();
         }
+
+        document.addEventListener('focusout', () => {
+            setTimeout(resetIosViewportLayout, 60);
+            setTimeout(resetIosViewportLayout, 250);
+        });
 
         window.addEventListener('resize', resetIosViewportLayout);
         window.addEventListener('orientationchange', () => {
@@ -4713,13 +4726,19 @@
                 saveAllSessions();
                 saveUserSettings();
 
-                if (manualTrigger && 'caches' in window) {
-                    const cacheNames = await caches.keys();
-                    await Promise.all(cacheNames.map(name => caches.delete(name)));
+                if (manualTrigger) {
+                    if ('caches' in window) {
+                        const cacheNames = await caches.keys();
+                        await Promise.all(cacheNames.map(name => caches.delete(name)));
+                    }
+                    if ('serviceWorker' in navigator) {
+                        const regs = await navigator.serviceWorker.getRegistrations();
+                        await Promise.all(regs.map(r => r.unregister()));
+                    }
                 }
 
                 const cleanPath = window.location.pathname || './';
-                const url = `${cleanPath}?t=${Date.now()}`;
+                const url = `${cleanPath}?nocache=${Date.now()}`;
                 const res = await fetch(url, {
                     cache: 'no-store',
                     headers: {
@@ -4739,6 +4758,18 @@
                 const latestSig = computeQuickHash(latestHtml);
                 const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
                 const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
+                const isNewerRemoteVersion = remoteVersion !== APP_VERSION;
+
+                if (isNewerRemoteVersion) {
+                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
+                    if (manualTrigger) {
+                        showToast(`Updating ${APP_VERSION} → ${remoteVersion} — preserving all solves & settings...`);
+                    }
+                    setTimeout(() => {
+                        window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
+                    }, manualTrigger ? 450 : 50);
+                    return;
+                }
 
                 if (isInitial || !initialPageSignature) {
                     initialPageSignature = latestSig;
