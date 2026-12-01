@@ -39,13 +39,15 @@
             margin: 0;
         }
         .app-header {
-            padding-top: 0.5rem;
-            padding-bottom: 0.5rem;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
         @media (min-width: 768px) {
             .app-header {
-                padding-top: 0.65rem;
-                padding-bottom: 0.65rem;
+                padding-top: 10px;
+                padding-bottom: 10px;
             }
         }
         @media all and (display-mode: standalone) {
@@ -152,15 +154,15 @@
 <body class="flex flex-col h-dvh w-screen overflow-hidden">
 
     <!-- TOP NAVIGATION HEADER -->
-    <header id="appHeader" class="app-header shrink-0 px-2 sm:px-4 border-b border-slate-800/80 bg-[#080c17] flex items-center justify-between gap-1.5 z-30">
+    <header id="appHeader" class="app-header shrink-0 px-2 sm:px-4 border-b border-slate-800 bg-[#080c17] flex items-center justify-between gap-1.5 z-30">
         <!-- Brand Logo + Semantic Version Badge -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700/80 object-cover shadow-inner" />
+            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700 object-cover" />
             <div class="hidden sm:block">
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.2 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700/80">v1.4.2</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.3 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.3</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -168,29 +170,29 @@
 
         <!-- Mode Switcher (First-Time Install App Button to the left + 3D Cube / Timer / 3BLD Memo) -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-            <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition shadow-sm">
+            <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition">
                 <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
                 <span class="hidden sm:inline">Install App</span>
             </button>
 
-            <div class="flex items-center bg-slate-900/90 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
-                <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow">
+            <div class="flex items-center bg-slate-900 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
+                <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1.73-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
                     </svg>
                     <span>3D<span class="hidden sm:inline"> Cube</span></span>
                 </button>
-                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="12" cy="13" r="8"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"/>
                     </svg>
                     <span>Timer</span>
                 </button>
-                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white">
+                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
                     </svg>
@@ -201,22 +203,22 @@
 
         <!-- Right Controls: Mobile Stats Drawer Toggle, 15s Inspection Toggle, Keymap & GitHub Update -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-1.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-[10px] font-semibold text-amber-400 transition">
+            <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-1.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-amber-400 transition-colors">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                 </svg>
                 <span id="mobileStatsBtnLabel">0</span>
             </button>
 
-            <label id="inspectionToggleWrapper" title="15s WCA Inspection" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer hover:border-slate-700 transition">
-                <span class="text-[10px] sm:text-xs font-medium text-slate-300"><span class="hidden sm:inline">15s </span>Insp<span class="hidden sm:inline">.</span></span>
+            <label id="inspectionToggleWrapper" title="15s WCA Inspection" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700 transition-colors">
+                <span class="text-[10px] sm:text-xs font-medium text-slate-200"><span class="hidden sm:inline">15s </span>Insp<span class="hidden sm:inline">.</span></span>
                 <input id="inspectionToggle" type="checkbox" checked class="sr-only">
                 <div class="toggle-track">
                     <div class="toggle-thumb"></div>
                 </div>
             </label>
 
-            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition">
+            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition-colors">
                 <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
@@ -224,12 +226,12 @@
                 Keymap
             </button>
 
-            <button id="btnCheckUpdate" type="button" title="Fetch Latest Version from GitHub (Preserves all local solves & settings)" class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[10px] sm:text-xs font-semibold text-sky-400 transition">
+            <button id="btnCheckUpdate" type="button" title="Fetch Latest Version from GitHub (Preserves all local solves & settings)" class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-semibold text-sky-400 transition-colors">
                 <svg id="updateIconSvg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-300">v1.4.2</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.3</span>
             </button>
         </div>
     </header>
@@ -371,27 +373,27 @@
                     <span class="md:hidden">Ao5: <strong id="mobileInlineAo5" class="text-blue-400">-</strong></span>
                 </div>
 
-                <!-- 3BLD UNIFIED CONTROL BAR + LIVE STATUS + START INSTRUCTION (Spacious Airy Layout) -->
-                <div id="bldMetricsRow" class="hidden flex-col items-center gap-2.5 mt-2.5 text-center px-2 w-full max-w-2xl">
-                    <div class="flex flex-wrap items-center justify-center gap-2 bg-slate-950/90 border border-slate-800/95 rounded-2xl p-1.5 sm:px-2.5 sm:py-1.5 shadow-md">
-                        <div class="flex items-center gap-1 text-[11px] font-bold">
-                            <button id="bldScopeBothBtn" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white transition">All (3BLD)</button>
-                            <button id="bldScopeCornersBtn" type="button" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Corners</button>
-                            <button id="bldScopeEdgesBtn" type="button" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Edges</button>
+                <!-- 3BLD SINGLE-ROW CONTROL BAR + LIVE STATUS + SINGLE-LINE START INSTRUCTION -->
+                <div id="bldMetricsRow" class="hidden flex-col items-center gap-2 mt-2 text-center px-1 w-full max-w-2xl">
+                    <div class="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-slate-950/95 border border-slate-800 rounded-2xl p-1 sm:px-2 sm:py-1.5 max-w-full">
+                        <div class="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] font-bold">
+                            <button id="bldScopeBothBtn" type="button" class="px-2 sm:px-3 py-1.5 rounded-xl bg-blue-600 text-white transition-colors whitespace-nowrap">All<span class="hidden sm:inline"> (3BLD)</span></button>
+                            <button id="bldScopeCornersBtn" type="button" class="px-2 sm:px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition-colors whitespace-nowrap">Corners</button>
+                            <button id="bldScopeEdgesBtn" type="button" class="px-2 sm:px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition-colors whitespace-nowrap">Edges</button>
                         </div>
 
-                        <div class="h-5 w-px bg-slate-800 mx-0.5"></div>
+                        <div class="h-4 w-px bg-slate-800 mx-0.5 shrink-0"></div>
 
-                        <button id="openBldSettingsBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/95 hover:bg-slate-700 active:scale-95 border border-slate-700/80 text-sky-300 font-bold text-[11px] transition cursor-pointer">
+                        <button id="openBldSettingsBtn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 font-bold text-[10px] sm:text-[11px] transition-colors cursor-pointer whitespace-nowrap shrink-0">
                             <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                                 <circle cx="12" cy="12" r="3"/>
                             </svg>
-                            <span>3BLD Settings</span>
+                            <span><span class="hidden sm:inline">3BLD </span>Settings</span>
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] sm:text-xs text-slate-400 mono">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-400 mono">
                         <span id="bldScopeBadge" class="px-2 py-0.5 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-300 font-bold text-[10px]">ALL (CORNERS + EDGES)</span>
                         <span>&bull;</span>
                         <span id="bldOrientationBadge" class="text-slate-300">Yellow U / Red F</span>
@@ -399,8 +401,8 @@
                         <span id="bldBuffersBadge" class="text-amber-300">Buf: UBL / DF</span>
                     </div>
 
-                    <p id="bldStartInstructionText" class="text-[11px] sm:text-xs text-slate-300 font-medium leading-relaxed bg-slate-900/85 border border-slate-800/90 px-4 py-2 rounded-2xl max-w-md shadow-xs">
-                        Press <strong>Scramble &amp; Memo</strong> to start.<br class="sm:hidden"> Press <strong>Stop Memo</strong> when done.
+                    <p id="bldStartInstructionText" class="text-[10px] sm:text-xs text-slate-300 font-medium bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-full whitespace-nowrap max-w-[92vw] overflow-hidden text-ellipsis">
+                        Tap <strong>Scramble &amp; Memo</strong> to start, <strong>Stop Memo</strong> to finish.
                     </p>
                 </div>
 
@@ -452,10 +454,10 @@
                 </div>
             </div>
 
-            <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
+            <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS (NO CLIPPED DNF ON 375px iPHONE) -->
             <div class="w-full flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-2 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-700/80 text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition cursor-pointer pointer-events-auto shadow">
+                    <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
                         <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
@@ -464,11 +466,11 @@
                     </button>
 
                     <!-- Cube Appearance Switcher: Classic Wireframe (Default) vs Solid Speedcube (GAN Style) -->
-                    <div id="cubeStyleSwitcher" title="Switch Cube Visual Appearance" class="flex items-center bg-slate-900/95 p-0.5 rounded-xl border border-slate-700/80 shadow pointer-events-auto">
-                        <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-blue-600 text-white shadow-xs">
+                    <div id="cubeStyleSwitcher" title="Switch Cube Visual Appearance" class="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700 pointer-events-auto shrink-0">
+                        <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white">
                             Classic
                         </button>
-                        <button id="styleGanBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white">
+                        <button id="styleGanBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white">
                             GAN
                         </button>
                     </div>
@@ -478,21 +480,21 @@
                     </span>
                 </div>
 
-                <div id="primaryActionGroup" class="flex items-center gap-1.5 sm:gap-2.5 ml-auto sm:mx-auto">
-                    <button id="btnScrambleStart" type="button" class="px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+                <div id="primaryActionGroup" class="flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0">
+                    <button id="btnScrambleStart" type="button" class="px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
                         <span id="btnScrambleStartLabel">Scramble &amp; Start</span>
                     </button>
-                    <button id="btnResetCube" type="button" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 font-semibold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition cursor-pointer">
+                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-2 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
                         <span class="hidden sm:inline">Reset</span>
                     </button>
-                    <button id="btnMarkDnf" type="button" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900/80 active:scale-95 border border-rose-700/60 text-rose-300 font-bold text-[11px] sm:text-xs flex items-center gap-1 transition cursor-pointer">
-                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <button id="btnMarkDnf" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                         <span>DNF</span>
@@ -860,10 +862,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.2), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.3), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.2';
+        const APP_VERSION = 'v1.4.3';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2824,14 +2826,14 @@
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
-                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-rose-600/30 transition cursor-pointer';
+                    btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Stop Memo';
                 } else {
-                    btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                    btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Scramble & Memo';
                 }
             } else {
-                btn.className = 'px-3 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+                btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                 label.textContent = 'Scramble & Start';
             }
         }
@@ -3878,8 +3880,8 @@
             const btnCorners = document.getElementById('bldScopeCornersBtn');
             const btnEdges = document.getElementById('bldScopeEdgesBtn');
 
-            const activeCls = 'px-3 py-1.5 rounded-xl bg-blue-600 text-white transition shadow';
-            const inactiveCls = 'px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition';
+            const activeCls = 'px-2 sm:px-3 py-1.5 rounded-xl bg-blue-600 text-white transition-colors whitespace-nowrap';
+            const inactiveCls = 'px-2 sm:px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition-colors whitespace-nowrap';
             btnBoth.className = scope === 'both' ? activeCls : inactiveCls;
             btnCorners.className = scope === 'corners' ? activeCls : inactiveCls;
             btnEdges.className = scope === 'edges' ? activeCls : inactiveCls;
@@ -4412,8 +4414,8 @@
                 const instEl = document.getElementById('bldStartInstructionText');
                 if (instEl) {
                     instEl.innerHTML = isTouchDevice()
-                        ? 'Press <strong>Scramble &amp; Memo</strong> to start.<br class="sm:hidden"> Press <strong>Stop Memo</strong> when done.'
-                        : 'Press <strong>Scramble &amp; Memo</strong> (or hold <kbd>SPACE</kbd>) to start. Press <strong>Stop Memo</strong> when done.';
+                        ? 'Tap <strong>Scramble &amp; Memo</strong> to start, <strong>Stop Memo</strong> to finish.'
+                        : 'Press <strong>Scramble &amp; Memo</strong> (or <kbd>SPACE</kbd>) to start, <strong>Stop Memo</strong> to finish.';
                 }
                 setStatusPill(
                     isTouchDevice()
