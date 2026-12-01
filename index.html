@@ -29,23 +29,23 @@
             user-select: text;
             -webkit-user-select: text;
         }
-        body {
+        html, body {
             font-family: 'Inter', sans-serif;
             background-color: #060913;
             color: #f8fafc;
             overflow: hidden;
-            height: 100dvh;
-            width: 100vw;
+            position: fixed;
+            inset: 0;
+            height: 100%;
+            width: 100%;
             margin: 0;
+            padding: 0;
         }
         .app-header {
             padding-top: 8px;
             padding-bottom: 8px;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
-            text-rendering: geometricPrecision;
-            transform: translateZ(0);
-            backface-visibility: hidden;
         }
         @media (min-width: 768px) {
             .app-header {
@@ -405,12 +405,12 @@
                     </div>
                 </div>
 
-                <!-- Post-solve summary banner -->
-                <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl">
+                <!-- Unified Post-Solve & PB Summary Banner (Prevents vertical layout jump) -->
+                <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug">
                 </div>
 
-                <!-- Personal Best (PB) Celebration Banner -->
-                <div id="pbBanner" class="hidden mt-1.5 px-3.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] sm:text-xs font-bold tracking-wide shadow-lg text-center">
+                <!-- Personal Best (PB) Celebration Banner (Shown in 3D/Timer mode) -->
+                <div id="pbBanner" class="hidden mt-1 px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg text-center">
                 </div>
 
                 <!-- Timer Mode Touch & Spacebar Instructions -->
@@ -861,10 +861,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.4), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.4';
+        const APP_VERSION = 'v1.4.5';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -3105,13 +3105,22 @@
         }
 
         function closeBldMemoModalAndRecord(isCancelledDnf = false) {
+            const cornerInputEl = document.getElementById('bldCornerMemoInput');
+            const edgeInputEl = document.getElementById('bldEdgeMemoInput');
+            if (cornerInputEl) cornerInputEl.blur();
+            if (edgeInputEl) edgeInputEl.blur();
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
+
             const modal = document.getElementById('bldMemoModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            resetIosViewportLayout();
 
             const scope = savedSettings.bldScope;
-            const enteredCorners = document.getElementById('bldCornerMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
-            const enteredEdges = document.getElementById('bldEdgeMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+            const enteredCorners = cornerInputEl.value.toUpperCase().replace(/[^A-Z]/g, '');
+            const enteredEdges = edgeInputEl.value.toUpperCase().replace(/[^A-Z]/g, '');
 
             const { cornerEval, edgeEval } = evaluateUser3BldMemo(enteredCorners, enteredEdges);
 
@@ -3194,23 +3203,37 @@
             setTimerDisplayColor(isCorrect ? 'text-emerald-400' : 'text-rose-500');
 
             const banner = document.getElementById('lastSolveBanner');
+            const pbBannerEl = document.getElementById('pbBanner');
+            pbBannerEl.classList.add('hidden');
+
             if (isCorrect) {
-                setStatusPill('3BLD MEMO CORRECT — SOLVE APPROVED!', 'green');
-                banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl';
-                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
+                const pbTag = brokenRecords.length > 0
+                    ? ` &bull; <span class="text-amber-300 font-extrabold">&#127942; New PB (${brokenRecords.map(r => r.label).join(', ')})!</span>`
+                    : '';
+                setStatusPill(
+                    brokenRecords.length > 0
+                        ? `NEW PERSONAL BEST — ${brokenRecords.map(r => r.label.toUpperCase()).join(' & ')}!`
+                        : '3BLD MEMO CORRECT — SOLVE APPROVED!',
+                    brokenRecords.length > 0 ? 'gold' : 'green'
+                );
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug';
+                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}${pbTag}`;
                 banner.classList.remove('hidden');
                 if (brokenRecords.length > 0) {
-                    announceBrokenRecords(brokenRecords);
+                    showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
+                    playPbFanfare();
                 }
             } else {
                 setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
-                banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs mono text-center max-w-xl';
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug';
                 banner.innerHTML = `DNF (${formatTimeMs(rawMs)}) &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
             }
 
             loadNewScramble(false);
             setupSolvedBldOrientationCube();
+            setTimeout(resetIosViewportLayout, 60);
+            setTimeout(resetIosViewportLayout, 280);
         }
 
         function finishSolve(forcedPenalty = null) {
@@ -4620,7 +4643,35 @@
             }
         }
 
-        window.addEventListener('resize', applyStandaloneSafeArea);
+        function resetIosViewportLayout() {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            const vv = window.visualViewport;
+            if (vv && Math.abs(vv.height - window.innerHeight) < 40) {
+                document.body.style.height = `${Math.round(vv.height)}px`;
+            } else {
+                document.body.style.height = '100%';
+            }
+            applyStandaloneSafeArea();
+        }
+
+        window.addEventListener('resize', resetIosViewportLayout);
+        window.addEventListener('orientationchange', () => {
+            setTimeout(resetIosViewportLayout, 120);
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', () => {
+                const activeEl = document.activeElement;
+                const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+                if (!isTyping) {
+                    resetIosViewportLayout();
+                }
+            });
+            window.visualViewport.addEventListener('scroll', () => {
+                window.scrollTo(0, 0);
+            });
+        }
 
         function animateLoop(now) {
             render3DCube(now);
