@@ -43,6 +43,9 @@
             padding-bottom: 8px;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            text-rendering: geometricPrecision;
+            transform: translateZ(0);
+            backface-visibility: hidden;
         }
         @media (min-width: 768px) {
             .app-header {
@@ -82,8 +85,8 @@
             background: rgba(100, 116, 139, 0.9);
         }
         .panel-card {
-            background: rgba(13, 19, 34, 0.88);
-            border: 1px solid rgba(30, 41, 59, 0.9);
+            background: rgba(13, 19, 34, 0.92);
+            border: 1px solid rgba(30, 41, 59, 0.95);
             box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5);
         }
         .net-face {
@@ -162,7 +165,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.3 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.3</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.4</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -177,7 +180,7 @@
                 <span class="hidden sm:inline">Install App</span>
             </button>
 
-            <div class="flex items-center bg-slate-900 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
+            <div class="flex items-center bg-slate-900 p-1 rounded-xl border border-slate-700 shrink-0">
                 <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1.73-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
@@ -185,14 +188,14 @@
                     </svg>
                     <span>3D<span class="hidden sm:inline"> Cube</span></span>
                 </button>
-                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
+                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-300 hover:text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="12" cy="13" r="8"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"/>
                     </svg>
                     <span>Timer</span>
                 </button>
-                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
+                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-300 hover:text-white">
                     <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
                     </svg>
@@ -210,7 +213,7 @@
                 <span id="mobileStatsBtnLabel">0</span>
             </button>
 
-            <label id="inspectionToggleWrapper" title="15s WCA Inspection" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-slate-700 transition-colors">
+            <label id="inspectionToggleWrapper" title="15s WCA Inspection" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-slate-600 transition-colors">
                 <span class="text-[10px] sm:text-xs font-medium text-slate-200"><span class="hidden sm:inline">15s </span>Insp<span class="hidden sm:inline">.</span></span>
                 <input id="inspectionToggle" type="checkbox" checked class="sr-only">
                 <div class="toggle-track">
@@ -218,7 +221,7 @@
                 </div>
             </label>
 
-            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition-colors">
+            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors">
                 <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
@@ -231,16 +234,16 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.3</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.4</span>
             </button>
         </div>
     </header>
 
     <!-- MAIN WORKSPACE (Uses full mobile viewport down to iOS Home Indicator) -->
-    <main class="flex-1 flex gap-3 px-2.5 pt-2 pb-[max(env(safe-area-inset-bottom,12px),10px)] md:p-3 overflow-hidden min-h-0 relative">
+    <main class="flex-1 flex gap-3 px-2 pt-2 pb-[max(env(safe-area-inset-bottom,12px),10px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
-        <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden md:hidden"></div>
+        <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 z-30 hidden md:hidden"></div>
 
         <!-- LEFT COLUMN: SESSION MANAGER, STATISTICS & SOLVE HISTORY -->
         <aside id="leftSidebar" class="fixed inset-y-0 left-0 z-40 w-80 max-w-[88vw] p-3 bg-[#060913] border-r border-slate-800 transform -translate-x-full transition-transform duration-200 ease-out md:static md:translate-x-0 md:w-72 lg:w-80 md:p-0 md:bg-transparent md:border-0 shrink-0 flex flex-col gap-3 min-h-0">
@@ -336,10 +339,10 @@
         </aside>
 
         <!-- RIGHT COLUMN: MAIN STAGE -->
-        <section id="rightStageSection" class="flex-1 panel-card rounded-2xl relative flex flex-col items-center justify-between p-2.5 sm:p-4 overflow-hidden min-w-0">
+        <section id="rightStageSection" class="flex-1 panel-card rounded-2xl relative flex flex-col items-center justify-between p-2 sm:p-4 overflow-hidden min-w-0">
 
             <!-- TOP SCRAMBLE BAR -->
-            <div class="w-full max-w-4xl bg-slate-950/75 border border-slate-800/90 rounded-xl sm:rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4 z-20 shrink-0">
+            <div class="w-full max-w-4xl bg-slate-950/80 border border-slate-800 rounded-xl sm:rounded-2xl px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-4 z-20 shrink-0">
                 <div class="flex-1 text-center min-w-0">
                     <div id="scrambleOrientationSubtitle" class="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-0.5">
                         WCA SCRAMBLE &bull; WHITE TOP &bull; GREEN FRONT
@@ -348,7 +351,7 @@
                         Generating scramble...
                     </div>
                 </div>
-                <button id="newScrambleBtn" type="button" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white transition shrink-0">
+                <button id="newScrambleBtn" type="button" title="Generate New Scramble" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition shrink-0">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                     </svg>
@@ -357,7 +360,7 @@
 
             <!-- TIMER READOUT & STATUS PILL -->
             <div id="timerBlock" class="flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all">
-                <div id="statusPill" class="px-3.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border bg-slate-900/90 border-slate-700 text-slate-300 mb-1.5 transition-colors text-center max-w-[92vw]">
+                <div id="statusPill" class="px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border bg-slate-900 border-slate-700 text-slate-300 mb-1.5 transition-colors text-center max-w-[92vw]">
                     LEFT CLICK: TWIST LAYER &bull; RIGHT CLICK: ROTATE CUBE
                 </div>
 
@@ -373,9 +376,9 @@
                     <span class="md:hidden">Ao5: <strong id="mobileInlineAo5" class="text-blue-400">-</strong></span>
                 </div>
 
-                <!-- 3BLD SINGLE-ROW CONTROL BAR + LIVE STATUS + SINGLE-LINE START INSTRUCTION -->
-                <div id="bldMetricsRow" class="hidden flex-col items-center gap-2 mt-2 text-center px-1 w-full max-w-2xl">
-                    <div class="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-slate-950/95 border border-slate-800 rounded-2xl p-1 sm:px-2 sm:py-1.5 max-w-full">
+                <!-- 3BLD SINGLE-ROW CONTROL BAR + LIVE STATUS -->
+                <div id="bldMetricsRow" class="hidden flex-col items-center gap-1.5 mt-1.5 text-center px-1 w-full max-w-2xl">
+                    <div class="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-slate-950 border border-slate-800 rounded-2xl p-1 sm:px-2 sm:py-1.5 max-w-full">
                         <div class="flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] font-bold">
                             <button id="bldScopeBothBtn" type="button" class="px-2 sm:px-3 py-1.5 rounded-xl bg-blue-600 text-white transition-colors whitespace-nowrap">All<span class="hidden sm:inline"> (3BLD)</span></button>
                             <button id="bldScopeCornersBtn" type="button" class="px-2 sm:px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition-colors whitespace-nowrap">Corners</button>
@@ -400,10 +403,6 @@
                         <span>&bull;</span>
                         <span id="bldBuffersBadge" class="text-amber-300">Buf: UBL / DF</span>
                     </div>
-
-                    <p id="bldStartInstructionText" class="text-[10px] sm:text-xs text-slate-300 font-medium bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-full whitespace-nowrap max-w-[92vw] overflow-hidden text-ellipsis">
-                        Tap <strong>Scramble &amp; Memo</strong> to start, <strong>Stop Memo</strong> to finish.
-                    </p>
                 </div>
 
                 <!-- Post-solve summary banner -->
@@ -416,7 +415,7 @@
 
                 <!-- Timer Mode Touch & Spacebar Instructions -->
                 <div id="timerModeOverlay" class="hidden mt-4 sm:mt-6 pointer-events-none px-3">
-                    <div class="bg-slate-900/80 border border-slate-800/90 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
+                    <div class="bg-slate-900/90 border border-slate-800 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
                         <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
                             Hold <kbd>SPACE</kbd> until green, then release to start.
                         </p>
@@ -433,7 +432,7 @@
 
                 <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode) -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
-                    <div class="bg-slate-950/85 border border-slate-800/90 rounded-xl px-3.5 py-2.5 text-right shadow-lg backdrop-blur-sm">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-right shadow-lg">
                         <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">LIVE AVERAGES</div>
                         <div class="space-y-0.5 mono text-xs">
                             <div class="text-slate-400">ao5: <span id="floatAo5" class="text-blue-400 font-semibold">-</span></div>
@@ -443,7 +442,7 @@
                         </div>
                     </div>
 
-                    <div class="bg-slate-950/85 border border-slate-800/90 rounded-2xl p-3 shadow-lg backdrop-blur-sm flex flex-col items-center">
+                    <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-lg flex flex-col items-center">
                         <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-2">
                             SCRAMBLE NET (U=WHITE, F=GREEN)
                         </div>
@@ -455,7 +454,7 @@
             </div>
 
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS (NO CLIPPED DNF ON 375px iPHONE) -->
-            <div class="w-full flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
+            <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
                         <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -487,13 +486,13 @@
                         </svg>
                         <span id="btnScrambleStartLabel">Scramble &amp; Start</span>
                     </button>
-                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-2 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
+                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
                         <span class="hidden sm:inline">Reset</span>
                     </button>
-                    <button id="btnMarkDnf" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    <button id="btnMarkDnf" type="button" class="px-1.5 sm:px-3.5 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -511,7 +510,7 @@
     <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl pointer-events-none text-center max-w-[90vw]"></div>
 
     <!-- 3BLD SETTINGS MODAL (Orientation, Auto-Flowing Lettering & Tap-on-Cube Buffers) -->
-    <div id="bldSettingsModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 sm:p-6 cursor-pointer">
+    <div id="bldSettingsModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 sm:p-6 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-md w-full p-5 sm:p-6 border border-blue-500/40 shadow-2xl cursor-default max-h-[90dvh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
                 <div>
@@ -609,7 +608,7 @@
     </div>
 
     <!-- 3BLD MEMO VERIFICATION DIALOG -->
-    <div id="bldMemoModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden items-center justify-center p-4 cursor-pointer">
+    <div id="bldMemoModal" class="fixed inset-0 bg-slate-950/85 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-blue-500/40 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div>
@@ -656,7 +655,7 @@
     </div>
 
     <!-- KEYMAP MODAL -->
-    <div id="keymapModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
+    <div id="keymapModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-2xl w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div>
@@ -709,7 +708,7 @@
     </div>
 
     <!-- SOLVE DETAILS / EDIT MODAL -->
-    <div id="solveDetailModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
+    <div id="solveDetailModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div>
@@ -777,7 +776,7 @@
     </div>
 
     <!-- SESSION CREATE / RENAME / DELETE MODAL -->
-    <div id="sessionModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
+    <div id="sessionModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-sm w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <h3 id="sessionModalTitle" class="text-base font-bold text-white mb-1">New Session</h3>
             <p id="sessionModalDesc" class="text-xs text-slate-400 mb-3">Enter a name for your session:</p>
@@ -792,7 +791,7 @@
     </div>
 
     <!-- INSTALL APP GUIDE MODAL (iOS, iPadOS & Chrome Desktop) -->
-    <div id="installGuideModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 cursor-pointer">
+    <div id="installGuideModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                 <div class="flex items-center gap-2.5">
@@ -862,10 +861,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.3), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.4), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.3';
+        const APP_VERSION = 'v1.4.4';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -1299,7 +1298,7 @@
 
         function projectPoint(camPt, width, height) {
             const minDim = Math.min(width, height);
-            const aspectFactor = width < height ? 1.12 : 1.16;
+            const aspectFactor = width < height ? 1.14 : 1.16;
             const baseScale = minDim * aspectFactor * userZoom;
             const depth = CAM_DIST - camPt[2];
             const factor = ( baseScale * 1.75 ) / Math.max(depth, 1.5);
@@ -2253,11 +2252,11 @@
 
             const isGan = savedSettings.cubeStyle === 'gan';
             classicBtn.className = !isGan
-                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-blue-600 text-white shadow-xs'
-                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white';
             ganBtn.className = isGan
-                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-sky-500 text-slate-950 shadow-xs'
-                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-sky-500 text-slate-950'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white';
         }
 
         function setCubeVisualStyle(style) {
@@ -2826,11 +2825,11 @@
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
-                    btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
-                    label.textContent = 'Stop Memo';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    label.textContent = 'Stop';
                 } else {
-                    btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
-                    label.textContent = 'Scramble & Memo';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    label.textContent = 'Memo';
                 }
             } else {
                 btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
@@ -2841,7 +2840,7 @@
         function setStatusPill(text, variant = 'neutral') {
             const pill = document.getElementById('statusPill');
             pill.textContent = text;
-            pill.className = 'px-3.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border mb-1.5 transition-colors text-center max-w-[92vw] ';
+            pill.className = 'px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border bg-slate-900 border-slate-700 text-slate-300 mb-1.5 transition-colors text-center max-w-[92vw] ';
             if (variant === 'amber') {
                 pill.className += 'bg-amber-500/15 border-amber-500/40 text-amber-300';
             } else if (variant === 'green') {
@@ -2853,7 +2852,7 @@
             } else if (variant === 'blue') {
                 pill.className += 'bg-blue-500/20 border-blue-400/50 text-blue-200';
             } else {
-                pill.className += 'bg-slate-900/90 border-slate-700 text-slate-300';
+                pill.className += 'bg-slate-900 border-slate-700 text-slate-300';
             }
         }
 
@@ -2972,8 +2971,8 @@
                 cubeBlackout = false;
                 setStatusPill(
                     isTouchDevice()
-                        ? 'MEMORIZING — DRAG CUBE TO ROTATE • TAP STOP MEMO WHEN DONE'
-                        : 'MEMORIZING — DRAG CUBE OR X/Y/Z TO ROTATE • PRESS STOP MEMO OR SPACE',
+                        ? 'MEMORIZING — DRAG CUBE TO ROTATE • TAP STOP WHEN DONE'
+                        : 'MEMORIZING — DRAG CUBE OR X/Y/Z TO ROTATE • PRESS STOP OR SPACE',
                     'blue'
                 );
             } else {
@@ -3461,7 +3460,7 @@
                     setTimerDisplayColor('text-white');
                     setStatusPill(
                         appMode === '3bld'
-                            ? '3BLD READY — PRESS SCRAMBLE & MEMO TO START'
+                            ? '3BLD READY — TAP MEMO TO START'
                             : 'HOLD UNTIL GREEN TO START',
                         'neutral'
                     );
@@ -3935,7 +3934,7 @@
                 updateScrambleStartButtonUI();
                 document.getElementById('timerDisplay').textContent = '0.00';
                 setTimerDisplayColor('text-white');
-                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+                setStatusPill('3BLD READY — TAP MEMO TO START', 'neutral');
             }
             bldBufferPickMode = null;
             updateBldControlsUI();
@@ -4326,8 +4325,8 @@
             const standardFloatingCards = document.getElementById('standardFloatingCards');
             const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
 
-            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
-            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white';
+            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-300 hover:text-white';
 
             mode3dBtn.className = mode === '3d' ? activeBtnCls : inactiveBtnCls;
             modeTimerBtn.className = mode === 'timer' ? activeBtnCls : inactiveBtnCls;
@@ -4345,7 +4344,7 @@
                 canvas.classList.remove('hidden', 'opacity-15', 'pointer-events-none');
                 timerOverlay.classList.add('hidden');
                 controlsHint.classList.remove('hidden', 'invisible');
-                primaryActionGroup.className = 'flex items-center gap-1.5 sm:gap-2.5 ml-auto sm:mx-auto';
+                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden xl:block w-36';
                 if (bottomHintEl) {
                     bottomHintEl.innerHTML = isTouchDevice()
@@ -4366,7 +4365,7 @@
                 canvas.classList.add('hidden', 'pointer-events-none');
                 timerOverlay.classList.remove('hidden');
                 controlsHint.classList.add('hidden');
-                primaryActionGroup.className = 'flex items-center gap-2 sm:gap-2.5 mx-auto';
+                primaryActionGroup.className = 'flex items-center gap-2 sm:gap-2.5 mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
                 standardFloatingCards.classList.remove('hidden');
                 standardFloatingCards.classList.add('hidden', 'lg:flex');
@@ -4399,7 +4398,7 @@
                 canvas.classList.remove('hidden', 'opacity-15', 'pointer-events-none');
                 timerOverlay.classList.add('hidden');
                 controlsHint.classList.remove('hidden', 'invisible');
-                primaryActionGroup.className = 'flex items-center gap-1.5 sm:gap-2.5 ml-auto sm:mx-auto';
+                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden xl:block w-36';
                 if (bottomHintEl) {
                     bottomHintEl.innerHTML = isTouchDevice()
@@ -4411,12 +4410,6 @@
                 inspectionWrapper.classList.add('hidden');
                 updateBldControlsUI();
                 setupSolvedBldOrientationCube();
-                const instEl = document.getElementById('bldStartInstructionText');
-                if (instEl) {
-                    instEl.innerHTML = isTouchDevice()
-                        ? 'Tap <strong>Scramble &amp; Memo</strong> to start, <strong>Stop Memo</strong> to finish.'
-                        : 'Press <strong>Scramble &amp; Memo</strong> (or <kbd>SPACE</kbd>) to start, <strong>Stop Memo</strong> to finish.';
-                }
                 setStatusPill(
                     isTouchDevice()
                         ? '1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)'
@@ -4465,7 +4458,7 @@
             hidePostSolveBanners();
             if (appMode === '3bld') {
                 setupSolvedBldOrientationCube();
-                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+                setStatusPill('3BLD READY — TAP MEMO TO START', 'neutral');
             } else {
                 initSolvedCube();
                 setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
