@@ -178,7 +178,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.7.3 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.7.3</span>
+                    <span id="appVersionBadge" title="Current Version (v1.7.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.7.4</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -247,7 +247,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.7.3</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.7.4</span>
             </button>
         </div>
     </header>
@@ -870,7 +870,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.7.3';
+        const APP_VERSION = 'v1.7.4';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2347,7 +2347,7 @@
 
         /**
          * ============================================================================
-         * 5. DRAGGABLE STAGE WIDGETS (1:1 DIRECT PARENT TRACKING IN #rightStageSection)
+         * 5. DRAGGABLE STAGE WIDGETS (1:1 DIRECT PARENT TRACKING & ANTI-OVERLAP)
          * ============================================================================
          */
         let cardDragState = null;
@@ -2356,70 +2356,88 @@
             return cardId === 'liveAveragesCard' ? 'liveAverages' : 'scrambleNet';
         }
 
+        function getCardDimensions(cardEl, fallbackW, fallbackH) {
+            if (!cardEl) return { w: fallbackW, h: fallbackH };
+            const rect = cardEl.getBoundingClientRect();
+            const w = Math.max(88, Math.round(rect.width) || cardEl.offsetWidth || fallbackW);
+            const h = Math.max(72, Math.round(rect.height) || cardEl.offsetHeight || fallbackH);
+            return { w, h };
+        }
+
         function getStageBoundsForCard(cardEl, mode) {
             const stageEl = document.getElementById('rightStageSection');
             if (!stageEl || !cardEl) return { minLeft: 8, maxLeft: 8, minTop: 8, maxTop: 8 };
 
             const sRect = stageEl.getBoundingClientRect();
-            const cRect = cardEl.getBoundingClientRect();
             const padX = window.innerWidth < 640 ? 10 : 14;
             const padTop = window.innerWidth < 640 ? 10 : 14;
             const bottomClearance = mode === 'timer' ? 68 : 64;
-
-            const cardW = Math.max(88, cRect.width || cardEl.offsetWidth || 120);
-            const cardH = Math.max(72, cRect.height || cardEl.offsetHeight || 96);
+            const dims = getCardDimensions(cardEl, 136, 110);
 
             const minLeft = padX;
-            const maxLeft = Math.max(minLeft, sRect.width - cardW - padX);
+            const maxLeft = Math.max(minLeft, Math.round(sRect.width) - dims.w - padX);
             const minTop = padTop;
-            const maxTop = Math.max(minTop, sRect.height - cardH - bottomClearance);
+            const maxTop = Math.max(minTop, Math.round(sRect.height) - dims.h - bottomClearance);
 
             return { minLeft, maxLeft, minTop, maxTop };
         }
 
-        function getDefaultCardPosition(cardEl, mode) {
+        function getDefaultPairPositions(mode) {
             const stageEl = document.getElementById('rightStageSection');
             const netEl = document.getElementById('scrambleNetCard');
             const avgEl = document.getElementById('liveAveragesCard');
-            if (!stageEl || !cardEl) return { left: 14, top: 14 };
+            if (!stageEl || !netEl || !avgEl) {
+                return {
+                    scrambleNet: { left: 14, top: 14 },
+                    liveAverages: { left: 14, top: 140 }
+                };
+            }
 
             const sRect = stageEl.getBoundingClientRect();
-            const rightPad = window.innerWidth < 640 ? 10 : 14;
+            const stageW = Math.round(sRect.width) || 360;
+            const stageH = Math.round(sRect.height) || 640;
+            const padX = window.innerWidth < 640 ? 10 : 14;
+            const padTop = window.innerWidth < 640 ? 10 : 14;
             const bottomClearance = mode === 'timer' ? 68 : 64;
             const gap = 10;
 
-            const netW = (netEl && (netEl.getBoundingClientRect().width || netEl.offsetWidth)) || 148;
-            const netH = (netEl && (netEl.getBoundingClientRect().height || netEl.offsetHeight)) || 120;
-            const netLeft = Math.max(rightPad, sRect.width - netW - rightPad);
-            const netTop = Math.max(rightPad, sRect.height - netH - bottomClearance);
+            const netDims = getCardDimensions(netEl, 148, 122);
+            const avgDims = getCardDimensions(avgEl, 136, 114);
 
-            if (cardEl.id === 'scrambleNetCard') {
-                return { left: netLeft, top: netTop };
+            const netLeft = Math.max(padX, stageW - netDims.w - padX);
+            const netTop = Math.max(padTop, stageH - netDims.h - bottomClearance);
+
+            const stackedAvgTop = netTop - avgDims.h - gap;
+            if (stackedAvgTop >= padTop) {
+                const avgLeft = Math.max(padX, stageW - avgDims.w - padX);
+                return {
+                    scrambleNet: { left: netLeft, top: netTop },
+                    liveAverages: { left: avgLeft, top: stackedAvgTop }
+                };
             }
 
-            const avgW = (avgEl && (avgEl.getBoundingClientRect().width || avgEl.offsetWidth)) || 136;
-            const avgH = (avgEl && (avgEl.getBoundingClientRect().height || avgEl.offsetHeight)) || 110;
-            const avgLeft = Math.max(rightPad, sRect.width - avgW - rightPad);
-            const avgTop = Math.max(rightPad, netTop - avgH - gap);
-            return { left: avgLeft, top: avgTop };
+            // Side-by-side fallback on compact viewports so Live Averages is never hidden behind Scramble Net
+            const sideAvgLeft = Math.max(padX, netLeft - avgDims.w - gap);
+            const sideAvgTop = Math.max(padTop, stageH - avgDims.h - bottomClearance);
+            return {
+                scrambleNet: { left: netLeft, top: netTop },
+                liveAverages: { left: sideAvgLeft, top: sideAvgTop }
+            };
         }
 
-        function applyCardPositionForMode(cardId, mode) {
-            const cardEl = document.getElementById(cardId);
-            if (!cardEl) return;
-            if (mode !== '3d' && mode !== 'timer') return;
+        function rectsOverlapWithMargin(a, b, margin = 6) {
+            return !(
+                a.left + a.w + margin <= b.left ||
+                b.left + b.w + margin <= a.left ||
+                a.top + a.h + margin <= b.top ||
+                b.top + b.h + margin <= a.top
+            );
+        }
 
-            const key = getModeCardKey(cardId);
-            const modeMap = savedSettings.floatingCardPositions[mode] || {};
-            const coord = modeMap[key] || getDefaultCardPosition(cardEl, mode);
-
-            const bounds = getStageBoundsForCard(cardEl, mode);
-            const clampedLeft = Math.min(bounds.maxLeft, Math.max(bounds.minLeft, coord.left));
-            const clampedTop = Math.min(bounds.maxTop, Math.max(bounds.minTop, coord.top));
-
+        function setCardInlinePos(cardEl, left, top) {
             cardEl.style.position = 'absolute';
-            cardEl.style.left = `${Math.round(clampedLeft)}px`;
-            cardEl.style.top = `${Math.round(clampedTop)}px`;
+            cardEl.style.left = `${Math.round(left)}px`;
+            cardEl.style.top = `${Math.round(top)}px`;
             cardEl.style.right = 'auto';
             cardEl.style.bottom = 'auto';
             cardEl.style.margin = '0';
@@ -2427,8 +2445,54 @@
 
         function applyAllStageCardPositions(mode = appMode) {
             if (mode !== '3d' && mode !== 'timer') return;
-            applyCardPositionForMode('scrambleNetCard', mode);
-            applyCardPositionForMode('liveAveragesCard', mode);
+            const netEl = document.getElementById('scrambleNetCard');
+            const avgEl = document.getElementById('liveAveragesCard');
+            if (!netEl || !avgEl) return;
+
+            const modeMap = savedSettings.floatingCardPositions[mode] || {};
+            const defaults = getDefaultPairPositions(mode);
+
+            const netRaw = modeMap.scrambleNet || defaults.scrambleNet;
+            const avgRaw = modeMap.liveAverages || defaults.liveAverages;
+
+            const netBounds = getStageBoundsForCard(netEl, mode);
+            const avgBounds = getStageBoundsForCard(avgEl, mode);
+
+            let netPos = {
+                left: Math.min(netBounds.maxLeft, Math.max(netBounds.minLeft, netRaw.left)),
+                top: Math.min(netBounds.maxTop, Math.max(netBounds.minTop, netRaw.top))
+            };
+            let avgPos = {
+                left: Math.min(avgBounds.maxLeft, Math.max(avgBounds.minLeft, avgRaw.left)),
+                top: Math.min(avgBounds.maxTop, Math.max(avgBounds.minTop, avgRaw.top))
+            };
+
+            const netDims = getCardDimensions(netEl, 148, 122);
+            const avgDims = getCardDimensions(avgEl, 136, 114);
+
+            // Prevent Live Averages from being hidden behind Scramble Net
+            if (rectsOverlapWithMargin(
+                { left: netPos.left, top: netPos.top, w: netDims.w, h: netDims.h },
+                { left: avgPos.left, top: avgPos.top, w: avgDims.w, h: avgDims.h },
+                4
+            )) {
+                netPos = {
+                    left: Math.min(netBounds.maxLeft, Math.max(netBounds.minLeft, defaults.scrambleNet.left)),
+                    top: Math.min(netBounds.maxTop, Math.max(netBounds.minTop, defaults.scrambleNet.top))
+                };
+                avgPos = {
+                    left: Math.min(avgBounds.maxLeft, Math.max(avgBounds.minLeft, defaults.liveAverages.left)),
+                    top: Math.min(avgBounds.maxTop, Math.max(avgBounds.minTop, defaults.liveAverages.top))
+                };
+                if (savedSettings.floatingCardPositions[mode]) {
+                    savedSettings.floatingCardPositions[mode].scrambleNet = null;
+                    savedSettings.floatingCardPositions[mode].liveAverages = null;
+                    saveUserSettings();
+                }
+            }
+
+            setCardInlinePos(netEl, netPos.left, netPos.top);
+            setCardInlinePos(avgEl, avgPos.left, avgPos.top);
         }
 
         function beginStageCardDrag(cardEl, clientX, clientY) {
@@ -2439,23 +2503,26 @@
             const sRect = stageEl.getBoundingClientRect();
             const cRect = cardEl.getBoundingClientRect();
             const bounds = getStageBoundsForCard(cardEl, appMode);
+            const defaults = getDefaultPairPositions(appMode);
+            const key = getModeCardKey(cardEl.id);
 
             let startLeft = (cRect.width > 0 && cRect.height > 0)
                 ? (cRect.left - sRect.left)
-                : getDefaultCardPosition(cardEl, appMode).left;
+                : defaults[key].left;
             let startTop = (cRect.width > 0 && cRect.height > 0)
                 ? (cRect.top - sRect.top)
-                : getDefaultCardPosition(cardEl, appMode).top;
+                : defaults[key].top;
 
             startLeft = Math.min(bounds.maxLeft, Math.max(bounds.minLeft, startLeft));
             startTop = Math.min(bounds.maxTop, Math.max(bounds.minTop, startTop));
 
-            cardEl.style.position = 'absolute';
-            cardEl.style.left = `${Math.round(startLeft)}px`;
-            cardEl.style.top = `${Math.round(startTop)}px`;
-            cardEl.style.right = 'auto';
-            cardEl.style.bottom = 'auto';
-            cardEl.style.margin = '0';
+            const otherCard = cardEl.id === 'liveAveragesCard'
+                ? document.getElementById('scrambleNetCard')
+                : document.getElementById('liveAveragesCard');
+            if (otherCard) otherCard.style.zIndex = '30';
+            cardEl.style.zIndex = '40';
+
+            setCardInlinePos(cardEl, startLeft, startTop);
             cardEl.classList.add('is-dragging');
 
             cardDragState = {
@@ -4584,9 +4651,11 @@
                 }
                 if (liveAveragesCard) {
                     liveAveragesCard.className = 'draggable-stage-card hidden md:flex flex-col justify-between bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg z-30 pointer-events-auto select-none';
+                    liveAveragesCard.style.zIndex = '35';
                 }
                 if (scrambleNetCard) {
                     scrambleNetCard.className = 'draggable-stage-card hidden md:flex flex-col items-center justify-between bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2.5 py-2 shadow-lg z-30 pointer-events-auto select-none';
+                    scrambleNetCard.style.zIndex = '30';
                 }
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 initSolvedCube();
@@ -4610,9 +4679,11 @@
                 bottomRightSpacer.className = 'hidden';
                 if (liveAveragesCard) {
                     liveAveragesCard.className = 'draggable-stage-card flex flex-col justify-between bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-lg z-30 pointer-events-auto select-none';
+                    liveAveragesCard.style.zIndex = '35';
                 }
                 if (scrambleNetCard) {
                     scrambleNetCard.className = 'draggable-stage-card flex flex-col items-center justify-between bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2 py-1.5 sm:px-3 sm:py-2 shadow-lg z-30 pointer-events-auto select-none';
+                    scrambleNetCard.style.zIndex = '30';
                 }
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
