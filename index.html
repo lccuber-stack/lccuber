@@ -168,7 +168,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.5.8 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.8</span>
+                    <span id="appVersionBadge" title="Current Version (v1.6.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.6.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -237,7 +237,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.8</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.6.0</span>
             </button>
         </div>
     </header>
@@ -409,23 +409,26 @@
                 </div>
 
                 <!-- Post-solve summary banner -->
-                <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl">
+                <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-[calc(100vw-8.5rem)] sm:max-w-xl leading-snug">
                 </div>
 
                 <!-- Personal Best (PB) Celebration Banner -->
-                <div id="pbBanner" class="hidden mt-1.5 px-3.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[11px] sm:text-xs font-bold tracking-wide shadow-lg text-center">
+                <div id="pbBanner" class="hidden mt-1 px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg text-center max-w-[calc(100vw-8.5rem)] sm:max-w-xl leading-snug">
                 </div>
 
-                <!-- Timer Mode Touch & Spacebar Instructions -->
-                <div id="timerModeOverlay" class="hidden mt-4 sm:mt-6 pointer-events-none px-3">
-                    <div class="bg-slate-900/85 border border-slate-800/90 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
-                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
-                            Hold <kbd>SPACE</kbd> until green, then release to start.
+                <!-- Timer Mode Short Instructions & Hide/Show Toggle -->
+                <div id="timerModeOverlay" class="hidden mt-3 sm:mt-4 z-20 px-2 flex flex-col items-center">
+                    <div id="timerHintExpandedBox" class="bg-slate-900/90 border border-slate-800/90 px-3.5 sm:px-4 py-2 rounded-2xl text-center max-w-[calc(100vw-8.75rem)] sm:max-w-sm shadow-lg pointer-events-auto flex items-center justify-center gap-2.5">
+                        <p id="timerModeMainInstruction" class="text-[11px] sm:text-xs font-medium text-slate-300 leading-snug">
+                            Hold <kbd>SPACE</kbd> until green, release to start &bull; Any key stops
                         </p>
-                        <p id="timerModeSubInstruction" class="text-[11px] leading-relaxed text-slate-400">
-                            With 15s Inspection enabled: Press <kbd>SPACE</kbd> once to begin inspection, then hold until green and release to start. Press any key to stop.
-                        </p>
+                        <button id="btnHideTimerHint" type="button" title="Hide timer instruction" class="shrink-0 px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-400 hover:text-white transition-colors cursor-pointer">
+                            Hide
+                        </button>
                     </div>
+                    <button id="btnShowTimerHint" type="button" title="Show timer instruction" class="hidden pointer-events-auto px-2.5 py-1 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-[10px] font-semibold text-slate-400 hover:text-slate-200 transition-colors cursor-pointer">
+                        Show hint
+                    </button>
                 </div>
             </div>
 
@@ -864,10 +867,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.5.8), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.6.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.5.8';
+        const APP_VERSION = 'v1.6.0';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -875,6 +878,7 @@
             inspectionEnabled: true,
             appMode: '3d',
             cubeStyle: 'classic',
+            timerHintHidden: false,
             camMatrix: null,
             userZoom: 1.0,
             bldScope: 'both',
@@ -900,6 +904,7 @@
                             ...DEFAULT_USER_SETTINGS,
                             ...parsed,
                             cubeStyle: parsed.cubeStyle === 'gan' ? 'gan' : 'classic',
+                            timerHintHidden: Boolean(parsed.timerHintHidden),
                             bldCornerBuffer: {
                                 ...DEFAULT_USER_SETTINGS.bldCornerBuffer,
                                 ...(parsed.bldCornerBuffer || {})
@@ -2817,6 +2822,44 @@
                 : 'LEFT CLICK: TWIST LAYER • RIGHT CLICK: ROTATE CUBE';
         }
 
+        function updateTimerHintVisibilityUI() {
+            const expandedBox = document.getElementById('timerHintExpandedBox');
+            const showBtn = document.getElementById('btnShowTimerHint');
+            if (!expandedBox || !showBtn) return;
+
+            if (savedSettings.timerHintHidden) {
+                expandedBox.classList.add('hidden');
+                showBtn.classList.remove('hidden');
+            } else {
+                expandedBox.classList.remove('hidden');
+                showBtn.classList.add('hidden');
+            }
+        }
+
+        function updateTimerHintText() {
+            const timerMainEl = document.getElementById('timerModeMainInstruction');
+            if (!timerMainEl) return;
+            timerMainEl.innerHTML = isTouchDevice()
+                ? 'Hold until green, release to start &bull; Tap to stop'
+                : 'Hold <kbd>SPACE</kbd> until green, release to start &bull; Any key stops';
+        }
+
+        document.getElementById('btnHideTimerHint').addEventListener('click', (e) => {
+            e.stopPropagation();
+            savedSettings.timerHintHidden = true;
+            saveUserSettings();
+            updateTimerHintVisibilityUI();
+            e.currentTarget.blur();
+        });
+
+        document.getElementById('btnShowTimerHint').addEventListener('click', (e) => {
+            e.stopPropagation();
+            savedSettings.timerHintHidden = false;
+            saveUserSettings();
+            updateTimerHintVisibilityUI();
+            e.currentTarget.blur();
+        });
+
         function updateScrambleStartButtonUI() {
             const btn = document.getElementById('btnScrambleStart');
             const label = document.getElementById('btnScrambleStartLabel');
@@ -3200,7 +3243,7 @@
             const banner = document.getElementById('lastSolveBanner');
             if (isCorrect) {
                 setStatusPill('3BLD MEMO CORRECT — SOLVE APPROVED!', 'green');
-                banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl';
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-[calc(100vw-8.5rem)] sm:max-w-xl leading-snug';
                 banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
                 if (brokenRecords.length > 0) {
@@ -3208,7 +3251,7 @@
                 }
             } else {
                 setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
-                banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs mono text-center max-w-xl';
+                banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[10px] sm:text-xs mono text-center max-w-[calc(100vw-8.5rem)] sm:max-w-xl leading-snug';
                 banner.innerHTML = `DNF (${formatTimeMs(rawMs)}) &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
             }
@@ -3264,7 +3307,7 @@
             const curAo5 = computeWcaAverage(session.solves.slice(0, 5), 5);
             const curAo12 = computeWcaAverage(session.solves.slice(0, 12), 12);
             const banner = document.getElementById('lastSolveBanner');
-            banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl';
+            banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-[calc(100vw-8.5rem)] sm:max-w-xl leading-snug';
             if (appMode === 'timer') {
                 banner.innerHTML = `Time: <strong>${formatTimeMs(effectiveMs, finalPenalty)}</strong> &bull; Ao5: <strong>${formatTimeMs(curAo5)}</strong> &bull; Ao12: <strong>${formatTimeMs(curAo12)}</strong>`;
             } else {
@@ -3476,7 +3519,7 @@
         let activeTimerTouchId = null;
 
         function isInteractiveControl(target) {
-            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow, #cubeStyleSwitcher'));
+            return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow, #cubeStyleSwitcher, #timerModeOverlay'));
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
@@ -4378,28 +4421,18 @@
                 bldMetricsRow.classList.remove('flex');
                 canvas.classList.add('hidden', 'pointer-events-none');
                 timerOverlay.classList.remove('hidden');
+                updateTimerHintText();
+                updateTimerHintVisibilityUI();
                 controlsHint.classList.add('hidden');
                 btnScrambleStart.classList.add('hidden');
                 btnResetCube.classList.add('hidden');
                 primaryActionGroup.className = 'flex items-center justify-center mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
-                standardFloatingCards.className = 'flex flex-col items-end gap-2 absolute right-2.5 bottom-12 sm:right-4 sm:bottom-4 z-20 pointer-events-auto';
+                standardFloatingCards.className = 'flex flex-col items-end gap-2 absolute right-2 bottom-11 sm:right-3 sm:bottom-3 z-20 pointer-events-auto';
                 if (liveAveragesCard) liveAveragesCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-lg flex flex-col justify-between';
                 if (scrambleNetCard) scrambleNetCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2 py-1.5 sm:px-3 sm:py-2 shadow-lg flex flex-col items-center justify-between';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
-                const timerMainEl = document.getElementById('timerModeMainInstruction');
-                const timerSubEl = document.getElementById('timerModeSubInstruction');
-                if (timerMainEl) {
-                    timerMainEl.innerHTML = isTouchDevice()
-                        ? 'Touch &amp; hold screen until green, then release to start.'
-                        : 'Hold <kbd>SPACE</kbd> until green, then release to start.';
-                }
-                if (timerSubEl) {
-                    timerSubEl.innerHTML = isTouchDevice()
-                        ? 'With 15s Inspection enabled: Tap screen once to begin inspection, then touch &amp; hold until green and release to start. Tap anywhere to stop.'
-                        : 'With 15s Inspection enabled: Press <kbd>SPACE</kbd> once to begin inspection, then hold until green and release to start. Press any key to stop.';
-                }
                 setStatusPill(
                     isTouchDevice()
                         ? 'TIMER MODE — TAP OR HOLD SCREEN TO START'
@@ -4774,6 +4807,7 @@
             loadUserSettings();
             setupDynamicPwaSupport();
             updateCubeStyleButtonsUI();
+            updateTimerHintVisibilityUI();
 
             inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
             document.getElementById('inspectionToggle').checked = inspectionEnabled;
