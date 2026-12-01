@@ -35,36 +35,32 @@
             color: #f8fafc;
             overflow: hidden;
             position: fixed;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            height: 100vh;
-            height: -webkit-fill-available;
+            inset: 0;
+            height: 100dvh;
             width: 100vw;
             margin: 0;
             padding: 0;
         }
         .app-header {
-            padding-top: 12px;
-            padding-bottom: 10px;
+            padding-top: 8px;
+            padding-bottom: 8px;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
         @media (min-width: 768px) {
             .app-header {
-                padding-top: 12px;
+                padding-top: 10px;
                 padding-bottom: 10px;
             }
         }
         @media all and (display-mode: standalone) {
             .app-header {
-                padding-top: calc(env(safe-area-inset-top, 44px) + 28px);
-                padding-bottom: 10px;
+                padding-top: calc(env(safe-area-inset-top, 44px) + 14px);
+                padding-bottom: 8px;
             }
             @media (min-width: 768px) {
                 .app-header {
-                    padding-top: calc(env(safe-area-inset-top, 24px) + 20px);
+                    padding-top: calc(env(safe-area-inset-top, 24px) + 16px);
                 }
             }
         }
@@ -161,7 +157,7 @@
 </head>
 <body class="flex flex-col w-screen overflow-hidden">
 
-    <!-- TOP NAVIGATION HEADER (No z-index compositing layer so WebKit keeps crisp Retina vector text) -->
+    <!-- TOP NAVIGATION HEADER -->
     <header id="appHeader" class="app-header shrink-0 px-2 sm:px-4 border-b border-slate-800 bg-[#080c17] flex items-center justify-between gap-1.5">
         <!-- Brand Logo + Semantic Version Badge -->
         <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
@@ -170,13 +166,13 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.8 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.8</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.10 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.10</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
         </div>
 
-        <!-- Mode Switcher (First-Time Install App Button to the left + 3D Cube / Timer / 3BLD Memo) -->
+        <!-- Mode Switcher -->
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button id="installAppBtn" type="button" title="Install LC Cuber as Desktop or Home Screen App" class="hidden items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-semibold text-emerald-300 transition">
                 <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -209,7 +205,7 @@
             </div>
         </div>
 
-        <!-- Right Controls: Mobile Stats Drawer Toggle, 15s Inspection Toggle, Keymap & GitHub Update -->
+        <!-- Right Controls -->
         <div class="flex items-center gap-1 sm:gap-2 shrink-0">
             <button id="toggleMobileSidebarBtn" type="button" class="md:hidden flex items-center gap-1 px-1.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-semibold text-amber-400 transition-colors">
                 <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -239,13 +235,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.8</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.10</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN WORKSPACE (Fills full mobile viewport cleanly down to bottom edge) -->
-    <main class="flex-1 flex gap-3 px-2 pt-2.5 pb-[max(env(safe-area-inset-bottom,8px),8px)] md:p-3 overflow-hidden min-h-0 relative">
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-1 flex gap-3 px-2 pt-2 pb-[max(env(safe-area-inset-bottom,16px),14px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 z-30 hidden md:hidden"></div>
@@ -410,11 +406,11 @@
                     </div>
                 </div>
 
-                <!-- Unified Post-Solve & PB Summary Banner (Prevents vertical layout jump) -->
+                <!-- Unified Post-Solve & PB Summary Banner -->
                 <div id="lastSolveBanner" class="hidden mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug">
                 </div>
 
-                <!-- Personal Best (PB) Celebration Banner (Shown in 3D/Timer mode) -->
+                <!-- Personal Best (PB) Celebration Banner -->
                 <div id="pbBanner" class="hidden mt-1 px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-[10px] sm:text-xs font-bold tracking-wide shadow-lg text-center">
                 </div>
 
@@ -431,11 +427,11 @@
                 </div>
             </div>
 
-            <!-- CENTER INTERACTIVE STAGE (FULL-WIDTH 3D CUBE CANVAS & RIGHT-SIDE PANELS) -->
+            <!-- CENTER INTERACTIVE STAGE -->
             <div id="stageWrapper" class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
                 <canvas id="cubeCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET (Shown in 3D Cube / Timer mode) -->
+                <!-- FLOATING RIGHT CARDS: LIVE AVERAGES & 2D SCRAMBLE NET -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
                     <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-right shadow-lg">
                         <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">LIVE AVERAGES</div>
@@ -458,7 +454,7 @@
                 </div>
             </div>
 
-            <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS (NO CLIPPED DNF ON 375px iPHONE) -->
+            <!-- BOTTOM BAR -->
             <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
@@ -469,7 +465,7 @@
                         <span class="md:hidden">View</span>
                     </button>
 
-                    <!-- Cube Appearance Switcher: Classic Wireframe (Default) vs Solid Speedcube (GAN Style) -->
+                    <!-- Cube Appearance Switcher -->
                     <div id="cubeStyleSwitcher" title="Switch Cube Visual Appearance" class="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700 pointer-events-auto shrink-0">
                         <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white">
                             Classic
@@ -514,7 +510,7 @@
     <!-- TOAST NOTIFICATION BANNER -->
     <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl pointer-events-none text-center max-w-[90vw]"></div>
 
-    <!-- 3BLD SETTINGS MODAL (Orientation, Auto-Flowing Lettering & Tap-on-Cube Buffers) -->
+    <!-- 3BLD SETTINGS MODAL -->
     <div id="bldSettingsModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 sm:p-6 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-md w-full p-5 sm:p-6 border border-blue-500/40 shadow-2xl cursor-default max-h-[90dvh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
@@ -559,7 +555,7 @@
                     </div>
                 </div>
 
-                <!-- 2. Lettering Scheme (Top U & Front F top-left letters; R -> B -> L -> D follow automatically) -->
+                <!-- 2. Lettering Scheme -->
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">2. Lettering Scheme (Top-Left Sticker)</span>
@@ -579,7 +575,7 @@
                     </div>
                 </div>
 
-                <!-- 3. Corner & Edge Buffers (Tap directly on the 3D cube sticker) -->
+                <!-- 3. Corner & Edge Buffers -->
                 <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
                     <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">3. Piece Buffers (Tap Sticker on Cube)</div>
                     <div class="grid grid-cols-2 gap-3">
@@ -795,7 +791,7 @@
         </div>
     </div>
 
-    <!-- INSTALL APP GUIDE MODAL (iOS, iPadOS & Chrome Desktop) -->
+    <!-- INSTALL APP GUIDE MODAL -->
     <div id="installGuideModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-lg w-full p-5 border border-slate-700 shadow-2xl cursor-default">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -866,17 +862,17 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.8), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.10), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.8';
+        const APP_VERSION = 'v1.4.10';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
         const DEFAULT_USER_SETTINGS = {
             inspectionEnabled: true,
             appMode: '3d',
-            cubeStyle: 'classic', // 'classic' (Default) | 'gan' (Solid Speedcube GAN Style)
+            cubeStyle: 'classic',
             camMatrix: null,
             userZoom: 1.0,
             bldScope: 'both',
@@ -1058,8 +1054,6 @@
         /**
          * ============================================================================
          * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & DUAL-STYLE VIRTUAL CUBE ENGINE
-         *    - Classic Wireframe (Default)
-         *    - Speedcube (GAN Style: Solid Beveled Black Plastic Bodies & Smooth Gloss Tiles)
          * ============================================================================
          */
         const canvas = document.getElementById('cubeCanvas');
@@ -1303,7 +1297,7 @@
 
         function projectPoint(camPt, width, height) {
             const minDim = Math.min(width, height);
-            const aspectFactor = width < height ? 1.14 : 1.16;
+            const aspectFactor = width < height ? 1.12 : 1.16;
             const baseScale = minDim * aspectFactor * userZoom;
             const depth = CAM_DIST - camPt[2];
             const factor = ( baseScale * 1.75 ) / Math.max(depth, 1.5);
@@ -1604,7 +1598,6 @@
                     }
                 }
             } else {
-                // Classic Wireframe (Default)
                 ctx.lineJoin = 'round';
                 for (const poly of polys) {
                     ctx.beginPath();
@@ -2257,11 +2250,11 @@
 
             const isGan = savedSettings.cubeStyle === 'gan';
             classicBtn.className = !isGan
-                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white'
-                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white';
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-blue-600 text-white shadow-xs'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
             ganBtn.className = isGan
-                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-sky-500 text-slate-950'
-                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white';
+                ? 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition bg-sky-500 text-slate-950 shadow-xs'
+                : 'px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition text-slate-400 hover:text-white';
         }
 
         function setCubeVisualStyle(style) {
@@ -2339,7 +2332,7 @@
 
         /**
          * ============================================================================
-         * 5. MOUSE & TOUCH INTERACTION (3BLD 1-Finger Rotate + Left/Right Click Rotate)
+         * 5. MOUSE & TOUCH INTERACTION
          * ============================================================================
          */
         let dragState = null;
@@ -2738,10 +2731,9 @@
         function unlockAudioAndSpeech() {
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    if (!audioCtx) audioCtx = new AudioContextClass();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-                }
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
             } catch (e) {}
 
             try {
@@ -2830,10 +2822,10 @@
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
-                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Stop';
                 } else {
-                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[11px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Memo';
                 }
             } else {
@@ -2845,7 +2837,7 @@
         function setStatusPill(text, variant = 'neutral') {
             const pill = document.getElementById('statusPill');
             pill.textContent = text;
-            pill.className = 'px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border bg-slate-900 border-slate-700 text-slate-300 mb-1.5 transition-colors text-center max-w-[92vw] ';
+            pill.className = 'px-3 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest border mb-1.5 transition-colors text-center max-w-[92vw] ';
             if (variant === 'amber') {
                 pill.className += 'bg-amber-500/15 border-amber-500/40 text-amber-300';
             } else if (variant === 'green') {
@@ -3029,7 +3021,7 @@
             return broken;
         }
 
-        function announceBrokenRecords(brokenRecords) {
+        function announceBrokenRecords(brokenRecords, mergeIntoSolveBanner = false) {
             const pbBanner = document.getElementById('pbBanner');
             if (!brokenRecords || brokenRecords.length === 0) {
                 pbBanner.classList.add('hidden');
@@ -3040,11 +3032,18 @@
             setStatusPill(`NEW PERSONAL BEST — ${namesList}!`, 'gold');
 
             const detailParts = brokenRecords.map(r => {
-                const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : ' (First PB)';
+                const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : '';
                 return `${r.label}: ${formatTimeMs(r.next)}${prevText}`;
             });
-            pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
-            pbBanner.classList.remove('hidden');
+
+            if (mergeIntoSolveBanner) {
+                const banner = document.getElementById('lastSolveBanner');
+                banner.innerHTML += ` &bull; <span class="text-amber-300 font-bold">&#127942; PB (${detailParts.join(', ')})</span>`;
+                pbBanner.classList.add('hidden');
+            } else {
+                pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
+                pbBanner.classList.remove('hidden');
+            }
 
             showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
             playPbFanfare();
@@ -3082,6 +3081,8 @@
             document.getElementById('bldCornerInputLabel').textContent = `Corner Memo (Buffer: ${cBufName})`;
             document.getElementById('bldEdgeInputLabel').textContent = `Edge Memo (Buffer: ${eBufName})`;
 
+            cornerInput.readOnly = false;
+            edgeInput.readOnly = false;
             cornerInput.value = '';
             edgeInput.value = '';
 
@@ -3110,16 +3111,15 @@
         }
 
         function closeBldMemoModalAndRecord(isCancelledDnf = false) {
-            const cornerInputEl = document.getElementById('bldCornerMemoInput');
-            const edgeInputEl = document.getElementById('bldEdgeMemoInput');
-            if (cornerInputEl) {
-                cornerInputEl.setAttribute('readonly', 'readonly');
-                cornerInputEl.blur();
-            }
-            if (edgeInputEl) {
-                edgeInputEl.setAttribute('readonly', 'readonly');
-                edgeInputEl.blur();
-            }
+            const cornerInput = document.getElementById('bldCornerMemoInput');
+            const edgeInput = document.getElementById('bldEdgeMemoInput');
+            const enteredCorners = cornerInput.value.toUpperCase().replace(/[^A-Z]/g, '');
+            const enteredEdges = edgeInput.value.toUpperCase().replace(/[^A-Z]/g, '');
+
+            cornerInput.readOnly = true;
+            edgeInput.readOnly = true;
+            cornerInput.blur();
+            edgeInput.blur();
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
             }
@@ -3127,16 +3127,12 @@
             const modal = document.getElementById('bldMemoModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+
             resetIosViewportLayout();
-            setTimeout(() => {
-                if (cornerInputEl) cornerInputEl.removeAttribute('readonly');
-                if (edgeInputEl) edgeInputEl.removeAttribute('readonly');
-            }, 300);
+            setTimeout(resetIosViewportLayout, 120);
+            setTimeout(resetIosViewportLayout, 320);
 
             const scope = savedSettings.bldScope;
-            const enteredCorners = cornerInputEl.value.toUpperCase().replace(/[^A-Z]/g, '');
-            const enteredEdges = edgeInputEl.value.toUpperCase().replace(/[^A-Z]/g, '');
-
             const { cornerEval, edgeEval } = evaluateUser3BldMemo(enteredCorners, enteredEdges);
 
             let isCorrect = false;
@@ -3218,37 +3214,26 @@
             setTimerDisplayColor(isCorrect ? 'text-emerald-400' : 'text-rose-500');
 
             const banner = document.getElementById('lastSolveBanner');
-            const pbBannerEl = document.getElementById('pbBanner');
-            pbBannerEl.classList.add('hidden');
-
             if (isCorrect) {
-                const pbTag = brokenRecords.length > 0
-                    ? ` &bull; <span class="text-amber-300 font-extrabold">&#127942; New PB (${brokenRecords.map(r => r.label).join(', ')})!</span>`
-                    : '';
-                setStatusPill(
-                    brokenRecords.length > 0
-                        ? `NEW PERSONAL BEST — ${brokenRecords.map(r => r.label.toUpperCase()).join(' & ')}!`
-                        : '3BLD MEMO CORRECT — SOLVE APPROVED!',
-                    brokenRecords.length > 0 ? 'gold' : 'green'
-                );
+                setStatusPill('3BLD MEMO CORRECT — SOLVE APPROVED!', 'green');
                 banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug';
-                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}${pbTag}`;
+                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
                 if (brokenRecords.length > 0) {
-                    showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
-                    playPbFanfare();
+                    announceBrokenRecords(brokenRecords, true);
+                } else {
+                    document.getElementById('pbBanner').classList.add('hidden');
                 }
             } else {
                 setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
                 banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[10px] sm:text-xs mono text-center max-w-xl leading-snug';
                 banner.innerHTML = `DNF (${formatTimeMs(rawMs)}) &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
+                document.getElementById('pbBanner').classList.add('hidden');
             }
 
             loadNewScramble(false);
             setupSolvedBldOrientationCube();
-            setTimeout(resetIosViewportLayout, 60);
-            setTimeout(resetIosViewportLayout, 280);
         }
 
         function finishSolve(forcedPenalty = null) {
@@ -3307,7 +3292,7 @@
             banner.classList.remove('hidden');
 
             if (brokenRecords.length > 0) {
-                announceBrokenRecords(brokenRecords);
+                announceBrokenRecords(brokenRecords, false);
             } else {
                 document.getElementById('pbBanner').classList.add('hidden');
             }
@@ -3457,7 +3442,7 @@
                     spaceReadyToStart = true;
                     setTimerDisplayColor('text-emerald-400');
                     setStatusPill(
-                        appMode === '3bld' ? 'READY — RELEASE TO SCRAMBLE & START MEMO!' : 'READY — RELEASE TO START TIMER!',
+                        appMode === '3bld' ? 'READY — RELEASE TO START MEMO!' : 'READY — RELEASE TO START TIMER!',
                         'green'
                     );
                 }, 280);
@@ -3498,7 +3483,7 @@
                     setTimerDisplayColor('text-white');
                     setStatusPill(
                         appMode === '3bld'
-                            ? '3BLD READY — TAP MEMO TO START'
+                            ? '1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)'
                             : 'HOLD UNTIL GREEN TO START',
                         'neutral'
                     );
@@ -3648,7 +3633,7 @@
 
         /**
          * ============================================================================
-         * 9. MULTI-SESSION STORAGE & WCA STATISTICS (WITH AUTOMATIC BACKUP RECOVERY)
+         * 9. MULTI-SESSION STORAGE & WCA STATISTICS
          * ============================================================================
          */
         const STORAGE_KEY = 'lc_cuber_sessions_v2';
@@ -3876,7 +3861,7 @@
 
         /**
          * ============================================================================
-         * 10. MODAL BACKDROP DISMISSAL (Click/Tap Outside Any Dialog to Close)
+         * 10. MODAL BACKDROP DISMISSAL
          * ============================================================================
          */
         function bindModalBackdropDismiss(modalId, closeHandler) {
@@ -3908,7 +3893,7 @@
 
         /**
          * ============================================================================
-         * 11. 3BLD SETTINGS MODAL, AUTO-FLOWING LETTERS & TAP-ON-CUBE BUFFER PICKING
+         * 11. 3BLD SETTINGS MODAL
          * ============================================================================
          */
         function updateBldControlsUI() {
@@ -3953,11 +3938,8 @@
             document.getElementById('bldCornerBufferDisplay').textContent = cBufName;
             document.getElementById('bldEdgeBufferDisplay').textContent = eBufName;
 
-            const isCompactMobile = window.innerWidth < 480;
             document.getElementById('bldScopeBadge').textContent =
-                scope === 'corners' ? (isCompactMobile ? 'CORNERS' : 'CORNERS ONLY')
-                : scope === 'edges' ? (isCompactMobile ? 'EDGES' : 'EDGES ONLY')
-                : (isCompactMobile ? 'ALL (3BLD)' : 'ALL (CORNERS + EDGES)');
+                scope === 'corners' ? 'CORNERS' : scope === 'edges' ? 'EDGES' : 'ALL (3BLD)';
             document.getElementById('bldOrientationBadge').textContent = `${topName} U / ${frontName} F`;
             document.getElementById('bldBuffersBadge').textContent = `Buf: ${cBufName.split(' ')[0]} / ${eBufName.split(' ')[0]}`;
         }
@@ -3975,7 +3957,7 @@
                 updateScrambleStartButtonUI();
                 document.getElementById('timerDisplay').textContent = '0.00';
                 setTimerDisplayColor('text-white');
-                setStatusPill('3BLD READY — TAP MEMO TO START', 'neutral');
+                setStatusPill('1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)', 'neutral');
             }
             bldBufferPickMode = null;
             updateBldControlsUI();
@@ -3988,6 +3970,7 @@
             const m = document.getElementById('bldSettingsModal');
             m.classList.add('hidden');
             m.classList.remove('flex');
+            resetIosViewportLayout();
         }
 
         function startBldBufferPick(type) {
@@ -4202,6 +4185,7 @@
             sessionModal.classList.add('hidden');
             sessionModal.classList.remove('flex');
             sessionModalAction = null;
+            resetIosViewportLayout();
         }
 
         document.getElementById('btnNewSession').addEventListener('click', () => openSessionModal('create'));
@@ -4366,8 +4350,8 @@
             const standardFloatingCards = document.getElementById('standardFloatingCards');
             const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
 
-            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white';
-            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-300 hover:text-white';
+            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
+            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white';
 
             mode3dBtn.className = mode === '3d' ? activeBtnCls : inactiveBtnCls;
             modeTimerBtn.className = mode === 'timer' ? activeBtnCls : inactiveBtnCls;
@@ -4500,7 +4484,7 @@
             hidePostSolveBanners();
             if (appMode === '3bld') {
                 setupSolvedBldOrientationCube();
-                setStatusPill('3BLD READY — TAP MEMO TO START', 'neutral');
+                setStatusPill('1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)', 'neutral');
             } else {
                 initSolvedCube();
                 setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
@@ -4537,7 +4521,7 @@
 
         /**
          * ============================================================================
-         * 14. INSTALL APP PROMPT & GUIDE (First Visit Only) + GITHUB UPDATE BUTTON
+         * 14. INSTALL APP PROMPT & GUIDE + GITHUB UPDATE BUTTON
          * ============================================================================
          */
         let deferredInstallPrompt = null;
@@ -4655,9 +4639,9 @@
             const header = document.getElementById('appHeader');
             if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 28px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 14px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 20px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 16px)';
                 }
             }
         }
@@ -4666,25 +4650,21 @@
             window.scrollTo(0, 0);
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
-            document.documentElement.style.height = '100vh';
-            document.body.style.height = '100vh';
+            document.documentElement.style.height = '100dvh';
+            document.body.style.height = '100dvh';
             applyStandaloneSafeArea();
         }
 
         document.addEventListener('focusout', () => {
             setTimeout(resetIosViewportLayout, 60);
-            setTimeout(resetIosViewportLayout, 250);
         });
 
-        window.addEventListener('resize', resetIosViewportLayout);
-        window.addEventListener('orientationchange', () => {
-            setTimeout(resetIosViewportLayout, 120);
-        });
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', () => {
-                const activeEl = document.activeElement;
-                const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-                if (!isTyping) {
+                const bldOpen = !document.getElementById('bldMemoModal').classList.contains('hidden');
+                const setOpen = !document.getElementById('bldSettingsModal').classList.contains('hidden');
+                const sesOpen = !document.getElementById('sessionModal').classList.contains('hidden');
+                if (!bldOpen && !setOpen && !sesOpen) {
                     resetIosViewportLayout();
                 }
             });
@@ -4693,22 +4673,14 @@
             });
         }
 
+        window.addEventListener('resize', resetIosViewportLayout);
+
         function animateLoop(now) {
             render3DCube(now);
             requestAnimationFrame(animateLoop);
         }
 
-        let initialPageSignature = null;
         let isCheckingUpdate = false;
-
-        function computeQuickHash(str) {
-            let h = 2166136261;
-            for (let i = 0; i < str.length; i++) {
-                h ^= str.charCodeAt(i);
-                h = Math.imul(h, 16777619);
-            }
-            return (h >>> 0).toString(16);
-        }
 
         async function checkForAppUpdate(isInitial = false, manualTrigger = false) {
             if (isCheckingUpdate) return;
@@ -4745,56 +4717,36 @@
                 }
 
                 const cleanPath = window.location.pathname || './';
-                const url = `${cleanPath}?nocache=${Date.now()}`;
+                const bustParam = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                const url = `${cleanPath}?nocache=${bustParam}`;
                 const res = await fetch(url, {
+                    method: 'GET',
                     cache: 'no-store',
                     headers: {
                         'Cache-Control': 'no-cache, no-store, must-revalidate',
-                        'Pragma': 'no-cache'
+                        'Pragma': 'no-cache',
+                        'Expires': '0'
                     }
                 });
 
                 if (!res.ok) {
-                    if (manualTrigger) showToast('Could not reach GitHub. Offline mode active.');
+                    if (manualTrigger) showToast(`Could not reach server (${APP_VERSION}). Offline mode active.`);
                     return;
                 }
 
                 const latestHtml = await res.text();
                 if (!latestHtml || !latestHtml.includes('LC Cuber')) return;
 
-                const latestSig = computeQuickHash(latestHtml);
                 const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
-                const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
-                const isNewerRemoteVersion = remoteVersion !== APP_VERSION;
+                const remoteVersion = versionMatch ? versionMatch[1] : null;
 
-                if (isNewerRemoteVersion) {
-                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
+                if (remoteVersion && remoteVersion !== APP_VERSION) {
                     if (manualTrigger) {
-                        showToast(`Updating ${APP_VERSION} → ${remoteVersion} — preserving all solves & settings...`);
+                        showToast(`Updating ${APP_VERSION} → ${remoteVersion} (solves preserved)...`);
                     }
                     setTimeout(() => {
                         window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
-                    }, manualTrigger ? 450 : 50);
-                    return;
-                }
-
-                if (isInitial || !initialPageSignature) {
-                    initialPageSignature = latestSig;
-                    const storedSig = sessionStorage.getItem('lc_cuber_loaded_sig');
-                    if (storedSig && storedSig !== latestSig) {
-                        sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                        window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
-                        return;
-                    }
-                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                } else if (latestSig !== initialPageSignature) {
-                    sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                    if (manualTrigger) {
-                        showToast(`Updating to ${remoteVersion} — preserving all solves & settings...`);
-                    }
-                    setTimeout(() => {
-                        window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
-                    }, manualTrigger ? 450 : 50);
+                    }, manualTrigger ? 400 : 50);
                     return;
                 } else if (manualTrigger) {
                     showToast(`You are on the latest version (${APP_VERSION})! All solves & settings saved.`);
@@ -4814,11 +4766,13 @@
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
+                resetIosViewportLayout();
                 checkForAppUpdate(false, false);
             }
         });
 
         window.addEventListener('pageshow', (e) => {
+            resetIosViewportLayout();
             if (e.persisted) {
                 checkForAppUpdate(false, false);
             }
@@ -4847,7 +4801,7 @@
                 userZoom = DEFAULT_ZOOM;
             }
 
-            applyStandaloneSafeArea();
+            resetIosViewportLayout();
             updateInstallButtonVisibility();
 
             initSolvedCube();
