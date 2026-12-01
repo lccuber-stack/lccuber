@@ -36,7 +36,8 @@
             overflow: hidden;
             position: fixed;
             inset: 0;
-            height: 100dvh;
+            height: 100vh;
+            min-height: -webkit-fill-available;
             width: 100vw;
             margin: 0;
             padding: 0;
@@ -55,12 +56,12 @@
         }
         @media all and (display-mode: standalone) {
             .app-header {
-                padding-top: calc(env(safe-area-inset-top, 44px) + 32px);
+                padding-top: calc(env(safe-area-inset-top, 44px) + 18px);
                 padding-bottom: 8px;
             }
             @media (min-width: 768px) {
                 .app-header {
-                    padding-top: calc(env(safe-area-inset-top, 24px) + 22px);
+                    padding-top: calc(env(safe-area-inset-top, 24px) + 18px);
                     padding-bottom: 10px;
                 }
             }
@@ -167,7 +168,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.5.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.1</span>
+                    <span id="appVersionBadge" title="Current Version (v1.5.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.4</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -236,13 +237,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.1</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.4</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN WORKSPACE (Uses full mobile viewport down to iOS Home Indicator) -->
-    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[env(safe-area-inset-bottom,4px)] md:p-3 overflow-hidden min-h-0 relative">
+    <!-- MAIN WORKSPACE (Fills full mobile screen down to iOS Home Indicator) -->
+    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,12px),10px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden md:hidden"></div>
@@ -416,9 +417,9 @@
                 </div>
 
                 <!-- Timer Mode Touch & Spacebar Instructions -->
-                <div id="timerModeOverlay" class="hidden mt-5 sm:mt-7 pointer-events-none px-3">
-                    <div class="bg-slate-900/85 border border-slate-800/90 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-center max-w-md shadow-xl">
-                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
+                <div id="timerModeOverlay" class="hidden mt-4 sm:mt-6 pointer-events-none px-3">
+                    <div class="bg-slate-900/85 border border-slate-800/90 px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
+                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
                             Hold <kbd>SPACE</kbd> until green, then release to start.
                         </p>
                         <p id="timerModeSubInstruction" class="text-[11px] leading-relaxed text-slate-400">
@@ -428,15 +429,15 @@
                 </div>
             </div>
 
-            <!-- CENTER INTERACTIVE STAGE (FULL-WIDTH 3D CUBE CANVAS & RIGHT-SIDE PANELS) -->
+            <!-- CENTER INTERACTIVE STAGE (3D CUBE CANVAS & LIVE AVERAGES / SCRAMBLE NET) -->
             <div id="stageWrapper" class="relative flex-1 w-full flex items-center justify-center min-h-0 my-1">
                 <canvas id="cubeCanvas" class="absolute inset-0 w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
-                <!-- FLOATING / MOBILE TIMER CARDS: LIVE AVERAGES & 2D SCRAMBLE NET -->
+                <!-- LIVE AVERAGES & 2D SCRAMBLE NET (Placed directly under Scramble in Timer mode on all devices; bottom-right in 3D Cube mode on desktop) -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
-                    <div id="liveAveragesCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2.5 shadow-lg flex flex-col justify-between">
-                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5 text-center lg:text-right">LIVE AVERAGES</div>
-                        <div class="space-y-1 mono text-[11px] sm:text-xs">
+                    <div id="liveAveragesCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg flex flex-col justify-between">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1 text-center">LIVE AVERAGES</div>
+                        <div class="space-y-0.5 mono text-[11px] sm:text-xs">
                             <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao5</span><span id="floatAo5" class="text-blue-400 font-bold">-</span></div>
                             <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao12</span><span id="floatAo12" class="text-blue-400 font-bold">-</span></div>
                             <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao50</span><span id="floatAo50" class="text-blue-400 font-bold">-</span></div>
@@ -444,18 +445,18 @@
                         </div>
                     </div>
 
-                    <div id="scrambleNetCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2.5 shadow-lg flex flex-col items-center justify-between">
-                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
-                            SCRAMBLE NET<span class="hidden sm:inline"> (U=WHITE, F=GREEN)</span>
+                    <div id="scrambleNetCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg flex flex-col items-center justify-between">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1">
+                            SCRAMBLE NET
                         </div>
-                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1 w-[112px] h-[82px] sm:w-[148px] sm:h-[110px]">
+                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1 w-[104px] h-[76px] sm:w-[132px] sm:h-[96px]">
                             <!-- Populated via JS -->
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS (NO CLIPPED DNF ON 375px iPHONE) -->
+            <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
             <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
@@ -863,17 +864,17 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.5.1), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.5.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.5.1';
+        const APP_VERSION = 'v1.5.5';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
         const DEFAULT_USER_SETTINGS = {
             inspectionEnabled: true,
             appMode: '3d',
-            cubeStyle: 'classic', // 'classic' (Default) | 'gan' (Solid Speedcube GAN Style)
+            cubeStyle: 'classic',
             camMatrix: null,
             userZoom: 1.0,
             bldScope: 'both',
@@ -1055,8 +1056,6 @@
         /**
          * ============================================================================
          * 2. UNLIMITED 360° TRACKBALL 3D CAMERA & DUAL-STYLE VIRTUAL CUBE ENGINE
-         *    - Classic Wireframe (Default)
-         *    - Speedcube (GAN Style: Solid Beveled Black Plastic Bodies & Smooth Gloss Tiles)
          * ============================================================================
          */
         const canvas = document.getElementById('cubeCanvas');
@@ -1601,7 +1600,6 @@
                     }
                 }
             } else {
-                // Classic Wireframe (Default)
                 ctx.lineJoin = 'round';
                 for (const poly of polys) {
                     ctx.beginPath();
@@ -2336,7 +2334,7 @@
 
         /**
          * ============================================================================
-         * 5. MOUSE & TOUCH INTERACTION (3BLD 1-Finger Rotate + Left/Right Click Rotate)
+         * 5. MOUSE & TOUCH INTERACTION
          * ============================================================================
          */
         let dragState = null;
@@ -2735,10 +2733,9 @@
         function unlockAudioAndSpeech() {
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    if (!audioCtx) audioCtx = new AudioContextClass();
-                    if (audioCtx.state === 'suspended') audioCtx.resume();
-                }
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
             } catch (e) {}
 
             try {
@@ -2824,6 +2821,11 @@
             const btn = document.getElementById('btnScrambleStart');
             const label = document.getElementById('btnScrambleStartLabel');
             if (!btn || !label) return;
+
+            if (appMode === 'timer') {
+                btn.classList.add('hidden');
+                return;
+            }
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
@@ -3026,9 +3028,8 @@
             return broken;
         }
 
-        function announceBrokenRecords(brokenRecords, mergeIntoLastSolveBanner = false) {
+        function announceBrokenRecords(brokenRecords) {
             const pbBanner = document.getElementById('pbBanner');
-            const lastSolveBanner = document.getElementById('lastSolveBanner');
             if (!brokenRecords || brokenRecords.length === 0) {
                 pbBanner.classList.add('hidden');
                 return;
@@ -3041,14 +3042,8 @@
                 const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : ' (First PB)';
                 return `${r.label}: ${formatTimeMs(r.next)}${prevText}`;
             });
-
-            if (mergeIntoLastSolveBanner && !lastSolveBanner.classList.contains('hidden')) {
-                pbBanner.classList.add('hidden');
-                lastSolveBanner.innerHTML += ` &bull; <span class="text-amber-300 font-bold">&#127942; PB: ${detailParts.join(', ')}</span>`;
-            } else {
-                pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
-                pbBanner.classList.remove('hidden');
-            }
+            pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
+            pbBanner.classList.remove('hidden');
 
             showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
             playPbFanfare();
@@ -3072,9 +3067,6 @@
             const edgeGroup = document.getElementById('bldEdgeInputGroup');
             const cornerInput = document.getElementById('bldCornerMemoInput');
             const edgeInput = document.getElementById('bldEdgeMemoInput');
-
-            cornerInput.readOnly = false;
-            edgeInput.readOnly = false;
 
             const cBufName = getStickerNotationName(
                 savedSettings.bldCornerBuffer.face,
@@ -3117,27 +3109,14 @@
         }
 
         function closeBldMemoModalAndRecord(isCancelledDnf = false) {
-            const cornerInput = document.getElementById('bldCornerMemoInput');
-            const edgeInput = document.getElementById('bldEdgeMemoInput');
-            const enteredCorners = cornerInput.value.toUpperCase().replace(/[^A-Z]/g, '');
-            const enteredEdges = edgeInput.value.toUpperCase().replace(/[^A-Z]/g, '');
-
-            cornerInput.readOnly = true;
-            edgeInput.readOnly = true;
-            cornerInput.blur();
-            edgeInput.blur();
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
-
             const modal = document.getElementById('bldMemoModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            resetIosViewportLayout();
-            setTimeout(resetIosViewportLayout, 80);
-            setTimeout(resetIosViewportLayout, 250);
 
             const scope = savedSettings.bldScope;
+            const enteredCorners = document.getElementById('bldCornerMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+            const enteredEdges = document.getElementById('bldEdgeMemoInput').value.toUpperCase().replace(/[^A-Z]/g, '');
+
             const { cornerEval, edgeEval } = evaluateUser3BldMemo(enteredCorners, enteredEdges);
 
             let isCorrect = false;
@@ -3222,15 +3201,15 @@
             if (isCorrect) {
                 setStatusPill('3BLD MEMO CORRECT — SOLVE APPROVED!', 'green');
                 banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs mono text-center max-w-xl';
-                banner.innerHTML = `${expectedSummary}`;
+                banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
                 if (brokenRecords.length > 0) {
-                    announceBrokenRecords(brokenRecords, true);
+                    announceBrokenRecords(brokenRecords);
                 }
             } else {
                 setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
                 banner.className = 'mt-1.5 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-[11px] sm:text-xs mono text-center max-w-xl';
-                banner.innerHTML = `DNF &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
+                banner.innerHTML = `DNF (${formatTimeMs(rawMs)}) &bull; Yours: <strong>${enteredSummary}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
             }
 
@@ -3294,7 +3273,7 @@
             banner.classList.remove('hidden');
 
             if (brokenRecords.length > 0) {
-                announceBrokenRecords(brokenRecords, false);
+                announceBrokenRecords(brokenRecords);
             } else {
                 document.getElementById('pbBanner').classList.add('hidden');
             }
@@ -3444,7 +3423,7 @@
                     spaceReadyToStart = true;
                     setTimerDisplayColor('text-emerald-400');
                     setStatusPill(
-                        appMode === '3bld' ? 'READY — RELEASE TO SCRAMBLE & START MEMO!' : 'READY — RELEASE TO START TIMER!',
+                        appMode === '3bld' ? 'READY — RELEASE TO START MEMO!' : 'READY — RELEASE TO START TIMER!',
                         'green'
                     );
                 }, 280);
@@ -3485,7 +3464,7 @@
                     setTimerDisplayColor('text-white');
                     setStatusPill(
                         appMode === '3bld'
-                            ? '3BLD READY — PRESS SCRAMBLE & MEMO TO START'
+                            ? '1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)'
                             : 'HOLD UNTIL GREEN TO START',
                         'neutral'
                     );
@@ -3959,7 +3938,7 @@
                 updateScrambleStartButtonUI();
                 document.getElementById('timerDisplay').textContent = '0.00';
                 setTimerDisplayColor('text-white');
-                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+                setStatusPill('1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)', 'neutral');
             }
             bldBufferPickMode = null;
             updateBldControlsUI();
@@ -3969,14 +3948,9 @@
         }
 
         function closeBldSettingsModal() {
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
             const m = document.getElementById('bldSettingsModal');
             m.classList.add('hidden');
             m.classList.remove('flex');
-            resetIosViewportLayout();
-            setTimeout(resetIosViewportLayout, 80);
         }
 
         function startBldBufferPick(type) {
@@ -4188,13 +4162,9 @@
         }
 
         function closeSessionModal() {
-            if (document.activeElement && typeof document.activeElement.blur === 'function') {
-                document.activeElement.blur();
-            }
             sessionModal.classList.add('hidden');
             sessionModal.classList.remove('flex');
             sessionModalAction = null;
-            resetIosViewportLayout();
         }
 
         document.getElementById('btnNewSession').addEventListener('click', () => openSessionModal('create'));
@@ -4349,17 +4319,20 @@
             if (!skipSave) saveUserSettings();
 
             const timerBlock = document.getElementById('timerBlock');
+            const stageWrapper = document.getElementById('stageWrapper');
             const liveMetricsRow = document.getElementById('liveMetricsRow');
             const bldMetricsRow = document.getElementById('bldMetricsRow');
             const timerOverlay = document.getElementById('timerModeOverlay');
             const controlsHint = document.getElementById('cubeControlsHint');
+            const btnScrambleStart = document.getElementById('btnScrambleStart');
+            const btnResetCube = document.getElementById('btnResetCube');
             const primaryActionGroup = document.getElementById('primaryActionGroup');
             const bottomRightSpacer = document.getElementById('bottomRightSpacer');
             const bottomHintEl = document.getElementById('bottomControlHintText');
             const standardFloatingCards = document.getElementById('standardFloatingCards');
+            const liveAveragesCard = document.getElementById('liveAveragesCard');
+            const scrambleNetCard = document.getElementById('scrambleNetCard');
             const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
-            const btnScrambleStart = document.getElementById('btnScrambleStart');
-            const btnResetCube = document.getElementById('btnResetCube');
 
             const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
             const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
@@ -4370,8 +4343,6 @@
 
             hidePostSolveBanners();
             updateScrambleStartButtonUI();
-
-            const stageWrapper = document.getElementById('stageWrapper');
 
             if (mode === '3d') {
                 timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all';
@@ -4393,12 +4364,14 @@
                         : 'Left Click: Twist &bull; Right Click: Rotate Cube &bull; Scroll: Zoom';
                 }
                 standardFloatingCards.className = 'hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto';
+                if (liveAveragesCard) liveAveragesCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg flex flex-col justify-between';
+                if (scrambleNetCard) scrambleNetCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg flex flex-col items-center justify-between';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 initSolvedCube();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
-                timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 py-3 pointer-events-none transition-all';
-                if (stageWrapper) stageWrapper.className = 'relative shrink-0 w-full flex items-end justify-center pb-1.5 lg:flex-1 lg:min-h-0 lg:my-1';
+                timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 pt-24 sm:pt-28 pointer-events-none transition-all';
+                if (stageWrapper) stageWrapper.className = 'absolute inset-x-2 sm:inset-x-4 top-[4.5rem] sm:top-[5.25rem] flex justify-center z-20 pointer-events-none';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4408,9 +4381,11 @@
                 controlsHint.classList.add('hidden');
                 btnScrambleStart.classList.add('hidden');
                 btnResetCube.classList.add('hidden');
-                primaryActionGroup.className = 'flex items-center gap-2 sm:gap-2.5 mx-auto shrink-0';
+                primaryActionGroup.className = 'flex items-center justify-center mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
-                standardFloatingCards.className = 'grid grid-cols-2 lg:flex lg:flex-col items-stretch lg:items-end gap-2.5 w-full max-w-sm lg:max-w-none lg:w-auto lg:absolute lg:right-1 lg:bottom-1 z-20 pointer-events-auto';
+                standardFloatingCards.className = 'grid grid-cols-2 gap-2.5 w-full max-w-sm sm:max-w-md z-20 pointer-events-auto';
+                if (liveAveragesCard) liveAveragesCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2 shadow-lg flex flex-col justify-between h-full';
+                if (scrambleNetCard) scrambleNetCard.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2 shadow-lg flex flex-col items-center justify-between h-full';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
                 const timerMainEl = document.getElementById('timerModeMainInstruction');
@@ -4450,7 +4425,8 @@
                         ? '1 or 2 Fingers: Rotate Cube &bull; Layer Twists Locked'
                         : 'Left/Right Click or Keys (x/y/z): Rotate Cube &bull; Scroll: Zoom &bull; Turns Locked';
                 }
-                standardFloatingCards.className = 'hidden';
+                standardFloatingCards.classList.remove('lg:flex');
+                standardFloatingCards.classList.add('hidden');
                 inspectionWrapper.classList.remove('hidden');
                 inspectionWrapper.classList.add('invisible', 'pointer-events-none');
                 updateBldControlsUI();
@@ -4503,7 +4479,7 @@
             hidePostSolveBanners();
             if (appMode === '3bld') {
                 setupSolvedBldOrientationCube();
-                setStatusPill('3BLD READY — PRESS SCRAMBLE & MEMO TO START', 'neutral');
+                setStatusPill('1 OR 2 FINGERS: ROTATE CUBE (TURNS LOCKED)', 'neutral');
             } else {
                 initSolvedCube();
                 setStatusPill('CUBE RESET TO SOLVED (WHITE TOP, GREEN FRONT)', 'neutral');
@@ -4540,7 +4516,7 @@
 
         /**
          * ============================================================================
-         * 14. INSTALL APP PROMPT & GUIDE (First Visit Only) + GITHUB UPDATE BUTTON
+         * 14. INSTALL APP PROMPT & GUIDE + GITHUB UPDATE BUTTON
          * ============================================================================
          */
         let deferredInstallPrompt = null;
@@ -4654,46 +4630,27 @@
         document.getElementById('closeInstallModalBtn').addEventListener('click', closeInstallModal);
         document.getElementById('closeInstallFooterBtn').addEventListener('click', closeInstallModal);
 
-        function resetIosViewportLayout() {
-            try {
-                window.scrollTo(0, 0);
-                if (document.documentElement) document.documentElement.scrollTop = 0;
-                if (document.body) document.body.scrollTop = 0;
-                document.documentElement.style.height = '100dvh';
-                document.body.style.height = '100dvh';
-            } catch (e) {}
-        }
-
         function applyStandaloneSafeArea() {
             const header = document.getElementById('appHeader');
             if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 32px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 18px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 22px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 18px)';
                 }
             }
-            resetIosViewportLayout();
         }
 
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', () => {
-                if (!document.activeElement || (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) {
-                    resetIosViewportLayout();
-                }
-            });
-            window.visualViewport.addEventListener('scroll', () => {
-                if (!document.activeElement || (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) {
-                    resetIosViewportLayout();
-                }
-            });
+        function resetIosViewportLayout() {
+            window.scrollTo(0, 0);
+            document.documentElement.scrollTop = 0;
+            document.body.scrollTop = 0;
+            document.documentElement.style.height = '100vh';
+            document.body.style.height = '100vh';
+            applyStandaloneSafeArea();
         }
 
-        window.addEventListener('focusout', () => {
-            setTimeout(resetIosViewportLayout, 60);
-        });
-
-        window.addEventListener('resize', applyStandaloneSafeArea);
+        window.addEventListener('resize', resetIosViewportLayout);
 
         function animateLoop(now) {
             render3DCube(now);
@@ -4735,19 +4692,13 @@
                 saveAllSessions();
                 saveUserSettings();
 
-                if (manualTrigger) {
-                    if ('caches' in window) {
-                        const cacheNames = await caches.keys();
-                        await Promise.all(cacheNames.map(name => caches.delete(name)));
-                    }
-                    if ('serviceWorker' in navigator) {
-                        const regs = await navigator.serviceWorker.getRegistrations();
-                        await Promise.all(regs.map(r => r.unregister()));
-                    }
+                if (manualTrigger && 'caches' in window) {
+                    const cacheNames = await caches.keys();
+                    await Promise.all(cacheNames.map(name => caches.delete(name)));
                 }
 
                 const cleanPath = window.location.pathname || './';
-                const url = `${cleanPath}?nocache=${Date.now()}`;
+                const url = `${cleanPath}?t=${Date.now()}`;
                 const res = await fetch(url, {
                     cache: 'no-store',
                     headers: {
@@ -4767,18 +4718,17 @@
                 const latestSig = computeQuickHash(latestHtml);
                 const versionMatch = latestHtml.match(/const APP_VERSION\s*=\s*['"]([^'"]+)['"]/);
                 const remoteVersion = versionMatch ? versionMatch[1] : APP_VERSION;
-                const versionChanged = remoteVersion !== APP_VERSION;
 
                 if (isInitial || !initialPageSignature) {
                     initialPageSignature = latestSig;
                     const storedSig = sessionStorage.getItem('lc_cuber_loaded_sig');
-                    if (versionChanged || (storedSig && storedSig !== latestSig)) {
+                    if (storedSig && storedSig !== latestSig) {
                         sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
                         window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
                         return;
                     }
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
-                } else if (versionChanged || latestSig !== initialPageSignature) {
+                } else if (latestSig !== initialPageSignature) {
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
                     if (manualTrigger) {
                         showToast(`Updating to ${remoteVersion} — preserving all solves & settings...`);
@@ -4838,7 +4788,7 @@
                 userZoom = DEFAULT_ZOOM;
             }
 
-            applyStandaloneSafeArea();
+            resetIosViewportLayout();
             updateInstallButtonVisibility();
 
             initSolvedCube();
