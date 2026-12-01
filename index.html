@@ -178,7 +178,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.8.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.0</span>
+                    <span id="appVersionBadge" title="Current Version (v1.8.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.1</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -247,7 +247,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.0</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.1</span>
             </button>
         </div>
     </header>
@@ -351,7 +351,7 @@
             </div>
         </aside>
 
-        <!-- RIGHT COLUMN: MAIN STAGE (Direct positioning parent for draggable cards) -->
+        <!-- RIGHT COLUMN: MAIN STAGE -->
         <section id="rightStageSection" class="flex-1 panel-card rounded-2xl relative flex flex-col items-center justify-between p-2.5 sm:p-4 overflow-hidden min-w-0">
 
             <!-- TOP SCRAMBLE BAR -->
@@ -527,6 +527,33 @@
 
     <!-- TOAST NOTIFICATION BANNER -->
     <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl pointer-events-none text-center max-w-[90vw]"></div>
+
+    <!-- CONFIRM DELETE LAST SOLVE MODAL (Triggered by Swipe on Timer) -->
+    <div id="confirmDeleteLastModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
+        <div class="panel-card rounded-2xl max-w-sm w-full p-5 border border-rose-500/40 shadow-2xl cursor-default">
+            <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-white">Delete Last Solve?</h3>
+                    <p class="text-[11px] text-slate-400">Are you sure you want to remove this time?</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 my-3.5 text-center">
+                <div id="confirmDeleteTimeDisplay" class="mono text-2xl font-extrabold text-rose-300">0.00</div>
+                <div id="confirmDeleteScrambleDisplay" class="mono text-[10px] text-slate-400 mt-1 break-words"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+                <button id="btnCancelDeleteLast" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">Cancel</button>
+                <button id="btnConfirmDeleteLast" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white shadow-lg shadow-rose-600/20">Delete</button>
+            </div>
+        </div>
+    </div>
 
     <!-- 3BLD SETTINGS MODAL -->
     <div id="bldSettingsModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 sm:p-6 cursor-pointer">
@@ -875,7 +902,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.8.0';
+        const APP_VERSION = 'v1.8.1';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -3144,6 +3171,34 @@
             delBtn.disabled = isBusy || !session || session.solves.length === 0;
         }
 
+        function openConfirmDeleteLastModal() {
+            if (timerState === 'solving' || timerState === 'inspecting' || timerState === 'bld_verifying') {
+                return false;
+            }
+            const session = getActiveSession();
+            if (!session || session.solves.length === 0) {
+                showToast('No solve to delete');
+                return false;
+            }
+            const latest = session.solves[0];
+            const effMs = latest.penalty === '+2' ? latest.rawMs + 2000 : latest.rawMs;
+            const timeLabel = formatTimeMs(effMs, latest.penalty);
+
+            document.getElementById('confirmDeleteTimeDisplay').textContent = timeLabel;
+            document.getElementById('confirmDeleteScrambleDisplay').textContent = latest.scramble || '';
+
+            const modal = document.getElementById('confirmDeleteLastModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            return true;
+        }
+
+        function closeConfirmDeleteLastModal() {
+            const modal = document.getElementById('confirmDeleteLastModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         function deleteLatestSolveInSession() {
             if (timerState === 'solving' || timerState === 'inspecting' || timerState === 'bld_verifying') {
                 return false;
@@ -3171,6 +3226,12 @@
             showToast(`Deleted solve: ${deletedLabel}`, 2000);
             return true;
         }
+
+        document.getElementById('btnCancelDeleteLast').addEventListener('click', closeConfirmDeleteLastModal);
+        document.getElementById('btnConfirmDeleteLast').addEventListener('click', () => {
+            closeConfirmDeleteLastModal();
+            deleteLatestSolveInSession();
+        });
 
         function updateScrambleStartButtonUI() {
             const btn = document.getElementById('btnScrambleStart');
@@ -3750,6 +3811,7 @@
             if (appMode !== 'timer' && appMode !== '3bld') return;
             if (timerState === 'bld_verifying' || bldBufferPickMode) return;
             if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) return;
+            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
             unlockAudioAndSpeech();
 
             if (timerState === 'solving') {
@@ -3831,15 +3893,36 @@
             return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow, #cubeStyleSwitcher, #timerModeOverlay, .draggable-stage-card'));
         }
 
-        function cancelPendingStackmatHold() {
+        function abortTouchHoldForSwipe(meta) {
             if (spaceHoldTimer) {
                 clearTimeout(spaceHoldTimer);
                 spaceHoldTimer = null;
             }
             spaceReadyToStart = false;
             spaceTriggeredInspection = false;
-            if (timerState === 'idle') {
+
+            if (meta && meta.startedIdle && timerState === 'inspecting') {
+                if (inspectionInterval) {
+                    clearInterval(inspectionInterval);
+                    inspectionInterval = null;
+                }
+                inspectionPenalty = null;
+                timerState = 'idle';
+                updateScrambleStartButtonUI();
+            }
+
+            const timerEl = document.getElementById('timerDisplay');
+            if (timerEl && meta && meta.prevTimerText) {
+                timerEl.textContent = meta.prevTimerText;
+                timerEl.className = meta.prevTimerClass;
+            } else {
                 setTimerDisplayColor('text-white');
+            }
+
+            const pillEl = document.getElementById('statusPill');
+            if (pillEl && meta && meta.prevPillText) {
+                pillEl.textContent = meta.prevPillText;
+                pillEl.className = meta.prevPillClass;
             }
         }
 
@@ -3847,22 +3930,29 @@
             const timerEl = document.getElementById('timerDisplay');
             if (!timerEl) return false;
             const rect = timerEl.getBoundingClientRect();
-            const padY = 48;
+            const padY = 95;
             return clientY >= (rect.top - padY) && clientY <= (rect.bottom + padY);
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
             if (appMode !== 'timer') return;
+            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
             if (activeTimerTouchId !== null) return;
             const touch = e.changedTouches[0];
             activeTimerTouchId = touch.identifier;
+            const timerEl = document.getElementById('timerDisplay');
+            const pillEl = document.getElementById('statusPill');
             timerTouchSwipeMeta = {
                 startX: touch.clientX,
                 startY: touch.clientY,
                 startedIdle: timerState === 'idle',
                 nearDigits: isNearTimerDigitsZone(touch.clientY),
+                prevTimerText: timerEl ? timerEl.textContent : '0.00',
+                prevTimerClass: timerEl ? timerEl.className : '',
+                prevPillText: pillEl ? pillEl.textContent : '',
+                prevPillClass: pillEl ? pillEl.className : '',
                 swiped: false
             };
             handleStackmatPressDown();
@@ -3879,13 +3969,13 @@
                     if (
                         timerTouchSwipeMeta.startedIdle &&
                         timerTouchSwipeMeta.nearDigits &&
-                        Math.abs(dx) >= 55 &&
-                        Math.abs(dx) > Math.abs(dy) * 1.4
+                        Math.abs(dx) >= 32 &&
+                        Math.abs(dx) > Math.abs(dy) * 1.1
                     ) {
                         e.preventDefault();
                         timerTouchSwipeMeta.swiped = true;
-                        cancelPendingStackmatHold();
-                        deleteLatestSolveInSession();
+                        abortTouchHoldForSwipe(timerTouchSwipeMeta);
+                        openConfirmDeleteLastModal();
                     }
                     break;
                 }
@@ -3923,6 +4013,7 @@
         rightStageSection.addEventListener('mousedown', (e) => {
             if (appMode !== 'timer') return;
             if (e.button !== 0) return;
+            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
             handleStackmatPressDown();
@@ -3936,6 +4027,17 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) {
+                if (e.code === 'Escape') {
+                    e.preventDefault();
+                    closeConfirmDeleteLastModal();
+                } else if (e.code === 'Enter') {
+                    e.preventDefault();
+                    closeConfirmDeleteLastModal();
+                    deleteLatestSolveInSession();
+                }
+                return;
+            }
             if (!document.getElementById('bldMemoModal').classList.contains('hidden')) return;
             if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) {
                 if (e.code === 'Escape') closeBldSettingsModal();
@@ -4905,6 +5007,7 @@
         document.getElementById('closeKeymapBtn').addEventListener('click', closeKeymapModal);
         document.getElementById('closeKeymapFooterBtn').addEventListener('click', closeKeymapModal);
 
+        bindModalBackdropDismiss('confirmDeleteLastModal', closeConfirmDeleteLastModal);
         bindModalBackdropDismiss('bldSettingsModal', closeBldSettingsModal);
         bindModalBackdropDismiss('bldMemoModal', () => closeBldMemoModalAndRecord(true));
         bindModalBackdropDismiss('keymapModal', closeKeymapModal);
