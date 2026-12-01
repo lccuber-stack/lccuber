@@ -178,7 +178,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.7.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.7.1</span>
+                    <span id="appVersionBadge" title="Current Version (v1.7.2 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.7.2</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -247,12 +247,12 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.7.1</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.7.2</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN WORKSPACE (Fills full screen cleanly with clear bottom safe area on iPhone & iPad) -->
+    <!-- MAIN WORKSPACE -->
     <main class="flex-1 flex gap-3 px-2 pt-3.5 pb-[max(env(safe-area-inset-bottom,6px),4px)] md:p-3.5 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
@@ -872,7 +872,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.7.1';
+        const APP_VERSION = 'v1.7.2';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2363,8 +2363,8 @@
             const padTop = window.innerWidth < 640 ? 10 : 14;
             const bottomClearance = mode === 'timer' ? 76 : 70;
 
-            const cardW = cRect.width || cardEl.offsetWidth || 120;
-            const cardH = cRect.height || cardEl.offsetHeight || 96;
+            const cardW = Math.max(88, cRect.width || cardEl.offsetWidth || 120);
+            const cardH = Math.max(72, cRect.height || cardEl.offsetHeight || 96);
 
             const minLeft = padX;
             const maxLeft = Math.max(minLeft, sRect.width - cardW - padX);
@@ -2420,6 +2420,8 @@
             cardEl.style.right = 'auto';
             cardEl.style.bottom = 'auto';
             cardEl.style.margin = '0';
+            cardEl.style.opacity = '1';
+            cardEl.style.visibility = 'visible';
         }
 
         function applyAllStageCardPositions(mode = appMode) {
@@ -2433,10 +2435,24 @@
             const stageEl = document.getElementById('rightStageSection');
             if (!stageEl || !cardEl) return;
 
+            if (appMode === '3d') {
+                cardEl.classList.remove('hidden');
+                cardEl.classList.add('flex');
+            }
+
             const sRect = stageEl.getBoundingClientRect();
             const cRect = cardEl.getBoundingClientRect();
-            const startLeft = cRect.left - sRect.left;
-            const startTop = cRect.top - sRect.top;
+            const bounds = getStageBoundsForCard(cardEl, appMode);
+
+            let startLeft = (cRect.width > 0 && cRect.height > 0)
+                ? (cRect.left - sRect.left)
+                : getDefaultCardPosition(cardEl, appMode).left;
+            let startTop = (cRect.width > 0 && cRect.height > 0)
+                ? (cRect.top - sRect.top)
+                : getDefaultCardPosition(cardEl, appMode).top;
+
+            startLeft = Math.min(bounds.maxLeft, Math.max(bounds.minLeft, startLeft));
+            startTop = Math.min(bounds.maxTop, Math.max(bounds.minTop, startTop));
 
             cardEl.style.position = 'absolute';
             cardEl.style.left = `${Math.round(startLeft)}px`;
@@ -2444,6 +2460,8 @@
             cardEl.style.right = 'auto';
             cardEl.style.bottom = 'auto';
             cardEl.style.margin = '0';
+            cardEl.style.opacity = '1';
+            cardEl.style.visibility = 'visible';
             cardEl.classList.add('is-dragging');
 
             cardDragState = {
@@ -2473,6 +2491,8 @@
 
             cardEl.style.left = `${Math.round(nextLeft)}px`;
             cardEl.style.top = `${Math.round(nextTop)}px`;
+            cardEl.style.opacity = '1';
+            cardEl.style.visibility = 'visible';
         }
 
         function endStageCardDrag() {
