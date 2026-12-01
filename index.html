@@ -170,18 +170,36 @@
 <body class="flex flex-col h-dvh w-screen overflow-hidden">
 
     <!-- TOP NAVIGATION HEADER -->
-    <header id="appHeader" class="app-header shrink-0 px-2 sm:px-4 border-b border-slate-800 bg-[#080c17] flex items-center justify-between gap-1.5">
-        <!-- Brand Logo + Semantic Version Badge -->
-        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700 object-cover" />
-            <div class="hidden sm:block">
+    <header id="appHeader" class="app-header shrink-0 px-1.5 sm:px-4 border-b border-slate-800 bg-[#080c17] flex items-center justify-between gap-1 sm:gap-1.5">
+        <!-- Brand Logo + Round Player Profile Button + Round High Score Trophy Button -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-slate-700 object-cover shrink-0" />
+            <div class="hidden lg:block mr-0.5">
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.8.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.4</span>
+                    <span id="appVersionBadge" title="Current Version (v1.9.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.9.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
+
+            <!-- Round Player Profile Button (Half-Body Silhouette + Confirmed Active Player Badge) -->
+            <button id="btnOpenPlayerModal" type="button" title="Switch or Confirm Player Profile" aria-label="Player Profile" class="relative h-8 sm:h-9 px-2 sm:px-2.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500/60 text-slate-200 flex items-center gap-1.5 transition-colors shrink-0">
+                <span class="relative flex items-center justify-center">
+                    <svg class="w-4 h-4 text-sky-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2.25c-4.136 0-7.5 2.462-7.5 5.5 0 .69.56 1.25 1.25 1.25h12.5c.69 0 1.25-.56 1.25-1.25 0-3.038-3.364-5.5-7.5-5.5z"/>
+                    </svg>
+                    <span id="playerConfirmedDot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-slate-900"></span>
+                </span>
+                <span id="activePlayerChipLabel" class="hidden sm:inline text-[11px] font-bold text-emerald-300 max-w-[5.25rem] truncate">Player 1</span>
+            </button>
+
+            <!-- Round High Score Trophy Button -->
+            <button id="btnOpenHighScoreModal" type="button" title="Top 10 High Scores by Category" aria-label="High Scores" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-400/60 text-amber-400 flex items-center justify-center transition-colors shrink-0">
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 3a1 1 0 00-1 1v2.5A4.5 4.5 0 008.76 10.92 5.002 5.002 0 0011 13.86V17H8a1 1 0 00-.894.553l-1 2A1 1 0 007 21h10a1 1 0 00.894-1.447l-1-2A1 1 0 0016 17h-3v-3.14a5.002 5.002 0 002.24-2.94A4.5 4.5 0 0019 6.5V4a1 1 0 00-1-1H6zm-1 3.5V5h1v3.78A2.502 2.502 0 015 6.5zm14 0a2.502 2.502 0 01-1 2.28V5h1v1.5z"/>
+                </svg>
+            </button>
         </div>
 
         <!-- Mode Switcher -->
@@ -190,29 +208,29 @@
                 <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                 </svg>
-                <span class="hidden sm:inline">Install App</span>
+                <span class="hidden xl:inline">Install App</span>
             </button>
 
             <div class="flex items-center bg-slate-900 p-0.5 sm:p-1 rounded-xl border border-slate-800 shrink-0">
-                <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white">
-                    <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="mode3dBtn" type="button" class="flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors bg-blue-600 text-white">
+                    <svg class="w-3.5 h-3.5 hidden md:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1.73-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/>
                     </svg>
-                    <span>3D<span class="hidden sm:inline"> Cube</span></span>
+                    <span>3D<span class="hidden md:inline"> Cube</span></span>
                 </button>
-                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
-                    <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="modeTimerBtn" type="button" class="flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
+                    <svg class="w-3.5 h-3.5 hidden md:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="12" cy="13" r="8"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2.5 2.5M9 2h6"/>
                     </svg>
                     <span>Timer</span>
                 </button>
-                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
-                    <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <button id="mode3bldBtn" type="button" class="flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors text-slate-400 hover:text-white">
+                    <svg class="w-3.5 h-3.5 hidden md:inline" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
                     </svg>
-                    <span>3BLD<span class="hidden sm:inline"> Memo</span></span>
+                    <span>3BLD<span class="hidden md:inline"> Memo</span></span>
                 </button>
             </div>
         </div>
@@ -234,7 +252,7 @@
                 </div>
             </label>
 
-            <button id="openKeymapBtn" type="button" class="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition-colors">
+            <button id="openKeymapBtn" type="button" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-semibold text-slate-200 transition-colors">
                 <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <rect x="2" y="4" width="20" height="16" rx="2"/>
                     <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/>
@@ -242,12 +260,12 @@
                 Keymap
             </button>
 
-            <button id="btnCheckUpdate" type="button" title="Fetch Latest Version from GitHub (Preserves all local solves & settings)" class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-semibold text-sky-400 transition-colors">
+            <button id="btnCheckUpdate" type="button" title="Fetch Latest Version from GitHub (Preserves all local players, high scores & solves)" class="flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-xs font-semibold text-sky-400 transition-colors">
                 <svg id="updateIconSvg" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.4</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.9.0</span>
             </button>
         </div>
     </header>
@@ -274,9 +292,12 @@
             <!-- SESSION STATISTICS CARD -->
             <div class="panel-card rounded-2xl p-3.5 flex flex-col gap-2.5 shrink-0">
                 <div class="flex flex-col gap-2 pb-2.5 border-b border-slate-800/90">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session</span>
-                        <div class="flex items-center gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Session</span>
+                            <span id="sidebarPlayerBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 truncate max-w-[6.5rem]">Player 1</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
                             <button id="btnNewSession" type="button" title="Create New Session" class="px-2 py-0.5 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/30 text-[10px] font-bold transition">+ New</button>
                             <button id="btnRenameSession" type="button" title="Rename Current Session" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[10px] font-semibold transition">Rename</button>
                             <button id="btnDeleteSession" type="button" title="Delete Current Session" class="px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 text-[10px] font-semibold transition">Delete</button>
@@ -467,7 +488,7 @@
                 </div>
             </div>
 
-            <!-- STAGE-CENTERED TOAST NOTIFICATION BANNER (Always centered with the timer & stage controls on iPhone, iPad & desktop) -->
+            <!-- STAGE-CENTERED TOAST NOTIFICATION BANNER -->
             <div class="absolute inset-x-3 bottom-13 sm:bottom-14 flex justify-center pointer-events-none z-50">
                 <div id="toastBanner" class="hidden px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl text-center max-w-[90%]"></div>
             </div>
@@ -530,6 +551,110 @@
         </section>
     </main>
 
+    <!-- PLAYER PROFILE MODAL (Multi-Player Save per Name) -->
+    <div id="playerProfileModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
+        <div class="panel-card rounded-2xl max-w-md w-full p-5 border border-emerald-500/40 shadow-2xl cursor-default max-h-[90dvh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 12a4.5 4.5 0 100-9 4.5 4.5 0 000 9zm0 2.25c-4.136 0-7.5 2.462-7.5 5.5 0 .69.56 1.25 1.25 1.25h12.5c.69 0 1.25-.56 1.25-1.25 0-3.038-3.364-5.5-7.5-5.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Player Profile</h3>
+                        <p class="text-[11px] text-slate-400">Each player name keeps its own saved sessions &amp; settings</p>
+                    </div>
+                </div>
+                <button id="closePlayerModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Active Confirmed Player Status Banner -->
+            <div class="mt-3.5 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/35 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span class="text-xs text-slate-300">Active player:</span>
+                    <strong id="modalConfirmedPlayerName" class="text-xs sm:text-sm font-extrabold text-emerald-300 truncate">Player 1</strong>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">Confirmed</span>
+            </div>
+
+            <!-- Enter or Switch Player Name Form -->
+            <div class="mt-3.5 shrink-0">
+                <label for="playerNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Enter Player Name (New or Existing)</label>
+                <div class="flex items-center gap-2">
+                    <input id="playerNameInput" type="text" maxlength="24" autocomplete="off" placeholder="Type name (e.g. Alex)..." class="flex-1 bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none" />
+                    <button id="btnConfirmPlayerName" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition shrink-0 shadow-lg shadow-emerald-500/20">
+                        Confirm
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">Entering an existing name automatically loads that player's save.</p>
+            </div>
+
+            <!-- Saved Players List -->
+            <div class="mt-4 flex-1 min-h-0 flex flex-col">
+                <div class="flex items-center justify-between mb-1.5 shrink-0">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Saved Players on This Device</span>
+                    <span id="savedPlayersCountBadge" class="mono text-[10px] text-slate-400">1 player</span>
+                </div>
+                <div id="savedPlayersListContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1 max-h-48">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-3 mt-3 border-t border-slate-800 shrink-0">
+                <button id="closePlayerFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIGH SCORES MODAL (Shared Top 10 Across All Players per Category) -->
+    <div id="highScoreModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
+        <div class="panel-card rounded-2xl max-w-lg w-full p-5 border border-amber-500/40 shadow-2xl cursor-default max-h-[90dvh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 3a1 1 0 00-1 1v2.5A4.5 4.5 0 008.76 10.92 5.002 5.002 0 0011 13.86V17H8a1 1 0 00-.894.553l-1 2A1 1 0 007 21h10a1 1 0 00.894-1.447l-1-2A1 1 0 0016 17h-3v-3.14a5.002 5.002 0 002.24-2.94A4.5 4.5 0 0019 6.5V4a1 1 0 00-1-1H6zm-1 3.5V5h1v3.78A2.502 2.502 0 015 6.5zm14 0a2.502 2.502 0 01-1 2.28V5h1v1.5z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Overall Top 10 High Scores</h3>
+                        <p class="text-[11px] text-slate-400">Shared leaderboard across all players on this device</p>
+                    </div>
+                </div>
+                <button id="closeHighScoreModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 5 Category Tabs -->
+            <div class="grid grid-cols-5 gap-1 bg-slate-900/95 p-1 rounded-xl border border-slate-800 my-3.5 text-[10px] sm:text-xs font-bold shrink-0">
+                <button type="button" data-hs-cat="3d" class="hs-cat-tab py-1.5 px-1 rounded-lg bg-amber-500 text-slate-950 transition truncate">3D Cube</button>
+                <button type="button" data-hs-cat="timer" class="hs-cat-tab py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition truncate">Timer</button>
+                <button type="button" data-hs-cat="3bld_all" class="hs-cat-tab py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition truncate">3BLD All</button>
+                <button type="button" data-hs-cat="3bld_corners" class="hs-cat-tab py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition truncate">Corners</button>
+                <button type="button" data-hs-cat="3bld_edges" class="hs-cat-tab py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition truncate">Edges</button>
+            </div>
+
+            <!-- Top 10 Leaderboard List -->
+            <div id="highScoreListContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-[14rem]">
+                <!-- Populated via JS -->
+            </div>
+
+            <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-800 shrink-0">
+                <span id="highScoreCategorySubtitle" class="text-[11px] text-slate-400 font-medium">Top 10 Fastest — 3D Cube</span>
+                <button id="closeHighScoreFooterBtn" type="button" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">Close</button>
+            </div>
+        </div>
+    </div>
+
     <!-- CONFIRM DELETE LAST SOLVE MODAL (Triggered by Swipe on Timer or Round Trash Button) -->
     <div id="confirmDeleteLastModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-sm w-full p-5 border border-rose-500/40 shadow-2xl cursor-default">
@@ -563,7 +688,7 @@
             <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
                 <div>
                     <h3 class="text-base font-bold text-white">3BLD Memo Settings</h3>
-                    <p class="text-xs text-slate-400 mt-0.5">Saved locally across updates &amp; sessions</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Saved per player across updates &amp; sessions</p>
                 </div>
                 <button id="closeBldSettingsBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -843,7 +968,7 @@
                     <img src="apple-touch-icon.png" onerror="this.onerror=null;this.src='https://placehold.co/64x64/1e293b/38bdf8?text=LC'" alt="LC Cuber" class="w-8 h-8 rounded-xl border border-slate-700 object-cover" />
                     <div>
                         <h3 class="text-base font-bold text-white">Install LC Cuber App</h3>
-                        <p class="text-[11px] text-slate-400">Run full-screen with saved local solves &amp; settings</p>
+                        <p class="text-[11px] text-slate-400">Run full-screen with saved local players, high scores &amp; solves</p>
                     </div>
                 </div>
                 <button id="closeInstallModalBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
@@ -904,8 +1029,17 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.8.4';
-        const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
+        const APP_VERSION = 'v1.9.0';
+        const PLAYERS_STORAGE_KEY = 'lc_cuber_players_v1';
+        const PLAYERS_BACKUP_KEY = 'lc_cuber_players_v1_backup';
+        const HIGHSCORES_STORAGE_KEY = 'lc_cuber_highscores_v1';
+        const HIGHSCORES_BACKUP_KEY = 'lc_cuber_highscores_v1_backup';
+
+        // Legacy single-player keys (migrated automatically on first launch so nothing is ever lost)
+        const LEGACY_SETTINGS_KEY = 'lc_cube_settings_v1';
+        const LEGACY_SESSIONS_KEY = 'lc_cuber_sessions_v2';
+        const LEGACY_SESSIONS_BACKUP_KEY = 'lc_cuber_sessions_v2_backup';
+        const LEGACY_V1_KEY = 'lc_cuber_solves_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
         const DEFAULT_USER_SETTINGS = {
@@ -928,13 +1062,60 @@
             bldEdgeBuffer: { face: 'D', r: 0, c: 1 }
         };
 
-        let savedSettings = {
-            ...DEFAULT_USER_SETTINGS,
-            floatingCardPositions: {
-                '3d': { liveAverages: null, scrambleNet: null },
-                'timer': { liveAverages: null, scrambleNet: null }
-            }
+        const HIGHSCORE_CATEGORIES = [
+            { id: '3d', label: '3D Cube' },
+            { id: 'timer', label: 'Timer' },
+            { id: '3bld_all', label: '3BLD Memo (All)' },
+            { id: '3bld_corners', label: '3BLD Corners' },
+            { id: '3bld_edges', label: '3BLD Edges' }
+        ];
+
+        function createEmptyHighScoresMap() {
+            return {
+                '3d': [],
+                'timer': [],
+                '3bld_all': [],
+                '3bld_corners': [],
+                '3bld_edges': []
+            };
+        }
+
+        let playersStore = {
+            activePlayerKey: 'player 1',
+            players: {}
         };
+        let highScoresStore = createEmptyHighScoresMap();
+        let activeHighScoreCategory = '3d';
+        let storeLoadedFromDisk = false;
+
+        let savedSettings = createDefaultSettingsObj();
+        let sessionsData = {
+            activeSessionId: 'default',
+            sessions: [
+                { id: 'default', name: 'Session 1', solves: [] }
+            ]
+        };
+        let sessionsLoadedFromDisk = false;
+
+        function createDefaultSettingsObj() {
+            return {
+                ...DEFAULT_USER_SETTINGS,
+                floatingCardPositions: {
+                    '3d': { liveAverages: null, scrambleNet: null },
+                    'timer': { liveAverages: null, scrambleNet: null }
+                },
+                bldCornerBuffer: { ...DEFAULT_USER_SETTINGS.bldCornerBuffer },
+                bldEdgeBuffer: { ...DEFAULT_USER_SETTINGS.bldEdgeBuffer }
+            };
+        }
+
+        function normalizePlayerKey(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function formatCleanPlayerName(name) {
+            return String(name || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+        }
 
         function sanitizeCardCoord(pt) {
             if (!pt || typeof pt !== 'object') return null;
@@ -943,44 +1124,315 @@
             return { left: pt.left, top: pt.top };
         }
 
-        function loadUserSettings() {
-            try {
-                const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        const rawEdgeBuf = parsed.bldEdgeBuffer;
-                        const isLegacyDefaultUf = rawEdgeBuf && rawEdgeBuf.face === 'U' && rawEdgeBuf.r === 2 && rawEdgeBuf.c === 1;
-                        const rawPos = parsed.floatingCardPositions || {};
-                        savedSettings = {
-                            ...DEFAULT_USER_SETTINGS,
-                            ...parsed,
-                            cubeStyle: parsed.cubeStyle === 'gan' ? 'gan' : 'classic',
-                            timerHintHidden: Boolean(parsed.timerHintHidden),
-                            floatingCardPositions: {
-                                '3d': {
-                                    liveAverages: sanitizeCardCoord(rawPos['3d'] && rawPos['3d'].liveAverages),
-                                    scrambleNet: sanitizeCardCoord(rawPos['3d'] && rawPos['3d'].scrambleNet)
-                                },
-                                'timer': {
-                                    liveAverages: sanitizeCardCoord(rawPos['timer'] && rawPos['timer'].liveAverages),
-                                    scrambleNet: sanitizeCardCoord(rawPos['timer'] && rawPos['timer'].scrambleNet)
-                                }
-                            },
-                            bldCornerBuffer: {
-                                ...DEFAULT_USER_SETTINGS.bldCornerBuffer,
-                                ...(parsed.bldCornerBuffer || {})
-                            },
-                            bldEdgeBuffer: isLegacyDefaultUf
-                                ? { ...DEFAULT_USER_SETTINGS.bldEdgeBuffer }
-                                : {
-                                    ...DEFAULT_USER_SETTINGS.bldEdgeBuffer,
-                                    ...(rawEdgeBuf || {})
-                                }
-                        };
+        function normalizeSettingsObject(parsed) {
+            const base = createDefaultSettingsObj();
+            if (!parsed || typeof parsed !== 'object') return base;
+            const rawEdgeBuf = parsed.bldEdgeBuffer;
+            const isLegacyDefaultUf = rawEdgeBuf && rawEdgeBuf.face === 'U' && rawEdgeBuf.r === 2 && rawEdgeBuf.c === 1;
+            const rawPos = parsed.floatingCardPositions || {};
+            return {
+                ...base,
+                ...parsed,
+                cubeStyle: parsed.cubeStyle === 'gan' ? 'gan' : 'classic',
+                timerHintHidden: Boolean(parsed.timerHintHidden),
+                floatingCardPositions: {
+                    '3d': {
+                        liveAverages: sanitizeCardCoord(rawPos['3d'] && rawPos['3d'].liveAverages),
+                        scrambleNet: sanitizeCardCoord(rawPos['3d'] && rawPos['3d'].scrambleNet)
+                    },
+                    'timer': {
+                        liveAverages: sanitizeCardCoord(rawPos['timer'] && rawPos['timer'].liveAverages),
+                        scrambleNet: sanitizeCardCoord(rawPos['timer'] && rawPos['timer'].scrambleNet)
+                    }
+                },
+                bldCornerBuffer: {
+                    ...DEFAULT_USER_SETTINGS.bldCornerBuffer,
+                    ...(parsed.bldCornerBuffer || {})
+                },
+                bldEdgeBuffer: isLegacyDefaultUf
+                    ? { ...DEFAULT_USER_SETTINGS.bldEdgeBuffer }
+                    : {
+                        ...DEFAULT_USER_SETTINGS.bldEdgeBuffer,
+                        ...(rawEdgeBuf || {})
+                    }
+            };
+        }
+
+        function getCategoryFromSolve(solve) {
+            if (!solve) return null;
+            const m = String(solve.mode || '');
+            if (m === '3D') return '3d';
+            if (m === 'Timer') return 'timer';
+            if (m.startsWith('3BLD')) {
+                if (solve.bldMeta && solve.bldMeta.scope) {
+                    if (solve.bldMeta.scope === 'corners') return '3bld_corners';
+                    if (solve.bldMeta.scope === 'edges') return '3bld_edges';
+                    return '3bld_all';
+                }
+                if (m.includes('Corners')) return '3bld_corners';
+                if (m.includes('Edges')) return '3bld_edges';
+                return '3bld_all';
+            }
+            return null;
+        }
+
+        function countTotalSolvesAcrossAllPlayers(pStore) {
+            if (!pStore || !pStore.players || typeof pStore.players !== 'object') return 0;
+            let total = 0;
+            for (const p of Object.values(pStore.players)) {
+                if (p && p.sessionsData && Array.isArray(p.sessionsData.sessions)) {
+                    for (const s of p.sessionsData.sessions) {
+                        if (Array.isArray(s.solves)) total += s.solves.length;
                     }
                 }
+            }
+            return total;
+        }
+
+        function countTotalHighScores(hsMap) {
+            if (!hsMap || typeof hsMap !== 'object') return 0;
+            let total = 0;
+            for (const cat of HIGHSCORE_CATEGORIES) {
+                if (Array.isArray(hsMap[cat.id])) total += hsMap[cat.id].length;
+            }
+            return total;
+        }
+
+        function persistPlayersAndHighScores(force = false) {
+            if (!storeLoadedFromDisk && !force) return;
+            try {
+                const pSerialized = JSON.stringify(playersStore);
+                localStorage.setItem(PLAYERS_STORAGE_KEY, pSerialized);
+                if (Object.keys(playersStore.players).length > 0) {
+                    localStorage.setItem(PLAYERS_BACKUP_KEY, pSerialized);
+                }
+
+                const hsSerialized = JSON.stringify(highScoresStore);
+                localStorage.setItem(HIGHSCORES_STORAGE_KEY, hsSerialized);
+                if (countTotalHighScores(highScoresStore) > 0) {
+                    localStorage.setItem(HIGHSCORES_BACKUP_KEY, hsSerialized);
+                }
             } catch (e) {}
+        }
+
+        function rebuildHighScoresFromAllPlayers() {
+            const rebuilt = createEmptyHighScoresMap();
+            for (const player of Object.values(playersStore.players)) {
+                if (!player || !player.sessionsData || !Array.isArray(player.sessionsData.sessions)) continue;
+                const pName = player.displayName || 'Player 1';
+                for (const sess of player.sessionsData.sessions) {
+                    if (!Array.isArray(sess.solves)) continue;
+                    for (const solve of sess.solves) {
+                        if (!solve || solve.penalty === 'DNF') continue;
+                        const cat = getCategoryFromSolve(solve);
+                        if (!cat || !rebuilt[cat]) continue;
+                        const effMs = solve.penalty === '+2' ? solve.rawMs + 2000 : solve.rawMs;
+                        if (!Number.isFinite(effMs) || effMs <= 0) continue;
+                        rebuilt[cat].push({
+                            solveId: solve.id,
+                            playerName: pName,
+                            effectiveMs: effMs,
+                            rawMs: solve.rawMs,
+                            penalty: solve.penalty || null,
+                            scramble: solve.scramble || '',
+                            timestamp: solve.timestamp || ''
+                        });
+                    }
+                }
+            }
+            for (const cat of HIGHSCORE_CATEGORIES) {
+                rebuilt[cat.id].sort((a, b) => a.effectiveMs - b.effectiveMs);
+                rebuilt[cat.id] = rebuilt[cat.id].slice(0, 10);
+            }
+            highScoresStore = rebuilt;
+            persistPlayersAndHighScores(true);
+        }
+
+        function recordSolveToHighScores(solve, playerName) {
+            if (!solve || solve.penalty === 'DNF') return null;
+            const cat = getCategoryFromSolve(solve);
+            if (!cat) return null;
+            const effMs = solve.penalty === '+2' ? solve.rawMs + 2000 : solve.rawMs;
+            if (!Number.isFinite(effMs) || effMs <= 0) return null;
+
+            if (!Array.isArray(highScoresStore[cat])) highScoresStore[cat] = [];
+            highScoresStore[cat] = highScoresStore[cat].filter(e => e.solveId !== solve.id);
+            highScoresStore[cat].push({
+                solveId: solve.id,
+                playerName: playerName || getActivePlayerDisplayName(),
+                effectiveMs: effMs,
+                rawMs: solve.rawMs,
+                penalty: solve.penalty || null,
+                scramble: solve.scramble || '',
+                timestamp: solve.timestamp || ''
+            });
+            highScoresStore[cat].sort((a, b) => a.effectiveMs - b.effectiveMs);
+            highScoresStore[cat] = highScoresStore[cat].slice(0, 10);
+            persistPlayersAndHighScores(true);
+
+            const rankIdx = highScoresStore[cat].findIndex(e => e.solveId === solve.id);
+            return rankIdx >= 0 ? { categoryId: cat, rank: rankIdx + 1 } : null;
+        }
+
+        function initializeMultiPlayerStorage() {
+            let loadedPlayers = null;
+            try {
+                let pPrimary = null;
+                let pBackup = null;
+                const rawP = localStorage.getItem(PLAYERS_STORAGE_KEY);
+                if (rawP) {
+                    const parsed = JSON.parse(rawP);
+                    if (parsed && parsed.players && typeof parsed.players === 'object' && Object.keys(parsed.players).length > 0) {
+                        pPrimary = parsed;
+                    }
+                }
+                const rawPB = localStorage.getItem(PLAYERS_BACKUP_KEY);
+                if (rawPB) {
+                    const parsedB = JSON.parse(rawPB);
+                    if (parsedB && parsedB.players && typeof parsedB.players === 'object' && Object.keys(parsedB.players).length > 0) {
+                        pBackup = parsedB;
+                    }
+                }
+                if (pPrimary || pBackup) {
+                    const c1 = countTotalSolvesAcrossAllPlayers(pPrimary);
+                    const c2 = countTotalSolvesAcrossAllPlayers(pBackup);
+                    loadedPlayers = (c2 > c1 && pBackup) ? pBackup : (pPrimary || pBackup);
+                }
+            } catch (e) {}
+
+            if (loadedPlayers) {
+                playersStore = loadedPlayers;
+                if (!playersStore.activePlayerKey || !playersStore.players[playersStore.activePlayerKey]) {
+                    playersStore.activePlayerKey = Object.keys(playersStore.players)[0];
+                }
+            } else {
+                // Migrate legacy single-player data into Player 1 so zero history is lost
+                let migratedSessions = {
+                    activeSessionId: 'default',
+                    sessions: [{ id: 'default', name: 'Session 1', solves: [] }]
+                };
+                try {
+                    const sRaw = localStorage.getItem(LEGACY_SESSIONS_KEY) || localStorage.getItem(LEGACY_SESSIONS_BACKUP_KEY);
+                    if (sRaw) {
+                        const sp = JSON.parse(sRaw);
+                        if (sp && Array.isArray(sp.sessions) && sp.sessions.length > 0) {
+                            migratedSessions = sp;
+                        }
+                    } else {
+                        const v1Raw = localStorage.getItem(LEGACY_V1_KEY);
+                        if (v1Raw) {
+                            const v1Solves = JSON.parse(v1Raw);
+                            if (Array.isArray(v1Solves) && v1Solves.length > 0) {
+                                migratedSessions.sessions[0].solves = v1Solves;
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                let migratedSettings = createDefaultSettingsObj();
+                try {
+                    const setRaw = localStorage.getItem(LEGACY_SETTINGS_KEY);
+                    if (setRaw) {
+                        migratedSettings = normalizeSettingsObject(JSON.parse(setRaw));
+                    }
+                } catch (e) {}
+
+                playersStore = {
+                    activePlayerKey: 'player 1',
+                    players: {
+                        'player 1': {
+                            key: 'player 1',
+                            displayName: 'Player 1',
+                            settings: migratedSettings,
+                            sessionsData: migratedSessions,
+                            updatedAt: Date.now()
+                        }
+                    }
+                };
+            }
+
+            // Load or rebuild high scores
+            let loadedHs = null;
+            try {
+                let hs1 = null;
+                let hs2 = null;
+                const r1 = localStorage.getItem(HIGHSCORES_STORAGE_KEY);
+                if (r1) hs1 = JSON.parse(r1);
+                const r2 = localStorage.getItem(HIGHSCORES_BACKUP_KEY);
+                if (r2) hs2 = JSON.parse(r2);
+                if (hs1 || hs2) {
+                    loadedHs = countTotalHighScores(hs2) > countTotalHighScores(hs1) ? hs2 : (hs1 || hs2);
+                }
+            } catch (e) {}
+
+            storeLoadedFromDisk = true;
+            sessionsLoadedFromDisk = true;
+
+            if (loadedHs && countTotalHighScores(loadedHs) > 0) {
+                highScoresStore = { ...createEmptyHighScoresMap(), ...loadedHs };
+            } else {
+                rebuildHighScoresFromAllPlayers();
+            }
+
+            bindActivePlayerPointers();
+            persistPlayersAndHighScores(true);
+        }
+
+        function getActivePlayerRecord() {
+            let rec = playersStore.players[playersStore.activePlayerKey];
+            if (!rec) {
+                const keys = Object.keys(playersStore.players);
+                if (keys.length > 0) {
+                    playersStore.activePlayerKey = keys[0];
+                    rec = playersStore.players[keys[0]];
+                } else {
+                    rec = {
+                        key: 'player 1',
+                        displayName: 'Player 1',
+                        settings: createDefaultSettingsObj(),
+                        sessionsData: {
+                            activeSessionId: 'default',
+                            sessions: [{ id: 'default', name: 'Session 1', solves: [] }]
+                        },
+                        updatedAt: Date.now()
+                    };
+                    playersStore.players['player 1'] = rec;
+                    playersStore.activePlayerKey = 'player 1';
+                }
+            }
+            return rec;
+        }
+
+        function getActivePlayerDisplayName() {
+            return getActivePlayerRecord().displayName || 'Player 1';
+        }
+
+        function bindActivePlayerPointers() {
+            const rec = getActivePlayerRecord();
+            rec.settings = normalizeSettingsObject(rec.settings);
+            if (!rec.sessionsData || !Array.isArray(rec.sessionsData.sessions) || rec.sessionsData.sessions.length === 0) {
+                rec.sessionsData = {
+                    activeSessionId: 'default',
+                    sessions: [{ id: 'default', name: 'Session 1', solves: [] }]
+                };
+            }
+            savedSettings = rec.settings;
+            sessionsData = rec.sessionsData;
+            updateActivePlayerBadgesUI();
+        }
+
+        function updateActivePlayerBadgesUI() {
+            const name = getActivePlayerDisplayName();
+            const chipLabel = document.getElementById('activePlayerChipLabel');
+            const sidebarBadge = document.getElementById('sidebarPlayerBadge');
+            const modalNameEl = document.getElementById('modalConfirmedPlayerName');
+            if (chipLabel) chipLabel.textContent = name;
+            if (sidebarBadge) sidebarBadge.textContent = name;
+            if (modalNameEl) modalNameEl.textContent = name;
+        }
+
+        function loadUserSettings() {
+            bindActivePlayerPointers();
         }
 
         function saveUserSettings() {
@@ -989,8 +1441,25 @@
                 savedSettings.appMode = appMode;
                 savedSettings.camMatrix = camMatrix;
                 savedSettings.userZoom = userZoom;
-                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(savedSettings));
+                const rec = getActivePlayerRecord();
+                rec.settings = savedSettings;
+                rec.updatedAt = Date.now();
+                persistPlayersAndHighScores();
             } catch (e) {}
+        }
+
+        function loadAllSessions() {
+            bindActivePlayerPointers();
+        }
+
+        function saveAllSessions(force = false) {
+            if (!sessionsLoadedFromDisk && !force) return;
+            try {
+                const rec = getActivePlayerRecord();
+                rec.sessionsData = sessionsData;
+                rec.updatedAt = Date.now();
+                persistPlayersAndHighScores(force);
+            } catch (err) {}
         }
 
         function setupDynamicPwaSupport() {
@@ -3213,6 +3682,7 @@
 
             const removed = session.solves.shift();
             saveAllSessions();
+            rebuildHighScoresFromAllPlayers();
             renderStatsAndHistory();
             hidePostSolveBanners();
 
@@ -3447,25 +3917,32 @@
             return broken;
         }
 
-        function announceBrokenRecords(brokenRecords) {
+        function announceBrokenRecords(brokenRecords, top10Hit = null) {
             const pbBanner = document.getElementById('pbBanner');
-            if (!brokenRecords || brokenRecords.length === 0) {
+            if ((!brokenRecords || brokenRecords.length === 0) && !top10Hit) {
                 pbBanner.classList.add('hidden');
                 return;
             }
 
-            const namesList = brokenRecords.map(r => r.label.toUpperCase()).join(' & ');
-            setStatusPill(`NEW PERSONAL BEST — ${namesList}!`, 'gold');
+            if (brokenRecords && brokenRecords.length > 0) {
+                const namesList = brokenRecords.map(r => r.label.toUpperCase()).join(' & ');
+                setStatusPill(`NEW PERSONAL BEST — ${namesList}!`, 'gold');
 
-            const detailParts = brokenRecords.map(r => {
-                const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : ' (First PB)';
-                return `${r.label}: ${formatTimeMs(r.next)}${prevText}`;
-            });
-            pbBanner.innerHTML = `&#127942; New PB! <strong>${detailParts.join(' &bull; ')}</strong>`;
-            pbBanner.classList.remove('hidden');
+                const detailParts = brokenRecords.map(r => {
+                    const prevText = (r.prev !== null && r.prev !== Infinity) ? ` (was ${formatTimeMs(r.prev)})` : ' (First PB)';
+                    return `${r.label}: ${formatTimeMs(r.next)}${prevText}`;
+                });
+                const topTag = top10Hit ? ` &bull; &#127942; Top 10 #${top10Hit.rank}!` : '';
+                pbBanner.innerHTML = `&#127942; ${escapeHtml(getActivePlayerDisplayName())} PB! <strong>${detailParts.join(' &bull; ')}</strong>${topTag}`;
+                pbBanner.classList.remove('hidden');
 
-            showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
-            playPbFanfare();
+                showToast(`New Personal Best: ${brokenRecords.map(r => `${r.label} (${formatTimeMs(r.next)})`).join(', ')}!`, 3600);
+                playPbFanfare();
+            } else if (top10Hit) {
+                pbBanner.innerHTML = `&#127942; <strong>${escapeHtml(getActivePlayerDisplayName())}</strong> entered Top 10 High Score (<strong>#${top10Hit.rank}</strong>)!`;
+                pbBanner.classList.remove('hidden');
+                showToast(`Top 10 High Score (#${top10Hit.rank})!`, 3000);
+            }
         }
 
         function openBldMemoVerificationDialog(rawMs) {
@@ -3607,6 +4084,7 @@
 
             session.solves.unshift(newSolve);
             saveAllSessions();
+            const top10Hit = isCorrect ? recordSolveToHighScores(newSolve, getActivePlayerDisplayName()) : null;
 
             const nextBests = computeSessionBestsSnapshot(session.solves);
             const brokenRecords = isCorrect ? detectBrokenRecords(prevBests, nextBests) : [];
@@ -3622,8 +4100,8 @@
                 banner.className = 'mt-1.5 px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[10px] sm:text-xs mono text-center max-w-[calc(100vw-9.5rem)] sm:max-w-xl leading-snug';
                 banner.innerHTML = `Memo OK! <strong>${formatTimeMs(rawMs)}</strong> &bull; ${expectedSummary}`;
                 banner.classList.remove('hidden');
-                if (brokenRecords.length > 0) {
-                    announceBrokenRecords(brokenRecords);
+                if (brokenRecords.length > 0 || top10Hit) {
+                    announceBrokenRecords(brokenRecords, top10Hit);
                 }
             } else {
                 setStatusPill('3BLD MEMO MISMATCH — DNF', 'red');
@@ -3674,6 +4152,7 @@
 
             session.solves.unshift(newSolve);
             saveAllSessions();
+            const top10Hit = recordSolveToHighScores(newSolve, getActivePlayerDisplayName());
 
             const nextBests = computeSessionBestsSnapshot(session.solves);
             const brokenRecords = detectBrokenRecords(prevBests, nextBests);
@@ -3691,8 +4170,8 @@
             }
             banner.classList.remove('hidden');
 
-            if (brokenRecords.length > 0) {
-                announceBrokenRecords(brokenRecords);
+            if (brokenRecords.length > 0 || top10Hit) {
+                announceBrokenRecords(brokenRecords, top10Hit);
             } else {
                 document.getElementById('pbBanner').classList.add('hidden');
             }
@@ -3791,6 +4270,24 @@
         document.getElementById('closeMobileSidebarBtn').addEventListener('click', closeMobileSidebar);
         mobileSidebarBackdrop.addEventListener('click', closeMobileSidebar);
 
+        function isAnyModalOpen() {
+            const modalIds = [
+                'playerProfileModal',
+                'highScoreModal',
+                'confirmDeleteLastModal',
+                'bldMemoModal',
+                'bldSettingsModal',
+                'sessionModal',
+                'solveDetailModal',
+                'installGuideModal',
+                'keymapModal'
+            ];
+            return modalIds.some(id => {
+                const el = document.getElementById(id);
+                return el && !el.classList.contains('hidden');
+            });
+        }
+
         const CSTIMER_KEYMAP_BY_CODE = {
             KeyJ: 'U',      KeyF: "U'",
             KeyI: 'R',      KeyK: "R'",
@@ -3812,8 +4309,7 @@
         function handleStackmatPressDown() {
             if (appMode !== 'timer' && appMode !== '3bld') return;
             if (timerState === 'bld_verifying' || bldBufferPickMode) return;
-            if (!document.getElementById('bldSettingsModal').classList.contains('hidden')) return;
-            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
+            if (isAnyModalOpen()) return;
             unlockAudioAndSpeech();
 
             if (timerState === 'solving') {
@@ -3938,7 +4434,7 @@
 
         rightStageSection.addEventListener('touchstart', (e) => {
             if (appMode !== 'timer') return;
-            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
+            if (isAnyModalOpen()) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
             if (activeTimerTouchId !== null) return;
@@ -4015,7 +4511,7 @@
         rightStageSection.addEventListener('mousedown', (e) => {
             if (appMode !== 'timer') return;
             if (e.button !== 0) return;
-            if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) return;
+            if (isAnyModalOpen()) return;
             if (isInteractiveControl(e.target)) return;
             e.preventDefault();
             handleStackmatPressDown();
@@ -4029,6 +4525,20 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (!document.getElementById('playerProfileModal').classList.contains('hidden')) {
+                if (e.code === 'Escape') {
+                    e.preventDefault();
+                    closePlayerModal();
+                }
+                return;
+            }
+            if (!document.getElementById('highScoreModal').classList.contains('hidden')) {
+                if (e.code === 'Escape') {
+                    e.preventDefault();
+                    closeHighScoreModal();
+                }
+                return;
+            }
             if (!document.getElementById('confirmDeleteLastModal').classList.contains('hidden')) {
                 if (e.code === 'Escape') {
                     e.preventDefault();
@@ -4126,74 +4636,6 @@
             if (e.code !== 'Space') return;
             handleStackmatPressRelease();
         });
-
-        const STORAGE_KEY = 'lc_cuber_sessions_v2';
-        const BACKUP_STORAGE_KEY = 'lc_cuber_sessions_v2_backup';
-        const LEGACY_KEY = 'lc_cuber_solves_v1';
-
-        let sessionsData = {
-            activeSessionId: 'default',
-            sessions: [
-                { id: 'default', name: 'Session 1', solves: [] }
-            ]
-        };
-        let sessionsLoadedFromDisk = false;
-
-        function countTotalSolvesInData(data) {
-            if (!data || !Array.isArray(data.sessions)) return 0;
-            return data.sessions.reduce((acc, s) => acc + (Array.isArray(s.solves) ? s.solves.length : 0), 0);
-        }
-
-        function loadAllSessions() {
-            try {
-                let primaryParsed = null;
-                let backupParsed = null;
-
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const p = JSON.parse(raw);
-                    if (p && Array.isArray(p.sessions) && p.sessions.length > 0) primaryParsed = p;
-                }
-
-                const backupRaw = localStorage.getItem(BACKUP_STORAGE_KEY);
-                if (backupRaw) {
-                    const b = JSON.parse(backupRaw);
-                    if (b && Array.isArray(b.sessions) && b.sessions.length > 0) backupParsed = b;
-                }
-
-                if (primaryParsed || backupParsed) {
-                    const primaryCount = countTotalSolvesInData(primaryParsed);
-                    const backupCount = countTotalSolvesInData(backupParsed);
-                    sessionsData = (backupCount > primaryCount && backupParsed) ? backupParsed : (primaryParsed || backupParsed);
-                    sessionsLoadedFromDisk = true;
-                    saveAllSessions(true);
-                    return;
-                }
-
-                const legacyRaw = localStorage.getItem(LEGACY_KEY);
-                if (legacyRaw) {
-                    const legacySolves = JSON.parse(legacyRaw);
-                    if (Array.isArray(legacySolves) && legacySolves.length > 0) {
-                        sessionsData.sessions[0].solves = legacySolves;
-                        sessionsLoadedFromDisk = true;
-                        saveAllSessions(true);
-                        return;
-                    }
-                }
-            } catch (err) {}
-            sessionsLoadedFromDisk = true;
-        }
-
-        function saveAllSessions(force = false) {
-            if (!sessionsLoadedFromDisk && !force) return;
-            try {
-                const serialized = JSON.stringify(sessionsData);
-                localStorage.setItem(STORAGE_KEY, serialized);
-                if (countTotalSolvesInData(sessionsData) > 0) {
-                    localStorage.setItem(BACKUP_STORAGE_KEY, serialized);
-                }
-            } catch (err) {}
-        }
 
         function getActiveSession() {
             let s = sessionsData.sessions.find(x => x.id === sessionsData.activeSessionId);
@@ -4347,9 +4789,267 @@
             const session = getActiveSession();
             session.solves = session.solves.filter(s => s.id !== solveId);
             saveAllSessions();
+            rebuildHighScoresFromAllPlayers();
             renderStatsAndHistory();
             hidePostSolveBanners();
         }
+
+        /**
+         * ============================================================================
+         * PLAYER PROFILE MODAL & SHARED HIGH SCORES MODAL LOGIC
+         * ============================================================================
+         */
+        function switchOrCreatePlayerProfile(rawName) {
+            const cleanName = formatCleanPlayerName(rawName);
+            const key = normalizePlayerKey(cleanName);
+            if (!key) {
+                showToast('Please enter a valid player name.');
+                return false;
+            }
+
+            if (timerState === 'solving' || timerState === 'inspecting') {
+                stopAllTimers();
+                timerState = 'idle';
+                updateScrambleStartButtonUI();
+            }
+
+            saveAllSessions();
+            saveUserSettings();
+
+            let isNewPlayer = false;
+            if (!playersStore.players[key]) {
+                isNewPlayer = true;
+                playersStore.players[key] = {
+                    key,
+                    displayName: cleanName,
+                    settings: createDefaultSettingsObj(),
+                    sessionsData: {
+                        activeSessionId: 'default',
+                        sessions: [{ id: 'default', name: 'Session 1', solves: [] }]
+                    },
+                    updatedAt: Date.now()
+                };
+            } else {
+                playersStore.players[key].displayName = cleanName;
+                playersStore.players[key].updatedAt = Date.now();
+            }
+
+            playersStore.activePlayerKey = key;
+            bindActivePlayerPointers();
+            persistPlayersAndHighScores(true);
+
+            // Apply loaded player settings to active UI
+            inspectionEnabled = Boolean(savedSettings.inspectionEnabled);
+            document.getElementById('inspectionToggle').checked = inspectionEnabled;
+            updateCubeStyleButtonsUI();
+            updateTimerHintVisibilityUI();
+            updateBldControlsUI();
+
+            if (isValidCamMatrix(savedSettings.camMatrix)) {
+                camMatrix = orthonormalizeMat3(savedSettings.camMatrix);
+            } else {
+                camMatrix = createDefaultCamMatrix();
+            }
+            if (typeof savedSettings.userZoom === 'number' && Number.isFinite(savedSettings.userZoom) && savedSettings.userZoom >= 0.45 && savedSettings.userZoom <= 2.2) {
+                userZoom = savedSettings.userZoom;
+            } else {
+                userZoom = DEFAULT_ZOOM;
+            }
+
+            const targetMode = savedSettings.appMode === 'timer' ? 'timer' : savedSettings.appMode === '3bld' ? '3bld' : '3d';
+            setAppMode(targetMode, true);
+            renderStatsAndHistory();
+            renderSavedPlayersList();
+
+            const statusMsg = isNewPlayer
+                ? `New player "${cleanName}" created & confirmed!`
+                : `Loaded save for "${cleanName}"!`;
+            showToast(statusMsg, 2600);
+            return true;
+        }
+
+        function renderSavedPlayersList() {
+            const container = document.getElementById('savedPlayersListContainer');
+            const countBadge = document.getElementById('savedPlayersCountBadge');
+            if (!container) return;
+
+            const allPlayers = Object.values(playersStore.players).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+            if (countBadge) {
+                countBadge.textContent = `${allPlayers.length} ${allPlayers.length === 1 ? 'player' : 'players'}`;
+            }
+
+            container.innerHTML = allPlayers.map(p => {
+                const isActive = p.key === playersStore.activePlayerKey;
+                const totalSolves = (p.sessionsData && Array.isArray(p.sessionsData.sessions))
+                    ? p.sessionsData.sessions.reduce((acc, s) => acc + (Array.isArray(s.solves) ? s.solves.length : 0), 0)
+                    : 0;
+
+                return `
+                    <button type="button" data-select-player-key="${escapeHtml(p.key)}" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition ${isActive ? 'bg-emerald-500/15 border-emerald-500/50 text-white' : 'bg-slate-900/85 hover:bg-slate-800 border-slate-800 text-slate-300'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-600'} shrink-0"></span>
+                            <span class="text-xs font-bold truncate">${escapeHtml(p.displayName)}</span>
+                            ${isActive ? '<span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 shrink-0">Active</span>' : ''}
+                        </div>
+                        <span class="mono text-[10px] text-slate-400 shrink-0">${totalSolves} ${totalSolves === 1 ? 'solve' : 'solves'}</span>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-select-player-key]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-select-player-key');
+                    const rec = playersStore.players[key];
+                    if (rec && switchOrCreatePlayerProfile(rec.displayName)) {
+                        closePlayerModal();
+                    }
+                });
+            });
+        }
+
+        function openPlayerModal() {
+            updateActivePlayerBadgesUI();
+            renderSavedPlayersList();
+            const input = document.getElementById('playerNameInput');
+            if (input) {
+                input.value = getActivePlayerDisplayName();
+            }
+            const m = document.getElementById('playerProfileModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            setTimeout(() => {
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }, 40);
+        }
+
+        function closePlayerModal() {
+            const m = document.getElementById('playerProfileModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        document.getElementById('btnOpenPlayerModal').addEventListener('click', (e) => {
+            openPlayerModal();
+            e.currentTarget.blur();
+        });
+        document.getElementById('closePlayerModalBtn').addEventListener('click', closePlayerModal);
+        document.getElementById('closePlayerFooterBtn').addEventListener('click', closePlayerModal);
+
+        document.getElementById('btnConfirmPlayerName').addEventListener('click', () => {
+            const input = document.getElementById('playerNameInput');
+            if (switchOrCreatePlayerProfile(input ? input.value : '')) {
+                closePlayerModal();
+            }
+        });
+
+        document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (switchOrCreatePlayerProfile(e.target.value)) {
+                    closePlayerModal();
+                }
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closePlayerModal();
+            }
+        });
+
+        function renderHighScoresCategory(categoryId) {
+            activeHighScoreCategory = categoryId;
+            const catMeta = HIGHSCORE_CATEGORIES.find(c => c.id === categoryId) || HIGHSCORE_CATEGORIES[0];
+
+            document.querySelectorAll('.hs-cat-tab').forEach(tab => {
+                const isSelected = tab.getAttribute('data-hs-cat') === categoryId;
+                tab.className = isSelected
+                    ? 'hs-cat-tab py-1.5 px-1 rounded-lg bg-amber-500 text-slate-950 transition truncate'
+                    : 'hs-cat-tab py-1.5 px-1 rounded-lg text-slate-400 hover:text-white transition truncate';
+            });
+
+            const subtitleEl = document.getElementById('highScoreCategorySubtitle');
+            if (subtitleEl) {
+                subtitleEl.textContent = `Top 10 Fastest — ${catMeta.label}`;
+            }
+
+            const listEl = document.getElementById('highScoreListContainer');
+            if (!listEl) return;
+
+            const entries = Array.isArray(highScoresStore[categoryId]) ? highScoresStore[categoryId] : [];
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-12 text-xs text-slate-500">No recorded times in <strong>${escapeHtml(catMeta.label)}</strong> yet.<br>Complete a valid solve to claim #1!</div>`;
+                return;
+            }
+
+            const activePlayerNameLower = normalizePlayerKey(getActivePlayerDisplayName());
+
+            listEl.innerHTML = entries.map((entry, idx) => {
+                const rank = idx + 1;
+                const isCurrentPlayer = normalizePlayerKey(entry.playerName) === activePlayerNameLower;
+                let rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 mono text-[11px] font-bold flex items-center justify-center shrink-0">#${rank}</span>`;
+                if (rank === 1) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 mono text-[11px] font-extrabold flex items-center justify-center shrink-0 shadow">1</span>`;
+                } else if (rank === 2) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-slate-300 text-slate-950 mono text-[11px] font-extrabold flex items-center justify-center shrink-0">2</span>`;
+                } else if (rank === 3) {
+                    rankBadge = `<span class="w-6 h-6 rounded-full bg-amber-700 text-amber-100 mono text-[11px] font-extrabold flex items-center justify-center shrink-0">3</span>`;
+                }
+
+                const timeLabel = formatTimeMs(entry.effectiveMs, entry.penalty);
+                const dateStr = entry.timestamp ? String(entry.timestamp).split(',')[0] : '';
+
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isCurrentPlayer ? 'bg-blue-500/10 border-blue-500/35' : 'bg-slate-900/85 border-slate-800/90'} text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${rankBadge}
+                            <div class="min-w-0">
+                                <div class="font-bold text-white truncate">${escapeHtml(entry.playerName)}</div>
+                                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(dateStr)}</div>
+                            </div>
+                        </div>
+                        <div class="mono text-sm font-extrabold ${rank === 1 ? 'text-amber-400' : 'text-emerald-400'} shrink-0">
+                            ${timeLabel}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openHighScoreModal() {
+            let defaultCat = '3d';
+            if (appMode === 'timer') defaultCat = 'timer';
+            else if (appMode === '3bld') {
+                defaultCat = savedSettings.bldScope === 'corners'
+                    ? '3bld_corners'
+                    : savedSettings.bldScope === 'edges'
+                        ? '3bld_edges'
+                        : '3bld_all';
+            }
+            renderHighScoresCategory(defaultCat);
+            const m = document.getElementById('highScoreModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeHighScoreModal() {
+            const m = document.getElementById('highScoreModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        document.getElementById('btnOpenHighScoreModal').addEventListener('click', (e) => {
+            openHighScoreModal();
+            e.currentTarget.blur();
+        });
+        document.getElementById('closeHighScoreModalBtn').addEventListener('click', closeHighScoreModal);
+        document.getElementById('closeHighScoreFooterBtn').addEventListener('click', closeHighScoreModal);
+
+        document.querySelectorAll('.hs-cat-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                renderHighScoresCategory(tab.getAttribute('data-hs-cat'));
+            });
+        });
 
         function bindModalBackdropDismiss(modalId, closeHandler) {
             const modalEl = document.getElementById(modalId);
@@ -4689,6 +5389,7 @@
                 }
             }
             saveAllSessions();
+            rebuildHighScoresFromAllPlayers();
             renderStatsAndHistory();
             closeSessionModal();
         });
@@ -4754,6 +5455,7 @@
             const effMs = penalty === '+2' ? solve.rawMs + 2000 : solve.rawMs;
             solve.tps = solve.moves > 0 && effMs > 0 ? Number((solve.moves / (effMs / 1000)).toFixed(2)) : 0;
             saveAllSessions();
+            rebuildHighScoresFromAllPlayers();
             renderStatsAndHistory();
             hidePostSolveBanners();
             openSolveDetailModal(inspectedSolveId);
@@ -4793,6 +5495,7 @@
             if (session.solves.length === 0) return;
             session.solves = [];
             saveAllSessions();
+            rebuildHighScoresFromAllPlayers();
             renderStatsAndHistory();
             hidePostSolveBanners();
         });
@@ -4825,8 +5528,8 @@
             const scrambleNetCard = document.getElementById('scrambleNetCard');
             const inspectionWrapper = document.getElementById('inspectionToggleWrapper');
 
-            const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
-            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
+            const activeBtnCls = 'flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
+            const inactiveBtnCls = 'flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
 
             mode3dBtn.className = mode === '3d' ? activeBtnCls : inactiveBtnCls;
             modeTimerBtn.className = mode === 'timer' ? activeBtnCls : inactiveBtnCls;
@@ -5009,6 +5712,8 @@
         document.getElementById('closeKeymapBtn').addEventListener('click', closeKeymapModal);
         document.getElementById('closeKeymapFooterBtn').addEventListener('click', closeKeymapModal);
 
+        bindModalBackdropDismiss('playerProfileModal', closePlayerModal);
+        bindModalBackdropDismiss('highScoreModal', closeHighScoreModal);
         bindModalBackdropDismiss('confirmDeleteLastModal', closeConfirmDeleteLastModal);
         bindModalBackdropDismiss('bldSettingsModal', closeBldSettingsModal);
         bindModalBackdropDismiss('bldMemoModal', () => closeBldMemoModalAndRecord(true));
@@ -5176,7 +5881,7 @@
             }
 
             if (window.location.protocol === 'file:') {
-                if (manualTrigger) showToast(`Running local file (${APP_VERSION}). All solves & settings are saved.`);
+                if (manualTrigger) showToast(`Running local file (${APP_VERSION}). All players, high scores & solves saved.`);
                 return;
             }
 
@@ -5190,6 +5895,7 @@
             try {
                 saveAllSessions();
                 saveUserSettings();
+                persistPlayersAndHighScores(true);
 
                 if (manualTrigger && 'caches' in window) {
                     const cacheNames = await caches.keys();
@@ -5230,14 +5936,14 @@
                 } else if (latestSig !== initialPageSignature) {
                     sessionStorage.setItem('lc_cuber_loaded_sig', latestSig);
                     if (manualTrigger) {
-                        showToast(`Updating to ${remoteVersion} — preserving all solves & settings...`);
+                        showToast(`Updating to ${remoteVersion} — preserving all players, high scores & solves...`);
                     }
                     setTimeout(() => {
                         window.location.replace(`${cleanPath}?v=${encodeURIComponent(remoteVersion)}&t=${Date.now()}`);
                     }, manualTrigger ? 450 : 50);
                     return;
                 } else if (manualTrigger) {
-                    showToast(`You are on the latest version (${APP_VERSION})! All solves & settings saved.`);
+                    showToast(`You are on the latest version (${APP_VERSION})! All players & high scores saved.`);
                 }
             } catch (e) {
                 if (manualTrigger) showToast(`Update check failed (${APP_VERSION}). Local data is safe.`);
@@ -5268,8 +5974,7 @@
             document.getElementById('appVersionBadge').textContent = APP_VERSION;
             document.getElementById('mobileVersionLabel').textContent = APP_VERSION;
 
-            loadAllSessions();
-            loadUserSettings();
+            initializeMultiPlayerStorage();
             setupDynamicPwaSupport();
             updateCubeStyleButtonsUI();
             updateTimerHintVisibilityUI();
