@@ -178,7 +178,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.8.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.1</span>
+                    <span id="appVersionBadge" title="Current Version (v1.8.2 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.2</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -247,7 +247,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.1</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.2</span>
             </button>
         </div>
     </header>
@@ -528,7 +528,7 @@
     <!-- TOAST NOTIFICATION BANNER -->
     <div id="toastBanner" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 border border-sky-500/50 text-sky-200 text-xs font-semibold shadow-2xl pointer-events-none text-center max-w-[90vw]"></div>
 
-    <!-- CONFIRM DELETE LAST SOLVE MODAL (Triggered by Swipe on Timer) -->
+    <!-- CONFIRM DELETE LAST SOLVE MODAL (Triggered by Swipe on Timer or Round Delete Button) -->
     <div id="confirmDeleteLastModal" class="fixed inset-0 bg-slate-950/80 z-50 hidden items-center justify-center p-4 cursor-pointer">
         <div class="panel-card rounded-2xl max-w-sm w-full p-5 border border-rose-500/40 shadow-2xl cursor-default">
             <div class="flex items-center gap-2.5 mb-2">
@@ -902,7 +902,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.8.1';
+        const APP_VERSION = 'v1.8.2';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -4990,7 +4990,7 @@
         });
 
         document.getElementById('btnDeleteLastSolve').addEventListener('click', (e) => {
-            deleteLatestSolveInSession();
+            openConfirmDeleteLastModal();
             e.currentTarget.blur();
         });
 
