@@ -165,7 +165,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.4.6 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.6</span>
+                    <span id="appVersionBadge" title="Current Version (v1.4.7 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.4.7</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -234,13 +234,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.6</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.4.7</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN WORKSPACE (Uses full mobile viewport down to iOS Home Indicator) -->
-    <main class="flex-1 flex gap-3 px-2 pt-2 pb-[max(env(safe-area-inset-bottom,12px),10px)] md:p-3 overflow-hidden min-h-0 relative">
+    <!-- MAIN WORKSPACE (Fills full mobile viewport cleanly without bottom gap) -->
+    <main class="flex-1 flex gap-3 px-2 pt-2 pb-2 md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 z-30 hidden md:hidden"></div>
@@ -396,12 +396,12 @@
                         </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-400 mono">
-                        <span id="bldScopeBadge" class="px-2 py-0.5 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-300 font-bold text-[10px]">ALL (CORNERS + EDGES)</span>
+                    <div class="flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-xs text-slate-400 mono whitespace-nowrap max-w-full overflow-hidden">
+                        <span id="bldScopeBadge" class="px-2 py-0.5 rounded-lg bg-blue-500/15 border border-blue-500/35 text-blue-300 font-bold text-[10px] shrink-0">ALL (3BLD)</span>
                         <span>&bull;</span>
-                        <span id="bldOrientationBadge" class="text-slate-300">Yellow U / Red F</span>
+                        <span id="bldOrientationBadge" class="text-slate-300 truncate">Yellow U / Red F</span>
                         <span>&bull;</span>
-                        <span id="bldBuffersBadge" class="text-amber-300">Buf: UBL / DF</span>
+                        <span id="bldBuffersBadge" class="text-amber-300 shrink-0">Buf: UBL / DF</span>
                     </div>
                 </div>
 
@@ -861,10 +861,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.4.6), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.4.7), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.4.6';
+        const APP_VERSION = 'v1.4.7';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -3948,8 +3948,11 @@
             document.getElementById('bldCornerBufferDisplay').textContent = cBufName;
             document.getElementById('bldEdgeBufferDisplay').textContent = eBufName;
 
+            const isCompactMobile = window.innerWidth < 480;
             document.getElementById('bldScopeBadge').textContent =
-                scope === 'corners' ? 'CORNERS ONLY' : scope === 'edges' ? 'EDGES ONLY' : 'ALL (CORNERS + EDGES)';
+                scope === 'corners' ? (isCompactMobile ? 'CORNERS' : 'CORNERS ONLY')
+                : scope === 'edges' ? (isCompactMobile ? 'EDGES' : 'EDGES ONLY')
+                : (isCompactMobile ? 'ALL (3BLD)' : 'ALL (CORNERS + EDGES)');
             document.getElementById('bldOrientationBadge').textContent = `${topName} U / ${frontName} F`;
             document.getElementById('bldBuffersBadge').textContent = `Buf: ${cBufName.split(' ')[0]} / ${eBufName.split(' ')[0]}`;
         }
@@ -4386,7 +4389,7 @@
                 }
                 standardFloatingCards.classList.remove('hidden');
                 standardFloatingCards.classList.add('hidden', 'lg:flex');
-                inspectionWrapper.classList.remove('hidden');
+                inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 initSolvedCube();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
@@ -4402,7 +4405,7 @@
                 bottomRightSpacer.className = 'hidden';
                 standardFloatingCards.classList.remove('hidden');
                 standardFloatingCards.classList.add('hidden', 'lg:flex');
-                inspectionWrapper.classList.remove('hidden');
+                inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
                 const timerMainEl = document.getElementById('timerModeMainInstruction');
                 const timerSubEl = document.getElementById('timerModeSubInstruction');
@@ -4440,7 +4443,8 @@
                 }
                 standardFloatingCards.classList.remove('lg:flex');
                 standardFloatingCards.classList.add('hidden');
-                inspectionWrapper.classList.add('hidden');
+                inspectionWrapper.classList.remove('hidden');
+                inspectionWrapper.classList.add('invisible', 'pointer-events-none');
                 updateBldControlsUI();
                 setupSolvedBldOrientationCube();
                 setStatusPill(
@@ -4657,10 +4661,8 @@
             window.scrollTo(0, 0);
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
-            const vv = window.visualViewport;
-            const targetHeight = (vv && vv.height > 300) ? Math.round(vv.height) : window.innerHeight;
-            document.documentElement.style.height = `${targetHeight}px`;
-            document.body.style.height = `${targetHeight}px`;
+            document.documentElement.style.height = '100dvh';
+            document.body.style.height = '100dvh';
             applyStandaloneSafeArea();
         }
 
