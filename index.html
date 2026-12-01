@@ -178,7 +178,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.7.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.7.4</span>
+                    <span id="appVersionBadge" title="Current Version (v1.8.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.8.0</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -247,7 +247,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.7.4</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.8.0</span>
             </button>
         </div>
     </header>
@@ -493,24 +493,29 @@
                     </span>
                 </div>
 
-                <div id="primaryActionGroup" class="flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0">
-                    <button id="btnScrambleStart" type="button" class="px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                <div id="primaryActionGroup" class="flex items-center gap-1 sm:gap-2 ml-auto sm:mx-auto shrink-0">
+                    <button id="btnScrambleStart" type="button" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
                         <span id="btnScrambleStartLabel">Scramble</span>
                     </button>
-                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
+                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
                         <span class="hidden sm:inline">Reset</span>
                     </button>
-                    <button id="btnMarkDnf" type="button" class="px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    <button id="btnMarkDnf" type="button" class="px-1.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                         <span>DNF</span>
+                    </button>
+                    <button id="btnDeleteLastSolve" type="button" title="Delete Last Solve" aria-label="Delete Last Solve" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-900 hover:bg-rose-950/90 border border-slate-700 hover:border-rose-700/80 text-slate-300 hover:text-rose-300 flex items-center justify-center transition-colors cursor-pointer shrink-0 disabled:opacity-35 disabled:pointer-events-none">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
                     </button>
                 </div>
 
@@ -870,7 +875,7 @@
     </div>
 
     <script>
-        const APP_VERSION = 'v1.7.4';
+        const APP_VERSION = 'v1.8.0';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2416,7 +2421,6 @@
                 };
             }
 
-            // Side-by-side fallback on compact viewports so Live Averages is never hidden behind Scramble Net
             const sideAvgLeft = Math.max(padX, netLeft - avgDims.w - gap);
             const sideAvgTop = Math.max(padTop, stageH - avgDims.h - bottomClearance);
             return {
@@ -2470,7 +2474,6 @@
             const netDims = getCardDimensions(netEl, 148, 122);
             const avgDims = getCardDimensions(avgEl, 136, 114);
 
-            // Prevent Live Averages from being hidden behind Scramble Net
             if (rectsOverlapWithMargin(
                 { left: netPos.left, top: netPos.top, w: netDims.w, h: netDims.h },
                 { left: avgPos.left, top: avgPos.top, w: avgDims.w, h: avgDims.h },
@@ -3133,9 +3136,46 @@
             e.currentTarget.blur();
         });
 
+        function updateDeleteLastSolveButtonState() {
+            const delBtn = document.getElementById('btnDeleteLastSolve');
+            if (!delBtn) return;
+            const session = getActiveSession();
+            const isBusy = timerState === 'solving' || timerState === 'inspecting' || timerState === 'bld_verifying';
+            delBtn.disabled = isBusy || !session || session.solves.length === 0;
+        }
+
+        function deleteLatestSolveInSession() {
+            if (timerState === 'solving' || timerState === 'inspecting' || timerState === 'bld_verifying') {
+                return false;
+            }
+            const session = getActiveSession();
+            if (!session || session.solves.length === 0) {
+                showToast('No solve to delete');
+                return false;
+            }
+
+            const removed = session.solves.shift();
+            saveAllSessions();
+            renderStatsAndHistory();
+            hidePostSolveBanners();
+
+            const timerEl = document.getElementById('timerDisplay');
+            if (timerEl) {
+                timerEl.textContent = '0.00';
+                setTimerDisplayColor('text-white');
+            }
+
+            const effMs = removed.penalty === '+2' ? removed.rawMs + 2000 : removed.rawMs;
+            const deletedLabel = formatTimeMs(effMs, removed.penalty);
+            setStatusPill(`DELETED LAST SOLVE (${deletedLabel})`, 'amber');
+            showToast(`Deleted solve: ${deletedLabel}`, 2000);
+            return true;
+        }
+
         function updateScrambleStartButtonUI() {
             const btn = document.getElementById('btnScrambleStart');
             const label = document.getElementById('btnScrambleStartLabel');
+            updateDeleteLastSolveButtonState();
             if (!btn || !label) return;
 
             if (appMode === 'timer') {
@@ -3145,14 +3185,14 @@
 
             if (appMode === '3bld') {
                 if (timerState === 'solving') {
-                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    btn.className = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Stop';
                 } else {
-                    btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                    btn.className = 'px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                     label.textContent = 'Memo';
                 }
             } else {
-                btn.className = 'px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                btn.className = 'px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
                 label.textContent = 'Scramble';
             }
         }
@@ -3785,9 +3825,30 @@
 
         const rightStageSection = document.getElementById('rightStageSection');
         let activeTimerTouchId = null;
+        let timerTouchSwipeMeta = null;
 
         function isInteractiveControl(target) {
             return Boolean(target.closest('button, input, select, a, label, #scrambleNetGrid, #bldMetricsRow, #cubeStyleSwitcher, #timerModeOverlay, .draggable-stage-card'));
+        }
+
+        function cancelPendingStackmatHold() {
+            if (spaceHoldTimer) {
+                clearTimeout(spaceHoldTimer);
+                spaceHoldTimer = null;
+            }
+            spaceReadyToStart = false;
+            spaceTriggeredInspection = false;
+            if (timerState === 'idle') {
+                setTimerDisplayColor('text-white');
+            }
+        }
+
+        function isNearTimerDigitsZone(clientY) {
+            const timerEl = document.getElementById('timerDisplay');
+            if (!timerEl) return false;
+            const rect = timerEl.getBoundingClientRect();
+            const padY = 48;
+            return clientY >= (rect.top - padY) && clientY <= (rect.bottom + padY);
         }
 
         rightStageSection.addEventListener('touchstart', (e) => {
@@ -3797,7 +3858,38 @@
             if (activeTimerTouchId !== null) return;
             const touch = e.changedTouches[0];
             activeTimerTouchId = touch.identifier;
+            timerTouchSwipeMeta = {
+                startX: touch.clientX,
+                startY: touch.clientY,
+                startedIdle: timerState === 'idle',
+                nearDigits: isNearTimerDigitsZone(touch.clientY),
+                swiped: false
+            };
             handleStackmatPressDown();
+        }, { passive: false });
+
+        rightStageSection.addEventListener('touchmove', (e) => {
+            if (appMode !== 'timer') return;
+            if (activeTimerTouchId === null || !timerTouchSwipeMeta || timerTouchSwipeMeta.swiped) return;
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                const touch = e.changedTouches[i];
+                if (touch.identifier === activeTimerTouchId) {
+                    const dx = touch.clientX - timerTouchSwipeMeta.startX;
+                    const dy = touch.clientY - timerTouchSwipeMeta.startY;
+                    if (
+                        timerTouchSwipeMeta.startedIdle &&
+                        timerTouchSwipeMeta.nearDigits &&
+                        Math.abs(dx) >= 55 &&
+                        Math.abs(dx) > Math.abs(dy) * 1.4
+                    ) {
+                        e.preventDefault();
+                        timerTouchSwipeMeta.swiped = true;
+                        cancelPendingStackmatHold();
+                        deleteLatestSolveInSession();
+                    }
+                    break;
+                }
+            }
         }, { passive: false });
 
         rightStageSection.addEventListener('touchend', (e) => {
@@ -3806,8 +3898,12 @@
             for (let i = 0; i < e.changedTouches.length; i++) {
                 if (e.changedTouches[i].identifier === activeTimerTouchId) {
                     e.preventDefault();
+                    const wasSwiped = Boolean(timerTouchSwipeMeta && timerTouchSwipeMeta.swiped);
                     activeTimerTouchId = null;
-                    handleStackmatPressRelease();
+                    timerTouchSwipeMeta = null;
+                    if (!wasSwiped) {
+                        handleStackmatPressRelease();
+                    }
                     break;
                 }
             }
@@ -3815,8 +3911,12 @@
 
         rightStageSection.addEventListener('touchcancel', () => {
             if (activeTimerTouchId !== null) {
+                const wasSwiped = Boolean(timerTouchSwipeMeta && timerTouchSwipeMeta.swiped);
                 activeTimerTouchId = null;
-                handleStackmatPressRelease();
+                timerTouchSwipeMeta = null;
+                if (!wasSwiped) {
+                    handleStackmatPressRelease();
+                }
             }
         });
 
@@ -4049,6 +4149,7 @@
             renderSessionSelect();
             const session = getActiveSession();
             const solves = session.solves;
+            updateDeleteLastSolveButtonState();
 
             document.getElementById('solveCountBadge').textContent = `${solves.length} ${solves.length === 1 ? 'solve' : 'solves'}`;
             document.getElementById('mobileStatsBtnLabel').textContent = window.innerWidth < 430 ? `${solves.length}` : `Stats (${solves.length})`;
@@ -4642,7 +4743,7 @@
                 controlsHint.classList.remove('hidden', 'invisible');
                 btnScrambleStart.classList.remove('hidden');
                 btnResetCube.classList.remove('hidden');
-                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0';
+                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2 ml-auto sm:mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden xl:block w-36';
                 if (bottomHintEl) {
                     bottomHintEl.innerHTML = isTouchDevice()
@@ -4675,7 +4776,7 @@
                 controlsHint.classList.add('hidden');
                 btnScrambleStart.classList.add('hidden');
                 btnResetCube.classList.add('hidden');
-                primaryActionGroup.className = 'flex items-center justify-center mx-auto shrink-0';
+                primaryActionGroup.className = 'flex items-center justify-center gap-2 mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
                 if (liveAveragesCard) {
                     liveAveragesCard.className = 'draggable-stage-card flex flex-col justify-between bg-slate-950/90 border border-slate-800/90 rounded-2xl px-2.5 py-1.5 sm:px-3.5 sm:py-2 shadow-lg z-30 pointer-events-auto select-none';
@@ -4706,7 +4807,7 @@
                 controlsHint.classList.remove('hidden', 'invisible');
                 btnScrambleStart.classList.remove('hidden');
                 btnResetCube.classList.remove('hidden');
-                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0';
+                primaryActionGroup.className = 'flex items-center gap-1 sm:gap-2 ml-auto sm:mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden xl:block w-36';
                 if (bottomHintEl) {
                     bottomHintEl.innerHTML = isTouchDevice()
@@ -4783,6 +4884,11 @@
 
         document.getElementById('btnMarkDnf').addEventListener('click', (e) => {
             recordDNFAndReset('SOLVE MARKED AS DNF');
+            e.currentTarget.blur();
+        });
+
+        document.getElementById('btnDeleteLastSolve').addEventListener('click', (e) => {
+            deleteLatestSolveInSession();
             e.currentTarget.blur();
         });
 
