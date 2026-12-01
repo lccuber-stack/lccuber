@@ -168,7 +168,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.5.4 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.4</span>
+                    <span id="appVersionBadge" title="Current Version (v1.5.6 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.6</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -237,13 +237,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.4</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.6</span>
             </button>
         </div>
     </header>
 
-    <!-- MAIN WORKSPACE (Fills full mobile screen down to iOS Home Indicator) -->
-    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,12px),10px)] md:p-3 overflow-hidden min-h-0 relative">
+    <!-- MAIN WORKSPACE (Fills full screen cleanly with clear bottom safe area on iPhone & iPad) -->
+    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[max(env(safe-area-inset-bottom,20px),18px)] md:p-3.5 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden md:hidden"></div>
@@ -457,9 +457,9 @@
             </div>
 
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS -->
-            <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
+            <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-1 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
+                    <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
                         <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                         </svg>
@@ -469,10 +469,10 @@
 
                     <!-- Cube Appearance Switcher: Classic Wireframe (Default) vs Solid Speedcube (GAN Style) -->
                     <div id="cubeStyleSwitcher" title="Switch Cube Visual Appearance" class="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-700 pointer-events-auto shrink-0">
-                        <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white">
+                        <button id="styleClassicBtn" type="button" class="px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors bg-blue-600 text-white">
                             Classic
                         </button>
-                        <button id="styleGanBtn" type="button" class="px-1.5 sm:px-2 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white">
+                        <button id="styleGanBtn" type="button" class="px-1.5 sm:px-2 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold transition-colors text-slate-400 hover:text-white">
                             GAN
                         </button>
                     </div>
@@ -483,19 +483,19 @@
                 </div>
 
                 <div id="primaryActionGroup" class="flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0">
-                    <button id="btnScrambleStart" type="button" class="px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    <button id="btnScrambleStart" type="button" class="px-2 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
                         <span id="btnScrambleStartLabel">Scramble</span>
                     </button>
-                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
+                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
                         <span class="hidden sm:inline">Reset</span>
                     </button>
-                    <button id="btnMarkDnf" type="button" class="px-2 sm:px-3.5 py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    <button id="btnMarkDnf" type="button" class="px-1.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-rose-950/90 hover:bg-rose-900 border border-rose-700/70 text-rose-300 font-bold text-[10px] sm:text-xs flex items-center gap-0.5 sm:gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -864,10 +864,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.5.5), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.5.6), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.5.5';
+        const APP_VERSION = 'v1.5.6';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -4370,8 +4370,8 @@
                 initSolvedCube();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
-                timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 pt-24 sm:pt-28 pointer-events-none transition-all';
-                if (stageWrapper) stageWrapper.className = 'absolute inset-x-2 sm:inset-x-4 top-[4.5rem] sm:top-[5.25rem] flex justify-center z-20 pointer-events-none';
+                timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 pt-36 sm:pt-40 pointer-events-none transition-all';
+                if (stageWrapper) stageWrapper.className = 'absolute inset-x-2 sm:inset-x-4 top-[6.25rem] sm:top-[6.75rem] flex justify-center z-20 pointer-events-none';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4634,9 +4634,9 @@
             const header = document.getElementById('appHeader');
             if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 18px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 22px)';
                 } else {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 18px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 10px)';
                 }
             }
         }
@@ -4645,8 +4645,8 @@
             window.scrollTo(0, 0);
             document.documentElement.scrollTop = 0;
             document.body.scrollTop = 0;
-            document.documentElement.style.height = '100vh';
-            document.body.style.height = '100vh';
+            document.documentElement.style.height = '100dvh';
+            document.body.style.height = '100dvh';
             applyStandaloneSafeArea();
         }
 
