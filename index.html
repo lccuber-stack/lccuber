@@ -55,7 +55,7 @@
         }
         @media all and (display-mode: standalone) {
             .app-header {
-                padding-top: calc(env(safe-area-inset-top, 44px) + 24px);
+                padding-top: calc(env(safe-area-inset-top, 44px) + 32px);
                 padding-bottom: 8px;
             }
             @media (min-width: 768px) {
@@ -167,7 +167,7 @@
                 <div class="flex items-center gap-1.5">
                     <span class="font-extrabold text-base tracking-tight text-white">LC Cuber</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">WCA 3x3</span>
-                    <span id="appVersionBadge" title="Current Version (v1.5.0 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.0</span>
+                    <span id="appVersionBadge" title="Current Version (v1.5.1 • Bugfixes: +0.0.1 • New Features: +0.1.0)" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">v1.5.1</span>
                 </div>
                 <p class="text-[11px] text-slate-400 leading-none mt-0.5">Virtual Cube, WCA Timer &amp; 3BLD Memo</p>
             </div>
@@ -236,13 +236,13 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                 </svg>
                 <span class="hidden md:inline">Update</span>
-                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.0</span>
+                <span id="mobileVersionLabel" class="hidden sm:inline md:hidden mono text-[10px] text-slate-200">v1.5.1</span>
             </button>
         </div>
     </header>
 
     <!-- MAIN WORKSPACE (Uses full mobile viewport down to iOS Home Indicator) -->
-    <main class="flex-1 flex gap-3 px-2.5 pt-2 pb-[max(env(safe-area-inset-bottom,10px),8px)] md:p-3 overflow-hidden min-h-0 relative">
+    <main class="flex-1 flex gap-3 px-2 pt-1.5 pb-[env(safe-area-inset-bottom,4px)] md:p-3 overflow-hidden min-h-0 relative">
 
         <!-- MOBILE BACKDROP FOR STATS DRAWER -->
         <div id="mobileSidebarBackdrop" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-30 hidden md:hidden"></div>
@@ -416,12 +416,12 @@
                 </div>
 
                 <!-- Timer Mode Touch & Spacebar Instructions -->
-                <div id="timerModeOverlay" class="hidden mt-4 sm:mt-6 pointer-events-none px-3">
-                    <div class="bg-slate-900/80 border border-slate-800/90 px-4 sm:px-5 py-2.5 sm:py-3 rounded-2xl text-center max-w-md shadow-xl">
-                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1">
+                <div id="timerModeOverlay" class="hidden mt-5 sm:mt-7 pointer-events-none px-3">
+                    <div class="bg-slate-900/85 border border-slate-800/90 px-4 sm:px-6 py-3 sm:py-3.5 rounded-2xl text-center max-w-md shadow-xl">
+                        <p id="timerModeMainInstruction" class="text-xs sm:text-sm font-semibold text-slate-200 mb-1.5">
                             Hold <kbd>SPACE</kbd> until green, then release to start.
                         </p>
-                        <p id="timerModeSubInstruction" class="text-[11px] text-slate-400">
+                        <p id="timerModeSubInstruction" class="text-[11px] leading-relaxed text-slate-400">
                             With 15s Inspection enabled: Press <kbd>SPACE</kbd> once to begin inspection, then hold until green and release to start. Press any key to stop.
                         </p>
                     </div>
@@ -434,21 +434,21 @@
 
                 <!-- FLOATING / MOBILE TIMER CARDS: LIVE AVERAGES & 2D SCRAMBLE NET -->
                 <div id="standardFloatingCards" class="hidden lg:flex flex-col items-end gap-2.5 absolute right-1 bottom-1 z-20 pointer-events-auto">
-                    <div id="liveAveragesCard" class="bg-slate-950/90 border border-slate-800/90 rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-right shadow-lg">
-                        <div class="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-0.5 sm:mb-1">LIVE AVERAGES</div>
-                        <div class="space-y-0.5 mono text-[10px] sm:text-xs">
-                            <div class="text-slate-400">ao5: <span id="floatAo5" class="text-blue-400 font-semibold">-</span></div>
-                            <div class="text-slate-400">ao12: <span id="floatAo12" class="text-blue-400 font-semibold">-</span></div>
-                            <div class="text-slate-400">ao50: <span id="floatAo50" class="text-blue-400 font-semibold">-</span></div>
-                            <div class="text-slate-400">ao100: <span id="floatAo100" class="text-blue-400 font-semibold">-</span></div>
+                    <div id="liveAveragesCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3.5 py-2.5 shadow-lg flex flex-col justify-between">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5 text-center lg:text-right">LIVE AVERAGES</div>
+                        <div class="space-y-1 mono text-[11px] sm:text-xs">
+                            <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao5</span><span id="floatAo5" class="text-blue-400 font-bold">-</span></div>
+                            <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao12</span><span id="floatAo12" class="text-blue-400 font-bold">-</span></div>
+                            <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao50</span><span id="floatAo50" class="text-blue-400 font-bold">-</span></div>
+                            <div class="flex items-center justify-between gap-4 text-slate-400"><span>ao100</span><span id="floatAo100" class="text-blue-400 font-bold">-</span></div>
                         </div>
                     </div>
 
-                    <div id="scrambleNetCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2 sm:p-3 shadow-lg flex flex-col items-center">
-                        <div class="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-slate-400 mb-1 sm:mb-2">
+                    <div id="scrambleNetCard" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl px-3 py-2.5 shadow-lg flex flex-col items-center justify-between">
+                        <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1.5">
                             SCRAMBLE NET<span class="hidden sm:inline"> (U=WHITE, F=GREEN)</span>
                         </div>
-                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1 w-[108px] h-[80px] sm:w-[148px] sm:h-[110px]">
+                        <div id="scrambleNetGrid" class="grid grid-cols-4 grid-rows-3 gap-1 w-[112px] h-[82px] sm:w-[148px] sm:h-[110px]">
                             <!-- Populated via JS -->
                         </div>
                     </div>
@@ -456,7 +456,7 @@
             </div>
 
             <!-- BOTTOM BAR: COMPACT MOBILE-FRIENDLY CONTROLS (NO CLIPPED DNF ON 375px iPHONE) -->
-            <div class="w-full flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
+            <div class="w-full min-w-0 flex items-center justify-between gap-1 sm:gap-2 pt-1 pb-0.5 z-30 shrink-0 relative">
                 <div id="cubeControlsHint" class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button id="btnResetView" type="button" title="Reset Camera Angle & Zoom" class="px-1.5 sm:px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] sm:text-[11px] font-semibold text-slate-200 flex items-center gap-1 transition-colors cursor-pointer pointer-events-auto shrink-0">
                         <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -482,13 +482,13 @@
                 </div>
 
                 <div id="primaryActionGroup" class="flex items-center gap-1 sm:gap-2.5 ml-auto sm:mx-auto shrink-0">
-                    <button id="btnScrambleStart" type="button" class="px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
+                    <button id="btnScrambleStart" type="button" class="px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
                         </svg>
-                        <span id="btnScrambleStartLabel">Scramble &amp; Start</span>
+                        <span id="btnScrambleStartLabel">Scramble</span>
                     </button>
-                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-2 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
+                    <button id="btnResetCube" type="button" title="Reset Cube" class="px-1.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0">
                         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
@@ -863,10 +863,10 @@
     <script>
         /**
          * ============================================================================
-         * 0. VERSIONING (v1.5.0), PERSISTENT USER SETTINGS & WEB APP MANIFEST
+         * 0. VERSIONING (v1.5.1), PERSISTENT USER SETTINGS & WEB APP MANIFEST
          * ============================================================================
          */
-        const APP_VERSION = 'v1.5.0';
+        const APP_VERSION = 'v1.5.1';
         const SETTINGS_STORAGE_KEY = 'lc_cube_settings_v1';
         const INSTALL_SEEN_KEY = 'lc_cube_install_seen_v1';
 
@@ -2834,8 +2834,8 @@
                     label.textContent = 'Memo';
                 }
             } else {
-                btn.className = 'px-2 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
-                label.textContent = 'Scramble & Start';
+                btn.className = 'px-2.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] sm:text-xs flex items-center gap-1 sm:gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0';
+                label.textContent = 'Scramble';
             }
         }
 
@@ -4362,7 +4362,7 @@
             const btnResetCube = document.getElementById('btnResetCube');
 
             const activeBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all bg-blue-600 text-white shadow';
-            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-300 hover:text-white';
+            const inactiveBtnCls = 'flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all text-slate-400 hover:text-white';
 
             mode3dBtn.className = mode === '3d' ? activeBtnCls : inactiveBtnCls;
             modeTimerBtn.className = mode === 'timer' ? activeBtnCls : inactiveBtnCls;
@@ -4371,8 +4371,11 @@
             hidePostSolveBanners();
             updateScrambleStartButtonUI();
 
+            const stageWrapper = document.getElementById('stageWrapper');
+
             if (mode === '3d') {
                 timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all';
+                if (stageWrapper) stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.remove('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4394,7 +4397,8 @@
                 initSolvedCube();
                 setStatusPill(getDefault3DHintText(), 'neutral');
             } else if (mode === 'timer') {
-                timerBlock.className = 'flex flex-col items-center justify-center z-20 my-auto pointer-events-none transition-all';
+                timerBlock.className = 'flex-1 flex flex-col items-center justify-center z-20 py-3 pointer-events-none transition-all';
+                if (stageWrapper) stageWrapper.className = 'relative shrink-0 w-full flex items-end justify-center pb-1.5 lg:flex-1 lg:min-h-0 lg:my-1';
                 rightStageSection.classList.add('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.add('hidden');
@@ -4406,7 +4410,7 @@
                 btnResetCube.classList.add('hidden');
                 primaryActionGroup.className = 'flex items-center gap-2 sm:gap-2.5 mx-auto shrink-0';
                 bottomRightSpacer.className = 'hidden';
-                standardFloatingCards.className = 'flex flex-row lg:flex-col items-stretch lg:items-end justify-between lg:justify-end gap-2 sm:gap-2.5 w-full lg:w-auto lg:absolute lg:right-1 lg:bottom-1 z-20 pointer-events-auto px-0.5';
+                standardFloatingCards.className = 'grid grid-cols-2 lg:flex lg:flex-col items-stretch lg:items-end gap-2.5 w-full max-w-sm lg:max-w-none lg:w-auto lg:absolute lg:right-1 lg:bottom-1 z-20 pointer-events-auto';
                 inspectionWrapper.classList.remove('hidden', 'invisible', 'pointer-events-none');
                 applyScrambleStringToCube(currentScramble);
                 const timerMainEl = document.getElementById('timerModeMainInstruction');
@@ -4429,6 +4433,7 @@
                 );
             } else if (mode === '3bld') {
                 timerBlock.className = 'flex flex-col items-center justify-center z-20 mt-1.5 shrink-0 transition-all';
+                if (stageWrapper) stageWrapper.className = 'relative flex-1 w-full flex items-center justify-center min-h-0 my-1';
                 rightStageSection.classList.remove('timer-touch-active', 'cursor-pointer');
                 liveMetricsRow.classList.add('hidden');
                 bldMetricsRow.classList.remove('hidden');
@@ -4663,7 +4668,7 @@
             const header = document.getElementById('appHeader');
             if (isRunningStandalone() && header) {
                 if (window.innerWidth < 768) {
-                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 24px)';
+                    header.style.paddingTop = 'calc(env(safe-area-inset-top, 44px) + 32px)';
                 } else {
                     header.style.paddingTop = 'calc(env(safe-area-inset-top, 24px) + 22px)';
                 }
